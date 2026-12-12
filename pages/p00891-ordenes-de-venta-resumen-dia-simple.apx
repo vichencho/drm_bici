@@ -1,0 +1,624 @@
+page 891 (
+    name: Ordenes de Venta Resumen Dia Simple
+    alias: ORDENES-DE-VENTA-RESUMEN-DIA-SIMPLE
+    title: Ordenes de Venta Resumen 2
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 1000
+        maxWidth: 1400
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .is-grandTotal{
+                font-size: 1.06em;
+                font-weight: bold;
+                color: #a23da5;
+            }
+            /* Definimos las clases que JS aplicará */
+            .col-negativo {
+              color: #0a0a0a;
+              background-color: #e0bcbe;
+              font-family: 'Arial', sans-serif;
+              font-weight: bold;
+              padding: 10px;
+            }
+            
+            .col-cashea {
+              color: #0a0a0a;
+              background-color: #e9eb93;
+              font-family: 'Arial', sans-serif;
+              font-weight: bold;
+              padding: 10px;
+            }
+            
+            .col-verde-claro {
+              color: #0a0a0a;
+              background-color: #bef1cf;
+              font-family: 'Arial', sans-serif;
+              font-weight: bold;
+              padding: 10px;
+            }
+            
+            .col-verde-oscuro {
+              color: #0a0a0a;
+              background-color: #6bcc8c;
+              font-family: 'Arial', sans-serif;
+              font-weight: bold;
+              padding: 10px;
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @drm-rol-sedeadmin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region ordenes-de-venta (
+        name: Ordenes de Venta
+        title: Ordenes de Venta (Auxiliar para Cierres)
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select sum(punto_de_venta)                      as punto_de_venta
+                     , sum(pago_movil)                          as pago_movil
+                     , sum(biopago)                             as biopago
+                     , sum(efectivo_ves)                        as efectivo_ves
+                     , sum(monto_total_ves)                     as monto_total_ves
+                     , sum(ves_equivale_usd)                    as ves_equivale_usd
+                     , sum(efectivo_usd)                        as efectivo_usd
+                     , sum(zelle)                               as zelle
+                     , sum(crypto_moneda)                       as crypto_moneda
+                     , sum(monto_total_usd)                     as monto_total_usd
+                     , sum(monto_total_usd + ves_equivale_usd)  as monto_contado
+                     , sum(saldo_cashea * factor_sumas)         as saldo_cashea_pagado
+                     , sum(saldo_cashea * factor_no_sumas)      as saldo_cashea_pendiente
+                  from (select trunc(orden_fecha)                                   as fecha
+                             , nvl(punto_de_venta, 0)                               as punto_de_venta
+                             , nvl(pago_movil, 0)                                   as pago_movil
+                             , nvl(biopago, 0)                                      as biopago
+                             , nvl(efectivo_ves, 0)                                 as efectivo_ves
+                             , nvl(monto_total_ves, 0)                              as monto_total_ves
+                             , nvl(ves_equivale_usd, 0)                             as ves_equivale_usd
+                             , nvl(efectivo_usd, 0)                                 as efectivo_usd
+                             , nvl(zelle, 0)                                        as zelle
+                             , nvl(crypto_moneda, 0)                                as crypto_moneda
+                             , nvl(monto_total_usd, 0)                              as monto_total_usd
+                             , nvl(monto_total_usd, 0) + nvl(ves_equivale_usd, 0)   as monto_contado
+                             , nvl(saldo_cashea, 0)                                 as saldo_cashea
+                             , nvl2(orden_tmovbanco, 1, 0)                          as factor_sumas 
+                             , nvl2(orden_tmovbanco, 0, 1)                          as factor_no_sumas 
+                          from drm_vordenes_consolidada
+                         where sede_id = decode(:P800_SEDE_11, 999, sede_id, :P800_SEDE_11)
+                           and trunc(orden_fecha) = to_date(:p891_fecha, 'dd/mm/yyyy')
+                        union all
+                        select trunc(notacre_fecha)                                             as fecha
+                             , nvl(null, 0)                                                     as punto_de_venta
+                             , nvl(null, 0)                                                     as pago_movil
+                             , nvl(null, 0)                                                     as biopago
+                             , nvl(null, 0)                                                     as efectivo_ves
+                             , nvl(monto_total_ves, 0) * -1                                     as monto_total_ves
+                             , nvl(ves_equivale_usd, 0) * -1                                    as ves_equivale_usd
+                             , nvl(null, 0)                                                     as efectivo_usd
+                             , nvl(null, 0)                                                     as zelle
+                             , nvl(null, 0)                                                     as crypto_moneda
+                             , nvl(monto_total_usd, 0) * -1                                     as monto_total_usd
+                             , (nvl(monto_total_usd, 0) * -1) + (nvl(ves_equivale_usd, 0) * -1) as monto_contado
+                             , nvl(null, 0)                                                     as saldo_cashea
+                             , nvl(null, 0)                                                     as factor_sumas 
+                             , nvl(null, 0)                                                     as factor_no_sumas 
+                          from drm_vnotacre_consolidada
+                         where sede_id = decode(:P800_SEDE_11, 999, sede_id, :P800_SEDE_11)
+                           and trunc(notacre_fecha) = to_date(:p891_fecha, 'dd/mm/yyyy'))
+                ```
+            pageItemsToSubmit: [
+                P891_FECHA
+                P891_SEDE
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        searchBar {
+            includeSearchBar: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 10377824873595808
+        }
+
+        columnGroup cashea (
+            name: Cashea
+            layout {
+                sequence: 10
+            }
+            description {
+                description: Saldos CASHEA
+            }
+        )
+
+        column BIOPAGO (
+            type: plainText
+            heading {
+                heading: Biopago<br>VES
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column CRYPTO_MONEDA (
+            type: plainText
+            heading {
+                heading: Crypto Moneda<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column EFECTIVO_USD (
+            type: plainText
+            heading {
+                heading: Efectivo<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column EFECTIVO_VES (
+            type: plainText
+            heading {
+                heading: Efectivo<br>VES
+                alignment: center
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column MONTO_CONTADO (
+            type: plainText
+            heading {
+                heading: Monto Contado<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+                group: @cashea
+            }
+            appearance {
+                cssClasses: col-verde-oscuro
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: X
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column MONTO_TOTAL_USD (
+            type: plainText
+            heading {
+                heading: Monto Total<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: col-verde-claro
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: S
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column MONTO_TOTAL_VES (
+            type: plainText
+            heading {
+                heading: Monto Total<br>VES
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column PAGO_MOVIL (
+            type: plainText
+            heading {
+                heading: Pago Movil<br>VES
+                alignment: center
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column PUNTO_DE_VENTA (
+            type: plainText
+            heading {
+                heading: Punto De Venta<br>VES
+                alignment: center
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column SALDO_CASHEA_PAGADO (
+            type: plainText
+            heading {
+                heading: Saldo Cashea Pagado
+                alignment: center
+            }
+            layout {
+                sequence: 130
+                columnAlignment: center
+                group: @cashea
+            }
+            appearance {
+                cssClasses: col-cashea
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Y
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column SALDO_CASHEA_PENDIENTE (
+            type: plainText
+            heading {
+                heading: Saldo Cashea Pendiente
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: center
+                group: @cashea
+            }
+            appearance {
+                cssClasses: col-cashea
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Z
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column VES_EQUIVALE_USD (
+            type: plainText
+            heading {
+                heading: Ves Equivale Usd<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: col-verde-claro
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        column ZELLE (
+            type: plainText
+            heading {
+                heading: Zelle<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+            enableUsersTo {
+                aggregate: false
+                groupBy: false
+            }
+        )
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BIOPAGO (
+                sequence: 3
+            )
+
+            displayColumn CRYPTO_MONEDA (
+                sequence: 9
+            )
+
+            displayColumn EFECTIVO_USD (
+                sequence: 7
+            )
+
+            displayColumn EFECTIVO_VES (
+                sequence: 4
+            )
+
+            displayColumn MONTO_CONTADO (
+                sequence: 11
+            )
+
+            displayColumn MONTO_TOTAL_USD (
+                sequence: 10
+            )
+
+            displayColumn MONTO_TOTAL_VES (
+                sequence: 5
+            )
+
+            displayColumn PAGO_MOVIL (
+                sequence: 2
+            )
+
+            displayColumn PUNTO_DE_VENTA (
+                sequence: 1
+            )
+
+            displayColumn SALDO_CASHEA_PAGADO (
+                sequence: 12
+            )
+
+            displayColumn SALDO_CASHEA_PENDIENTE (
+                sequence: 13
+            )
+
+            displayColumn VES_EQUIVALE_USD (
+                sequence: 6
+            )
+
+            displayColumn ZELLE (
+                sequence: 8
+            )
+
+        )
+
+    )
+
+    pageItem P891_FECHA (
+        type: datePicker
+        label {
+            label: Fecha Órdenes
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: expression
+            plsqlExpression: :FECHA_FORMAT
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P891_SEDE (
+        type: selectList
+        label {
+            label: Sede
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tsede-sede-sede
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-left-sm
+            ]
+            height: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    computation p891-sede (
+        itemName: P891_SEDE
+        execution {
+            sequence: 10
+        }
+        computation {
+            type: item
+            itemName: P800_SEDE_11
+        }
+    )
+
+)
+

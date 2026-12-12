@@ -1,0 +1,739 @@
+page 809 (
+    name: Parametros Forma
+    alias: PARAMETROS-FORMA
+    title: Parametros Forma
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            var readOnlyItems = [ 
+                , $('#P809_DESCRIPCION')  
+                
+            ];
+            readOnlyItems.forEach(function(item) {
+                    // Establecer como solo lectura
+                    item.prop('readonly', true);  
+                    // Opcionalmente, puedes añadir una clase CSS para indicar visualmente el solo lectura
+                    item.addClass('apex-item-readonly');
+            });
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region columna (
+        name: Columna_1
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @parámetros
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region columna-2 (
+        name: Columna_2
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @parámetros
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region parametros-todos (
+        name: Parametros Todos
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select PARAMEMPRESA_ID
+                     , PARAMEMPRESA_TEMPRESA
+                     , PARAMEMPRESA_PARAMEMPRESA
+                     , PARAMEMPRESA_CODIGO
+                     , PARAMEMPRESA_TIPODATO
+                     , PARAMEMPRESA_NUMBER
+                     , PARAMEMPRESA_CHAR
+                     , PARAMEMPRESA_DATE
+                     , PARAMEMPRESA_DESCRIPCION
+                     , PARAMEMPRESA_ACTIVO
+                  from DRM_TPARAMEMPRESA
+                 WHERE SUBSTR(PARAMEMPRESA_CODIGO, 1, 2) = :P809_TIPOPARAMETRO
+                ORDER BY 1
+                ```
+            pageItemsToSubmit: P809_PARAMETRO_BUSCAR
+        }
+        layout {
+            sequence: 70
+            parentRegion: @parámetros
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                margin-top-none
+                margin-left-md
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+        pagination {
+            type: nextAndPreviousLinks
+        }
+
+        column PARAMEMPRESA_ACTIVO (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 100
+            }
+        )
+
+        column PARAMEMPRESA_CHAR (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Texto
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: center
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column PARAMEMPRESA_CODIGO (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Código
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: center
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column PARAMEMPRESA_DATE (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Fecha
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: center
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column PARAMEMPRESA_DESCRIPCION (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 90
+            }
+        )
+
+        column PARAMEMPRESA_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column PARAMEMPRESA_NUMBER (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Numérico
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column PARAMEMPRESA_PARAMEMPRESA (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Parámetro (GRUPO)
+                alignment: center
+            }
+            layout {
+                sequence: 30
+                columnAlignment: center
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column PARAMEMPRESA_TEMPRESA (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column PARAMEMPRESA_TIPODATO (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 50
+            }
+        )
+
+    )
+
+    region parámetros (
+        name: Parámetros
+        type: staticContent
+        layout {
+            sequence: 5
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P809_DESCRIPCION (
+        type: textarea
+        label {
+            label: Descripción
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @columna-2
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+            ]
+            width: 30
+            height: 5
+        }
+        security {
+            sessionStateProtection: restricted
+        }
+    )
+
+    pageItem P809_PARAMETRO_BUSCAR (
+        type: selectList
+        label {
+            label: Parámetro Editar
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT paramempresa_paramempresa AS DISPLAY
+                     , paramempresa_id AS VALUE
+                  FROM drm_tparamempresa
+                 WHERE SUBSTR(paramempresa_codigo, 1, 2) = :P809_TIPOPARAMETRO
+                ORDER BY 2                                                                                   
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        cascadingLov {
+            parentItems: P809_TIPOPARAMETRO
+            itemsToSubmit: P809_TIPOPARAMETRO
+        }
+        layout {
+            sequence: 30
+            region: @columna
+            slot: regionBody
+            alignment: left
+            labelColumnSpan: 3
+        }
+        appearance {
+            template: @/required
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--large
+                margin-top-none
+                margin-left-none
+                margin-right-none
+                t-Form-fieldContainer--boldDisplay
+            ]
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P809_TIPODATO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @parámetros
+            slot: regionBody
+        }
+    )
+
+    pageItem P809_TIPOPARAMETRO (
+        type: radioGroup
+        label {
+            label: Tipo de Parámetro
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Tasas USD/VES;TD,% CASHEA;CS
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @parámetros
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P809_VALOR_CHAR (
+        type: textField
+        label {
+            label: Valor Char
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 40
+            region: @columna
+            slot: regionBody
+            alignment: left
+            column: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P809_VALOR_DATE (
+        type: datePicker
+        label {
+            label: Valor Date
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @columna
+            slot: regionBody
+            alignment: left
+            column: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P809_VALOR_NUMBER (
+        type: numberField
+        label {
+            label: Valor Number
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @columna
+            slot: regionBody
+            alignment: left
+            column: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button update (
+        buttonName: Update
+        label: Actualizar
+        layout {
+            sequence: 60
+            region: @parámetros
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--iconLeft
+                t-Button--stretch
+                t-Button--gapBottom
+            ]
+            icon: fa-check
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Seguro de actualizar este parámetro ?
+            style: success
+        }
+    )
+
+    dynamicAction buscar-por-lista (
+        name: Buscar por Lista
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P809_PARAMETRO_BUSCAR
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        v_tipodato      VARCHAR2;
+                        v_descripcion   VARCHAR2;
+                        v_dato_char     VARCHAR2;
+                        v_dato_number   NUMBER;
+                        v_dato_date     DATE;
+                    BEGIN
+                        --
+                        SELECT paramempresa_char
+                             , paramempresa_number
+                             , paramempresa_date
+                             , paramempresa_tipodato
+                             , paramempresa_descripcion
+                          INTO v_dato_char
+                             , v_dato_number
+                             , v_dato_date
+                             , v_tipodato
+                             , v_descripcion
+                          FROM drm_tparamempresa
+                         WHERE paramempresa_id = :P809_PARAMETRO_BUSCAR
+                        ;
+                        --
+                        :P809_VALOR_CHAR   := v_dato_char;
+                        :P809_VALOR_NUMBER := v_dato_number;
+                        :P809_VALOR_DATE   := v_dato_date;
+                        :P809_DESCRIPCION  := v_descripcion;
+                        :P809_TIPODATO     := v_tipodato;
+                        --
+                    END;
+                    ```
+                itemsToSubmit: P809_PARAMETRO_BUSCAR
+                itemsToReturn: [
+                    P809_VALOR_CHAR
+                    P809_VALOR_NUMBER
+                    P809_VALOR_DATE
+                    P809_TIPODATO
+                    P809_DESCRIPCION
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P809_VALOR_NUMBER
+                    P809_VALOR_DATE
+                    P809_VALOR_CHAR
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @parametros-todos
+            }
+            execution {
+                sequence: 70
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P809_VALOR_CHAR
+            }
+            execution {
+                sequence: 40
+            }
+            clientSideCondition {
+                type: item=value
+                item: P809_TIPODATO
+                value: CHAR
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P809_VALOR_NUMBER
+            }
+            execution {
+                sequence: 50
+            }
+            clientSideCondition {
+                type: item=value
+                item: P809_TIPODATO
+                value: NUMBER
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P809_VALOR_DATE
+            }
+            execution {
+                sequence: 60
+            }
+            clientSideCondition {
+                type: item=value
+                item: P809_TIPODATO
+                value: DATE
+            }
+        )
+
+    )
+
+    dynamicAction esconder-campos (
+        name: Esconder campos
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P809_PARAMEMPRESA_TIPODATO
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P809_PARAMEMPRESA_CHAR
+                    P809_PARAMEMPRESA_DATE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+            clientSideCondition {
+                type: item=value
+                item: P809_PARAMEMPRESA_TIPODATO
+                value: NUMBER
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P809_PARAMEMPRESA_DATE
+                    P809_PARAMEMPRESA_NUMBER
+                ]
+            }
+            execution {
+                sequence: 30
+            }
+            clientSideCondition {
+                type: item=value
+                item: P809_PARAMEMPRESA_TIPODATO
+                value: CHAR
+            }
+        )
+
+        action native-hide-3 (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P809_PARAMEMPRESA_NUMBER
+                    P809_PARAMEMPRESA_CHAR
+                ]
+            }
+            execution {
+                sequence: 50
+            }
+            clientSideCondition {
+                type: item=value
+                item: P809_PARAMEMPRESA_TIPODATO
+                value: DATE
+            }
+        )
+
+    )
+
+    computation p809-tipoparametro (
+        itemName: P809_TIPOPARAMETRO
+        execution {
+            sequence: 10
+        }
+        computation {
+            type: staticValue
+            staticValue: TD
+        }
+        error {
+            errorMessage: Pasó algún error...
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P809_TIPOPARAMETRO
+        }
+    )
+
+    process actualizar (
+        name: Actualizar
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    --
+                    UPDATE drm_tparamempresa
+                       SET paramempresa_char   = :P809_VALOR_CHAR
+                         , paramempresa_number = :P809_VALOR_NUMBER
+                         , paramempresa_date   = :P809_VALOR_DATE
+                     WHERE paramempresa_id =  :P809_PARAMETRO_BUSCAR
+                    ; 
+                    --
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Parámetro actualizado.
+        }
+        advanced {
+            executionMappingIdentifier: 114489980153396150
+        }
+        serverSideCondition {
+            whenButtonPressed: @update
+        }
+    )
+
+)
+

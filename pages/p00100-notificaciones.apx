@@ -1,0 +1,886 @@
+page 100 (
+    name: Notificaciones
+    alias: NOTIFICACIONES
+    title: Notificaciones
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* Resumen de notificaciones */
+            .notif-summary {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+                gap: 20px;
+                margin-bottom: 30px;
+            }
+            
+            .summary-card {
+                background: white;
+                border-radius: 12px;
+                padding: 20px;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+            }
+            
+            .summary-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            }
+            
+            .summary-card.urgent {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+            
+            .summary-icon {
+                font-size: 32px;
+                opacity: 0.9;
+            }
+            
+            .summary-content {
+                flex: 1;
+            }
+            
+            .summary-value {
+                font-size: 28px;
+                font-weight: bold;
+                line-height: 1;
+                margin-bottom: 5px;
+            }
+            
+            .summary-label {
+                font-size: 13px;
+                opacity: 0.8;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            
+            /* Estilos para filas del IR */
+            .notif-urgente-no-vista {
+                background-color: #fee !important;
+                font-weight: bold;
+            }
+            
+            .notif-no-vista {
+                background-color: #f0f8ff !important;
+            }
+            
+            /* Iconos de tipo */
+            .u-color-2 {
+                color: #D32F2F !important;
+            }
+            
+            .u-color-12 {
+                color: #FFA726 !important;
+            }
+            
+            .u-color-1 {
+                color: #1976D2 !important;
+            }
+            
+            .u-color-22 {
+                color: #66BB6A !important;
+            }
+            
+            .u-color-9 {
+                color: #9C27B0 !important;
+            }
+            
+            /* Badge de adjunto */
+            .fa-paperclip {
+                color: #666;
+                font-size: 16px;
+            }
+            
+            /* Responsive */
+            @media (max-width: 768px) {
+                .notif-summary {
+                    grid-template-columns: 1fr;
+                }
+                
+                .summary-card {
+                    padding: 15px;
+                }
+                
+                .summary-value {
+                    font-size: 24px;
+                }
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region notificaciones (
+        name: Notificaciones
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                    notif_id,
+                    -- Columna de acción con iconos
+                    '<span class="fa ' || icono_tipo || ' ' || color_prioridad || '" title="' || notif_tipo || '"></span>' as tipo_icono,
+                    notif_titulo,
+                    notif_mensaje_corto as accion,
+                    estatus_texto as estatus,
+                    notif_prioridad as prioridad,
+                    tiempo_transcurrido,
+                    creador_nombre,
+                    CASE WHEN tiene_adjunto = 'S' THEN 
+                        '<span class="fa fa-paperclip" title="' || notif_adjunto_nombre || '"></span>' 
+                    ELSE NULL END as adjunto,
+                    -- Link para ver detalle
+                    APEX_PAGE.GET_URL(
+                        p_page => 101,
+                        p_items => 'P101_NOTIF_ID',
+                        p_values => notif_id
+                    ) as ver_link,
+                    -- Campos ocultos para ordenamiento
+                    CASE notif_estatus 
+                        WHEN 'NO_VISTA' THEN 1 
+                        WHEN 'VISTA' THEN 2 
+                        WHEN 'REDIRIGIDA' THEN 3
+                        ELSE 4 
+                    END as orden_estatus,
+                    CASE notif_prioridad 
+                        WHEN 'URGENTE' THEN 1 
+                        WHEN 'ALTA' THEN 2 
+                        WHEN 'NORMAL' THEN 3 
+                        ELSE 4 
+                    END as orden_prioridad,
+                    notif_fecha_creacion,
+                    -- Clase CSS para resaltar
+                    CASE 
+                        WHEN es_no_vista = 'S' AND notif_prioridad = 'URGENTE' THEN 'notif-urgente-no-vista'
+                        WHEN es_no_vista = 'S' THEN 'notif-no-vista'
+                        ELSE NULL
+                    END as css_class
+                FROM drm_vnotificacion_list
+                WHERE notif_tusuario_destino = (
+                    SELECT usuario_id 
+                    FROM drm_tusuario 
+                    WHERE UPPER(usuario_usuario) = UPPER(:APP_USER)
+                )
+                AND notif_estatus != 'ARCHIVADA'
+                ORDER BY orden_estatus, orden_prioridad, notif_fecha_creacion DESC
+                ```
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+            flashback: false
+            savePublicReport: true
+            reset: false
+            help: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 97428418387061839
+        }
+
+        column ACCION (
+            type: plainText
+            heading {
+                heading: Mensaje
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+            enableUsersTo {
+                hide: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+        )
+
+        column ADJUNTO (
+            type: themeTemplateComponent/avatar
+            heading {
+                heading: Adjunto
+                alignment: center
+            }
+            settings {
+                type: image
+            }
+            layout {
+                sequence: 9
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+            enableUsersTo {
+                sort: false
+                filter: false
+            }
+        )
+
+        column CREADOR_NOMBRE (
+            type: plainText
+            heading {
+                heading: De
+            }
+            layout {
+                sequence: 8
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column CSS_CLASS (
+            type: hidden
+            heading {
+                heading: Css Class
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column ESTATUS (
+            type: plainText
+            heading {
+                heading: Estado
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+            enableUsersTo {
+                hide: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+        )
+
+        column NOTIF_FECHA_CREACION (
+            type: hidden
+            heading {
+                heading: Notif Fecha Creacion
+            }
+            layout {
+                sequence: 13
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column NOTIF_ID (
+            type: hidden
+            heading {
+                heading: Notif Id
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column NOTIF_TITULO (
+            type: link
+            heading {
+                heading: Título
+            }
+            layout {
+                sequence: 3
+            }
+            link {
+                target: {
+                    page: 101
+                    items: {
+                        P101_NOTIF_ID: " #NOTIF_ID#"
+                    }
+                    clearCache: 101
+                }
+                linkText: #NOTIF_TITULO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column ORDEN_ESTATUS (
+            type: hidden
+            heading {
+                heading: Orden Estatus
+            }
+            layout {
+                sequence: 11
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column ORDEN_PRIORIDAD (
+            type: hidden
+            heading {
+                heading: Orden Prioridad
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column PRIORIDAD (
+            type: plainText
+            heading {
+                heading: Prioridad
+            }
+            layout {
+                sequence: 6
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+            enableUsersTo {
+                hide: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+        )
+
+        column TIEMPO_TRANSCURRIDO (
+            type: plainText
+            heading {
+                heading: Fecha
+            }
+            layout {
+                sequence: 7
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column TIPO_ICONO (
+            type: plainText
+            heading {
+                heading: Tipo
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VER_LINK (
+            type: hidden
+            heading {
+                heading: Ver Link
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        page {
+            size: a4
+            units: millimeters
+            width: 297
+            height: 210
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 974491 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCION (
+                sequence: 4
+            )
+
+            displayColumn ADJUNTO (
+                sequence: 9
+            )
+
+            displayColumn CREADOR_NOMBRE (
+                sequence: 8
+            )
+
+            displayColumn CSS_CLASS (
+                sequence: 14
+            )
+
+            displayColumn ESTATUS (
+                sequence: 5
+            )
+
+            displayColumn NOTIF_FECHA_CREACION (
+                sequence: 13
+            )
+
+            displayColumn NOTIF_ID (
+                sequence: 1
+            )
+
+            displayColumn NOTIF_TITULO (
+                sequence: 3
+            )
+
+            displayColumn ORDEN_ESTATUS (
+                sequence: 11
+            )
+
+            displayColumn ORDEN_PRIORIDAD (
+                sequence: 12
+            )
+
+            displayColumn PRIORIDAD (
+                sequence: 6
+            )
+
+            displayColumn TIEMPO_TRANSCURRIDO (
+                sequence: 7
+            )
+
+            displayColumn TIPO_ICONO (
+                sequence: 2
+            )
+
+            displayColumn VER_LINK (
+                sequence: 10
+            )
+
+        )
+
+    )
+
+    region resumen (
+        name: Resumen
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="notif-summary">
+                    <div class="summary-card">
+                        <div class="summary-icon"><span class="fa fa-envelope"></span></div>
+                        <div class="summary-content">
+                            <div class="summary-value">&P100_TOTAL_NOTIF.</div>
+                            <div class="summary-label">Total Activas</div>
+                        </div>
+                    </div>
+                    <div class="summary-card urgent">
+                        <div class="summary-icon"><span class="fa fa-exclamation-triangle"></span></div>
+                        <div class="summary-content">
+                            <div class="summary-value">&P100_NO_VISTAS.</div>
+                            <div class="summary-label">No Vistas</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon"><span class="fa fa-bell"></span></div>
+                        <div class="summary-content">
+                            <div class="summary-value">&P100_URGENTES.</div>
+                            <div class="summary-label">Urgentes</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon"><span class="fa fa-reply"></span></div>
+                        <div class="summary-content">
+                            <div class="summary-value">&P100_PENDIENTES_RESP.</div>
+                            <div class="summary-label">Requieren Respuesta</div>
+                        </div>
+                    </div>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P100_NO_VISTAS (
+        type: hidden
+        layout {
+            sequence: 20
+            slot: body
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                SELECT COUNT(*)
+                  FROM drm_vnotificacion_list
+                 WHERE notif_tusuario_destino = ( SELECT usuario_id 
+                                                    FROM drm_tusuario 
+                                                   WHERE UPPER(usuario_usuario) = UPPER(:APP_USER)
+                                                )
+                   AND es_no_vista = 'S'
+                ```
+        }
+    )
+
+    pageItem P100_PENDIENTES_RESP (
+        type: hidden
+        layout {
+            sequence: 40
+            slot: body
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                SELECT COUNT(*)
+                  FROM drm_vnotificacion_list
+                 WHERE notif_tusuario_destino = ( SELECT usuario_id 
+                                                    FROM drm_tusuario 
+                                                   WHERE UPPER(usuario_usuario) = UPPER(:APP_USER)
+                                                )
+                   AND pendiente_respuesta = 'S'
+                ```
+        }
+    )
+
+    pageItem P100_REFRESH_FLAG (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+    )
+
+    pageItem P100_TOTAL_NOTIF (
+        type: hidden
+        layout {
+            sequence: 10
+            slot: body
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                SELECT COUNT(*)
+                  FROM drm_vnotificacion_list
+                 WHERE notif_tusuario_destino = ( SELECT usuario_id 
+                                                    FROM drm_tusuario 
+                                                   WHERE UPPER(usuario_usuario) = UPPER(:APP_USER)
+                                                )
+                   AND notif_estatus != 'ARCHIVADA'
+                ```
+        }
+    )
+
+    pageItem P100_URGENTES (
+        type: hidden
+        layout {
+            sequence: 30
+            slot: body
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                SELECT COUNT(*)
+                  FROM drm_vnotificacion_list
+                 WHERE notif_tusuario_destino = ( SELECT usuario_id 
+                                                    FROM drm_tusuario 
+                                                   WHERE UPPER(usuario_usuario) = UPPER(:APP_USER)
+                                                )
+                    AND notif_prioridad = 'URGENTE'
+                    AND es_no_vista = 'S'
+                ```
+        }
+    )
+
+    button btn-crear-notif (
+        buttonName: BTN_CREAR_NOTIF
+        label: Nueva Notificación
+        layout {
+            sequence: 10
+            region: @notificaciones
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 102
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: DRM_QSYSAPP.Is_Super_Administrator(:APP_USER)
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    button btn-refrescar (
+        buttonName: BTN_REFRESCAR
+        label: Refrescar
+        layout {
+            sequence: 30
+            region: @notificaciones
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/icon
+            templateOptions: #DEFAULT#
+            icon: fa-refresh
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button btn-ver-archivadas (
+        buttonName: BTN_VER_ARCHIVADAS
+        label: Ver Archivadas
+        layout {
+            sequence: 20
+            region: @notificaciones
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 103
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction auto-refresh-on-return (
+        name: AUTO_REFRESH_ON_RETURN
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: item=value
+            item: P100_REFRESH_FLAG
+            value: Y
+        }
+
+        action limpiar-el-flag (
+            name: Limpiar el flag
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        apex_util.set_session_state('P100_REFRESH_FLAG', 'N');
+                    END;
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action refrescar-la-región-del-ir (
+            name: Refrescar la región del IR
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @notificaciones
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction marcar-como-vista (
+        name: MARCAR_COMO_VISTA
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @notificaciones
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @notificaciones
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @resumen
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

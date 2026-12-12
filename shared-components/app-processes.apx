@@ -1,0 +1,108 @@
+appProcess ejecutar-limpieza-cesta (
+    name: EJECUTAR_LIMPIEZA_CESTA
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            /*
+            BEGIN
+                DMM_QORDERS.Clear_Cart;
+            
+                apex_json.open_object;
+                apex_json.write('status', 'success');
+                apex_json.close_object;
+            END;
+            */
+            DECLARE
+                v_err VARCHAR2(4000);
+            BEGIN
+                MANAGE_ORDERS.Clear_Cart;
+            
+                apex_json.open_object;
+                apex_json.write('status', 'ok');
+                apex_json.close_object;
+            EXCEPTION
+                WHEN OTHERS THEN
+                    v_err := SQLERRM;
+                    apex_json.open_object;
+                    apex_json.write('status', 'error');
+                    apex_json.write('message', v_err);
+                    apex_json.close_object;
+            END;
+            ```
+    }
+    execution {
+        sequence: 10
+        point: ajaxCallback
+    }
+    serverSideCondition {
+        type: itemIsNotNull
+        item: SHOPPING_CART_ITEMS
+    }
+    security {
+        authorizationScheme: mustNotBePublicUser
+    }
+)
+
+appProcess initialize-shopping-cart-header (
+    name: " Initialize Shopping Cart Header"
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            -- Initialize shopping cart navigation bar to show appropriate icon and count
+            DECLARE
+                l_cnt NUMBER := manage_orders.get_quantity;
+            BEGIN
+                IF l_cnt > 0 THEN
+                    :SHOPPING_CART_ITEMS := l_cnt;
+                    :SHOPPING_CART_ICON := 'fa-cart-full';
+                ELSE
+                    :SHOPPING_CART_ITEMS := '';
+                    :SHOPPING_CART_ICON := 'fa-cart-empty';
+                END IF;
+            END;
+            ```
+    }
+    execution {
+        sequence: 1
+    }
+)
+
+appProcess refresh-notif-count (
+    name: REFRESH_NOTIF_COUNT
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            DECLARE
+                v_count NUMBER;
+            BEGIN
+                SELECT COUNT(*)
+                INTO v_count
+                FROM drm_tnotificacion
+                WHERE notif_tusuario_destino = (
+                    SELECT usuario_id
+                    FROM drm_tusuario
+                    WHERE UPPER(usuario_usuario) = UPPER(:APP_USER)
+                )
+                AND notif_estatus = 'NO_VISTA'
+                AND NVL(notif_expirada, 'N') = 'N';
+            
+                :G_NOTIF_NO_VISTAS := v_count;
+            
+                apex_json.open_object;
+                apex_json.write('count', v_count);
+                apex_json.close_object;
+            END;
+            ```
+    }
+    execution {
+        sequence: 20
+        point: ajaxCallback
+    }
+    security {
+        authorizationScheme: mustNotBePublicUser
+    }
+)
+

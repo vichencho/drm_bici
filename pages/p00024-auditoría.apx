@@ -1,0 +1,601 @@
+page 24 (
+    name: Auditoría
+    alias: AUDITORÍA
+    title: Auditoría
+    pageGroup: @administration
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @administration-rights
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region auditoría (
+        name: Auditoría
+        type: form
+        source {
+            location: localDatabase
+            tableName: DRM_TAUDIT
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    pageItem P24_AUDIT_COLUMNA (
+        type: textField
+        label {
+            label: Audit Columna
+            alignment: right
+        }
+        layout {
+            sequence: 90
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_COLUMNA
+            dataType: varchar2
+        }
+    )
+
+    pageItem P24_AUDIT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @auditoría
+            slot: regionBody
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P24_AUDIT_IDTABLA (
+        type: numberField
+        label {
+            label: Audit Idtabla
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_IDTABLA
+            dataType: number
+        }
+    )
+
+    pageItem P24_AUDIT_LOG (
+        type: textarea
+        label {
+            label: Audit Log
+            alignment: right
+        }
+        layout {
+            sequence: 120
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_LOG
+            dataType: varchar2
+        }
+    )
+
+    pageItem P24_AUDIT_MODULO (
+        type: textField
+        label {
+            label: Audit Modulo
+            alignment: right
+        }
+        layout {
+            sequence: 60
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_MODULO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P24_AUDIT_NEWVALUE (
+        type: textarea
+        label {
+            label: Audit Newvalue
+            alignment: right
+        }
+        layout {
+            sequence: 110
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_NEWVALUE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P24_AUDIT_OLDVALUE (
+        type: textarea
+        label {
+            label: Audit Oldvalue
+            alignment: right
+        }
+        layout {
+            sequence: 100
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_OLDVALUE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P24_AUDIT_PROCESO (
+        type: textField
+        label {
+            label: Audit Proceso
+            alignment: right
+        }
+        layout {
+            sequence: 70
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_PROCESO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P24_AUDIT_TABLA (
+        type: textField
+        label {
+            label: Audit Tabla
+            alignment: right
+        }
+        layout {
+            sequence: 30
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_TABLA
+            dataType: varchar2
+        }
+    )
+
+    pageItem P24_AUDIT_TIMESTAMP (
+        type: datePicker
+        label {
+            label: Audit Timestamp
+            alignment: right
+        }
+        layout {
+            sequence: 80
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_TIMESTAMP
+            dataType: timestamp
+        }
+    )
+
+    pageItem P24_AUDIT_TIPOPER (
+        type: textarea
+        label {
+            label: Audit Tipoper
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            valueRequired: true
+            maxLength: 4000
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_TIPOPER
+            dataType: varchar2
+        }
+    )
+
+    pageItem P24_AUDIT_TUSUARIO (
+        type: numberField
+        label {
+            label: Audit Tusuario
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @auditoría
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @auditoría
+            column: AUDIT_TUSUARIO
+            dataType: number
+        }
+    )
+
+    pageItem P24_CREATED (
+        type: hidden
+        layout {
+            sequence: 130
+            region: @auditoría
+            slot: regionBody
+        }
+        source {
+            formRegion: @auditoría
+            column: CREATED
+            dataType: date
+        }
+    )
+
+    pageItem P24_CREATED_BY (
+        type: hidden
+        layout {
+            sequence: 140
+            region: @auditoría
+            slot: regionBody
+        }
+        source {
+            formRegion: @auditoría
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P24_UPDATED (
+        type: hidden
+        layout {
+            sequence: 150
+            region: @auditoría
+            slot: regionBody
+        }
+        source {
+            formRegion: @auditoría
+            column: UPDATED
+            dataType: date
+        }
+    )
+
+    pageItem P24_UPDATED_BY (
+        type: hidden
+        layout {
+            sequence: 160
+            region: @auditoría
+            slot: regionBody
+        }
+        source {
+            formRegion: @auditoría
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P24_AUDIT_ID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--simple
+            ]
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P24_AUDIT_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P24_AUDIT_ID
+        }
+    )
+
+    validation p24-audit-timestamp-must-be-timestamp (
+        name: P24_AUDIT_TIMESTAMP must be timestamp
+        execution {
+            sequence: 70
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P24_AUDIT_TIMESTAMP
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P24_AUDIT_TIMESTAMP
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 42481877020774133
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-auditoría (
+        name: Initialize form Auditoría
+        type: formInitialization
+        formRegion: @auditoría
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 42481093499774132
+        }
+    )
+
+    process process-form-auditoría (
+        name: Process form Auditoría
+        type: formAutoRowProcessing
+        formRegion: @auditoría
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 42481461353774132
+        }
+    )
+
+)
+

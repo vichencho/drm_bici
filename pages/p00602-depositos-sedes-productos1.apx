@@ -1,0 +1,418 @@
+page 602 (
+    name: Depositos Sedes Productos
+    alias: DEPOSITOS-SEDES-PRODUCTOS1
+    title: Depositos Sedes Productos
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    htmlHeader {
+        htmlHeader: <h2>Depósitos Sedes Productos</h2>
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region depositos-sedes-productos (
+        name: Depositos Sedes Productos
+        title: Depositos Sedes Productos
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT p.producto_id
+                     , p.producto_producto
+                     , p.producto_tmarca
+                     , (select invent_existencia from drm_tinvent where invent_tproducto = p.producto_id and invent_tsede = 1) Existencia_VR
+                     , (select invent_existencia from drm_tinvent where invent_tproducto = p.producto_id and invent_tsede = 2) Existencia_LA
+                     , (select invent_existencia from drm_tinvent where invent_tproducto = p.producto_id and invent_tsede = 3) Existencia_LV
+                     , (select invent_existencia from drm_tinvent where invent_tproducto = p.producto_id and invent_tsede = 4) Existencia_EE
+                     -- Nueva subconsulta para obtener la fecha de la notificación activa
+                     , (select max(n.notif_fecha_creacion) 
+                          from drm_tnotificacion n 
+                         where p.producto_id = to_number(substr(n.notif_accion_items, 18))
+                           and n.notif_estatus not in ('ARCHIVADA')) fecha_notificacion
+                  FROM drm_tproducto p
+                 WHERE :P602_FILTRO = '0' 
+                    OR (:P602_FILTRO = '1' AND EXISTS (
+                        SELECT 1 
+                          FROM drm_tnotificacion n
+                         WHERE p.producto_id = to_number(substr(n.notif_accion_items, 18))
+                           and n.notif_estatus not in ('ARCHIVADA')
+                    ))
+                ```
+            pageItemsToSubmit: P602_FILTRO
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+            savePublicReport: true
+        }
+        advanced {
+            savedReportMappingIdentifier: 107627709915635478
+        }
+
+        column EXISTENCIA_EE (
+            type: plainText
+            heading {
+                heading: EL ESPINAL
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column EXISTENCIA_LA (
+            type: plainText
+            heading {
+                heading: LA ASUNCION
+                alignment: center
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column EXISTENCIA_LV (
+            type: plainText
+            heading {
+                heading: LA VECINDAD
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column EXISTENCIA_VR (
+            type: plainText
+            heading {
+                heading: VILLA ROSA
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column FECHA_NOTIFICACION (
+            type: plainText
+            heading {
+                heading: Fecha Notificacion
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column PRODUCTO_ID (
+            type: plainText
+            heading {
+                heading: ID
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column PRODUCTO_PRODUCTO (
+            type: plainText
+            heading {
+                heading: Producto
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column PRODUCTO_TMARCA (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Marca
+                alignment: end
+            }
+            lov {
+                lov: @drm-tmarca-marca
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Depositos Sedes Productos
+        }
+
+        savedReport 1076315 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100
+            }
+
+            displayColumn EXISTENCIA_EE (
+                sequence: 7
+            )
+
+            displayColumn EXISTENCIA_LA (
+                sequence: 4
+            )
+
+            displayColumn EXISTENCIA_LV (
+                sequence: 6
+            )
+
+            displayColumn EXISTENCIA_VR (
+                sequence: 5
+            )
+
+            displayColumn FECHA_NOTIFICACION (
+                sequence: 8
+            )
+
+            displayColumn PRODUCTO_ID (
+                sequence: 1
+            )
+
+            displayColumn PRODUCTO_PRODUCTO (
+                sequence: 2
+            )
+
+            displayColumn PRODUCTO_TMARCA (
+                sequence: 3
+            )
+
+            sort (
+                column: PRODUCTO_PRODUCTO
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: FECHA_NOTIFICACION
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: EXISTENCIA_EE
+                sort {
+                    sequence: 3
+                }
+            )
+
+            highlight ir-condition (
+                name: Cero EE
+                condition {
+                    column: EXISTENCIA_EE
+                    value: 0
+                }
+                highlight {
+                    type: cell
+                }
+                colors {
+                    background: #fb9a9a
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+            highlight ir-condition-2 (
+                name: Existencia Cero
+                condition {
+                    column: EXISTENCIA_LA
+                    value: 0
+                }
+                highlight {
+                    type: cell
+                }
+                colors {
+                    background: #fb9a9a
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+            highlight ir-condition-3 (
+                name: Cero LV
+                condition {
+                    column: EXISTENCIA_LV
+                    value: 0
+                }
+                highlight {
+                    type: cell
+                }
+                colors {
+                    background: #fb9a9a
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+            highlight ir-condition-4 (
+                name: Cero VR
+                condition {
+                    column: EXISTENCIA_VR
+                    value: 0
+                }
+                highlight {
+                    type: cell
+                }
+                colors {
+                    background: #fb9a9a
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P602_FILTRO (
+        type: selectList
+        label {
+            label: Filtro de Productos
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Todos;0,Con Notificaciones de Stock Bajo Activas;1
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            slot: body
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        default {
+            type: static
+            staticValue: 0
+        }
+        security {
+            authorizationScheme: @drm-rol-depositario
+        }
+    )
+
+    dynamicAction cambia-filtro (
+        name: Cambia Filtro
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P602_FILTRO
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @depositos-sedes-productos
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,415 @@
+page 200 (
+    name: Gestion de Productos
+    alias: GESTION-DE-PRODUCTOS
+    title: Gestion de Productos
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region gestion-de-productos (
+        name: Gestion de Productos
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT  p.producto_id
+                      , p.producto_producto producto
+                      , sys.dbms_lob.getlength("PRODUCTO_DESCRI") producto_descri
+                      , (select categoria_categoria from drm_tcategoria where categoria_id = p.producto_tcategoria) producto_categoria
+                      -- Decodifica 'Y' a 'Yes' y 'N' a 'No' para la disponibilidad del producto.
+                      --, DECODE(p.producto_activo, 'S','Sí','N','No') producto_activo
+                      , p.producto_activo producto_activo
+                     , (select sum(INVENT_EXISTENCIA) from drm_tinvent where INVENT_TPRODUCTO = p.producto_id) units  
+                      , p.producto_id AS img
+                      -- Genera un enlace APEX para ver los detalles del producto.
+                      , APEX_UTIL.PREPARE_URL( p_url => 'f?p='
+                                                     || :APP_ID
+                                                     || ':3:'
+                                                     || :APP_SESSION
+                                                     || '::::P3_PRODUCTO_ID:'
+                                                     || p.producto_id
+                        ) AS icon_link
+                      -- Genera una etiqueta <img> con estilo para la imagen del producto si existe.
+                      , DECODE(NVL(DBMS_LOB.GETLENGTH(p.producto_image), 0), 0, NULL,
+                          '<img alt="' || p.producto_producto || '" ' ||
+                          'title="' || p.producto_producto || '" ' ||
+                          'style="border: 4px solid #CCC; -moz-border-radius: 4px; -webkit-border-radius: 4px;" ' ||
+                          'src="' || APEX_UTIL.GET_BLOB_FILE_SRC('P3_PRODUCTO_IMAGE', p.producto_id) || '" ' ||
+                          'height="75" width="75" />'
+                        ) AS detail_img
+                      -- Obtiene la URL de la imagen del producto sin estilos.
+                      , DECODE(NVL(DBMS_LOB.GETLENGTH(p.producto_image), 0), 0, NULL,
+                          APEX_UTIL.GET_BLOB_FILE_SRC('P3_PRODUCTO_IMAGE', p.producto_id)
+                        ) AS detail_img_no_style
+                 FROM drm_tproducto p
+                WHERE TRANSLATE(UPPER((select producto_marca from drm_vproducto_descripcion where producto_id = p.producto_id)), 'ÁÉÍÓÚÜ', 'AEIOUU') 
+                    LIKE '%' || 
+                    REPLACE(
+                        TRIM(
+                            REGEXP_REPLACE(
+                                REGEXP_REPLACE(
+                                    TRANSLATE(UPPER(:P2_BUSCAR), 'ÁÉÍÓÚÜ', 'AEIOUU'),
+                                    '\b(EL|LOS|LA|LAS|DE|DEL|Y|CON)\b', 
+                                    ' ',          -- 1. Reemplazamos el conector por UN espacio
+                                    1, 0, 'i'
+                                ),
+                                ' +', ' '         -- 2. Colapsamos múltiples espacios en UNO solo
+                            )
+                        ),
+                        ' ', '%'                 -- 3. Convertimos ese espacio único en %
+                    ) || '%'  
+                ;
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 201
+                items: {
+                    P201_PRODUCTO_ID: \#PRODUCTO_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 71081382002764222
+        }
+
+        column DETAIL_IMG (
+            type: hidden
+            heading {
+                heading: Detail Img
+            }
+            layout {
+                sequence: 8
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column DETAIL_IMG_NO_STYLE (
+            type: hidden
+            heading {
+                heading: Detail Img No Style
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column ICON_LINK (
+            type: hidden
+            heading {
+                heading: Icon Link
+            }
+            layout {
+                sequence: 7
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column IMG (
+            type: plainText
+            heading {
+                heading: Img
+                alignment: end
+            }
+            layout {
+                sequence: 6
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column PRODUCTO (
+            type: plainText
+            heading {
+                heading: Producto
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column PRODUCTO_ACTIVO (
+            type: plainText
+            heading {
+                heading: Producto Activo
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column PRODUCTO_CATEGORIA (
+            type: plainText
+            heading {
+                heading: Producto Categoria
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column PRODUCTO_DESCRI (
+            type: plainText
+            heading {
+                heading: Producto Descri
+                alignment: end
+            }
+            layout {
+                sequence: 19
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column PRODUCTO_ID (
+            type: hidden
+            heading {
+                heading: Producto Id
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column UNITS (
+            type: plainText
+            heading {
+                heading: Units
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DETAIL_IMG (
+                sequence: 8
+            )
+
+            displayColumn DETAIL_IMG_NO_STYLE (
+                sequence: 9
+            )
+
+            displayColumn ICON_LINK (
+                sequence: 7
+            )
+
+            displayColumn IMG (
+                sequence: 6
+            )
+
+            displayColumn PRODUCTO (
+                sequence: 2
+            )
+
+            displayColumn PRODUCTO_ACTIVO (
+                sequence: 4
+            )
+
+            displayColumn PRODUCTO_CATEGORIA (
+                sequence: 3
+            )
+
+            displayColumn PRODUCTO_ID (
+                sequence: 1
+            )
+
+            displayColumn UNITS (
+                sequence: 5
+            )
+
+        )
+
+    )
+
+    pageItem P200_VA_HACIA (
+        type: numberField
+        label {
+            label: Va Hacia
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            slot: body
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @gestion-de-productos
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 201
+                clearCache: 201
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @gestion-de-productos
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @gestion-de-productos
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

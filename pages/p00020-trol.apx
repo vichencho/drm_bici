@@ -1,0 +1,379 @@
+page 20 (
+    name: Trol
+    alias: TROL
+    title: Trol
+    pageGroup: @administration
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @administration-rights
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region trol (
+        name: Editar Rol
+        type: form
+        source {
+            location: localDatabase
+            tableName: DRM_TROL
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P20_CREATED (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @trol
+            slot: regionBody
+        }
+        source {
+            formRegion: @trol
+            column: CREATED
+            dataType: date
+        }
+    )
+
+    pageItem P20_CREATED_BY (
+        type: hidden
+        layout {
+            sequence: 50
+            region: @trol
+            slot: regionBody
+        }
+        source {
+            formRegion: @trol
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_ROL_ACTIVO (
+        type: selectList
+        label {
+            label: Rol Activo
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-activo-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @trol
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @trol
+            column: ROL_ACTIVO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_ROL_ID (
+        type: displayOnly
+        label {
+            label: New
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @trol
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @trol
+            column: ROL_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P20_ROL_ROL (
+        type: textField
+        label {
+            label: Rol Rol
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @trol
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 60
+        }
+        source {
+            formRegion: @trol
+            column: ROL_ROL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_ROL_TSEDE (
+        type: selectList
+        label {
+            label: Rol Tsede
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tsede-sede-sede
+        }
+        layout {
+            sequence: 80
+            region: @trol
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @trol
+            column: ROL_TSEDE
+            dataType: number
+        }
+    )
+
+    pageItem P20_UPDATED (
+        type: hidden
+        layout {
+            sequence: 60
+            region: @trol
+            slot: regionBody
+        }
+        source {
+            formRegion: @trol
+            column: UPDATED
+            dataType: date
+        }
+    )
+
+    pageItem P20_UPDATED_BY (
+        type: hidden
+        layout {
+            sequence: 70
+            region: @trol
+            slot: regionBody
+        }
+        source {
+            formRegion: @trol
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P20_ROL_ID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--simple
+            ]
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P20_ROL_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P20_ROL_ID
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 42439718449773291
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-trol (
+        name: Initialize form Trol
+        type: formInitialization
+        formRegion: @trol
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 42438994417773290
+        }
+    )
+
+    process process-form-trol (
+        name: Process form Trol
+        type: formAutoRowProcessing
+        formRegion: @trol
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 42439313567773290
+        }
+    )
+
+)
+

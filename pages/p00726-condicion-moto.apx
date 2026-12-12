@@ -1,0 +1,431 @@
+page 726 (
+    name: Condicion Moto
+    alias: CONDICION-MOTO
+    title: Condicion Moto
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region condicion-moto (
+        name: Condicion Moto
+        type: form
+        source {
+            location: localDatabase
+            tableName: DMM_TCONDICION
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P726_CONDICION_CONDICION (
+        type: textField
+        label {
+            label: Condición
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 30
+            region: @condicion-moto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 30
+        }
+        source {
+            formRegion: @condicion-moto
+            column: CONDICION_CONDICION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P726_CONDICION_DESCRIPCION (
+        type: textarea
+        label {
+            label: Criterios de Condición
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @condicion-moto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 2000
+        }
+        source {
+            formRegion: @condicion-moto
+            column: CONDICION_DESCRIPCION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P726_CONDICION_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @condicion-moto
+            slot: regionBody
+        }
+        source {
+            formRegion: @condicion-moto
+            column: CONDICION_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P726_CONDICION_NIVEL (
+        type: numberField
+        label {
+            label: Nivel Condición
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @condicion-moto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @condicion-moto
+            column: CONDICION_NIVEL
+            dataType: number
+        }
+    )
+
+    pageItem P726_CREATED (
+        type: displayOnly
+        label {
+            label: Created
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @condicion-moto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @condicion-moto
+            column: CREATED
+            dataType: timestampWithLocalTimeZone
+        }
+    )
+
+    pageItem P726_CREATED_BY (
+        type: displayOnly
+        label {
+            label: Created By
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @condicion-moto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @condicion-moto
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P726_UPDATED (
+        type: displayOnly
+        label {
+            label: Updated
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @condicion-moto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @condicion-moto
+            column: UPDATED
+            dataType: timestampWithLocalTimeZone
+        }
+    )
+
+    pageItem P726_UPDATED_BY (
+        type: displayOnly
+        label {
+            label: Updated By
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @condicion-moto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @condicion-moto
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P726_CONDICION_ID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P726_CONDICION_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P726_CONDICION_ID
+        }
+    )
+
+    validation p726-created-must-be-timestamp (
+        name: P726_CREATED must be timestamp
+        execution {
+            sequence: 40
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P726_CREATED
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P726_CREATED
+        }
+    )
+
+    validation p726-updated-must-be-timestamp (
+        name: P726_UPDATED must be timestamp
+        execution {
+            sequence: 60
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P726_UPDATED
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P726_UPDATED
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 106896669539178916
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-condicion-moto (
+        name: Initialize form Condicion Moto
+        type: formInitialization
+        formRegion: @condicion-moto
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 106895803778178914
+        }
+    )
+
+    process process-form-condicion-moto (
+        name: Process form Condicion Moto
+        type: formAutoRowProcessing
+        formRegion: @condicion-moto
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 106896232722178915
+        }
+    )
+
+)
+

@@ -1,0 +1,951 @@
+page 101 (
+    name: Detalle de Notificación
+    alias: DETALLE-DE-NOTIFICACIÓN
+    title: Detalle de Notificación
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 800
+        height: 600
+        cssClasses: notif-detail-dialog
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* Header de la notificación */
+            .notif-header {
+                display: flex;
+                gap: 20px;
+                padding: 20px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border-radius: 8px;
+                margin-bottom: 20px;
+            }
+            
+            .notif-tipo-icono {
+                flex-shrink: 0;
+            }
+            
+            .notif-info-principal h2 {
+                margin: 0 0 10px 0;
+                font-size: 24px;
+                font-weight: 600;
+            }
+            
+            .notif-meta {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 15px;
+                flex-wrap: wrap;
+            }
+            
+            .notif-badge {
+                display: inline-block;
+                padding: 4px 12px;
+                background: rgba(255,255,255,0.2);
+                border-radius: 12px;
+                font-size: 12px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            
+            .notif-badge.u-color-2 {
+                background: #EF5350;
+            }
+            
+            .notif-badge.u-color-12 {
+                background: #FFA726;
+            }
+            
+            .notif-badge.u-color-22 {
+                background: #66BB6A;
+            }
+            
+            .notif-detalles {
+                display: grid;
+                gap: 8px;
+                font-size: 14px;
+                opacity: 0.95;
+            }
+            
+            .notif-redireccion {
+                background: rgba(255,255,255,0.15);
+                padding: 10px;
+                border-radius: 6px;
+                margin-top: 10px;
+            }
+            
+            /* Mensaje */
+            .notif-mensaje {
+                font-size: 15px;
+                line-height: 1.6;
+                padding: 10px 0;
+            }
+            
+            /* Adjunto */
+            .notif-adjunto {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                padding: 15px;
+                background: #f8f9fa;
+                border-radius: 8px;
+                border: 2px dashed #ddd;
+            }
+            
+            .adjunto-info {
+                flex: 1;
+            }
+            
+            .adjunto-nombre {
+                font-weight: 600;
+                font-size: 15px;
+                margin-bottom: 4px;
+            }
+            
+            .adjunto-meta {
+                font-size: 13px;
+                color: #666;
+            }
+            
+            /* Responsive */
+            @media (max-width: 600px) {
+                .notif-header {
+                    flex-direction: column;
+                    text-align: center;
+                }
+                
+                .notif-adjunto {
+                    flex-direction: column;
+                    text-align: center;
+                }
+            }
+            
+            /* Text danger para expiradas */
+            .text-danger {
+                color: #D32F2F;
+                font-weight: bold;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region adunto (
+        name: Adunto
+        type: staticContent
+        source {
+            htmlCode: &P101_ADJUNTO_HTML!RAW.
+        }
+        layout {
+            sequence: 170
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    region información (
+        name: Información
+        type: staticContent
+        source {
+            htmlCode: &P101_HEADER_HTML!RAW.
+        }
+        layout {
+            sequence: 130
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: notif-header-region
+        }
+    )
+
+    region mensaje (
+        name: Mensaje
+        type: staticContent
+        source {
+            htmlCode: &P101_MENSAJE_HTML!RAW.
+        }
+        layout {
+            sequence: 150
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region redirigir-solo-gerentes (
+        name: Redirigir (Solo Gerentes)
+        title: Redirigir Notificación
+        type: staticContent
+        layout {
+            sequence: 190
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        serverSideCondition {
+            type: item=value
+            item: P101_ES_GERENTE
+            value: S
+        }
+    )
+
+    region respuesta-condicional-si-requiere-respuesta (
+        name: Respuesta (Condicional - Si requiere respuesta)
+        title: Respuesta
+        type: staticContent
+        layout {
+            sequence: 180
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                
+                SELECT 1 
+                FROM drm_tnotificacion 
+                WHERE notif_id = :P101_NOTIF_ID 
+                AND notif_requiere_respuesta = 'S'
+                ```
+        }
+    )
+
+    pageItem P101_ADJUNTO_HTML (
+        type: hidden
+        layout {
+            sequence: 160
+            slot: contentBody
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                SELECT 
+                    '<div class="notif-adjunto">' ||
+                    '<span class="fa ' || adjunto_icono || ' fa-2x"></span>' ||
+                    '<div class="adjunto-info">' ||
+                    '<div class="adjunto-nombre">' || notif_adjunto_nombre || '</div>' ||
+                    '<div class="adjunto-meta">' ||
+                    adjunto_tipo_descripcion || ' - ' || adjunto_tamanio_kb || ' KB' ||
+                    '</div>' ||
+                    '</div>' ||
+                    '<a href="' || APEX_UTIL.PREPARE_URL(
+                        'f?p=' || :APP_ID || ':101:' || :APP_SESSION || 
+                        '::::P101_NOTIF_ID:' || notif_id || '&p_request=DOWNLOAD'
+                    ) || 
+                    '" class="t-Button t-Button--icon t-Button--iconLeft">' ||
+                    '<span class="fa fa-download"></span> Descargar' ||
+                    '</a>' ||
+                    '</div>' adjunto_html
+                FROM drm_vnotificacion_list
+                WHERE notif_id = :P101_NOTIF_ID
+                ```
+        }
+    )
+
+    pageItem P101_ES_GERENTE (
+        type: hidden
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        source {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                CASE 
+                    WHEN DRM_QSYSAPP.Is_Super_Administrator(:APP_USER)
+                      THEN 'S'
+                    ELSE 'N'
+                END
+                ```
+        }
+    )
+
+    pageItem P101_HEADER_HTML (
+        type: hidden
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                SELECT 
+                    '<div class="notif-header ' || color_prioridad || '">' ||
+                    '<div class="notif-tipo-icono">' ||
+                    '<span class="fa ' || icono_tipo || ' fa-3x"></span>' ||
+                    '</div>' ||
+                    '<div class="notif-info-principal">' ||
+                    '<h2>' || APEX_ESCAPE.HTML(notif_titulo) || '</h2>' ||
+                    '<div class="notif-meta">' ||
+                    '<span class="notif-badge ' || color_prioridad || '">' || notif_prioridad || '</span>' ||
+                    '<span class="notif-badge ' || color_estatus || '">' || estatus_texto || '</span>' ||
+                    CASE WHEN notif_categoria IS NOT NULL THEN 
+                        '<span class="notif-badge">' || notif_categoria || '</span>' 
+                    ELSE '' END ||
+                    '</div>' ||
+                    '<div class="notif-detalles">' ||
+                    '<div><strong>De:</strong> ' || creador_nombre || '</div>' ||
+                    '<div><strong>Creada:</strong> ' || tiempo_transcurrido || 
+                    ' (' || TO_CHAR(notif_fecha_creacion, 'DD/MM/YYYY HH24:MI') || ')</div>' ||
+                    CASE WHEN notif_fecha_vista IS NOT NULL THEN
+                        '<div><strong>Vista:</strong> ' || TO_CHAR(notif_fecha_vista, 'DD/MM/YYYY HH24:MI') || '</div>'
+                    ELSE '' END ||
+                    CASE WHEN notif_fecha_expiracion IS NOT NULL THEN
+                        '<div><strong>Expira:</strong> ' || TO_CHAR(notif_fecha_expiracion, 'DD/MM/YYYY HH24:MI') ||
+                        CASE WHEN horas_para_expirar > 0 THEN 
+                            ' (en ' || horas_para_expirar || ' horas)'
+                        ELSE ' <span class="text-danger">(EXPIRADA)</span>' END ||
+                        '</div>'
+                    ELSE '' END ||
+                    CASE WHEN notif_redirigida = 'S' THEN
+                        '<div class="notif-redireccion"><span class="fa fa-share"></span> ' ||
+                        '<strong>Redirigida a:</strong> ' || redirigida_a_nombre || 
+                        CASE WHEN notif_nota_redireccion IS NOT NULL THEN 
+                            '<br><em>"' || APEX_ESCAPE.HTML(notif_nota_redireccion) || '"</em>'
+                        ELSE '' END ||
+                        '</div>'
+                    ELSE '' END ||
+                    '</div>' ||
+                    '</div>' ||
+                    '</div>' AS header_html
+                FROM drm_vnotificacion_list
+                WHERE notif_id = :P101_NOTIF_ID
+                ```
+        }
+    )
+
+    pageItem P101_MENSAJE_HTML (
+        type: hidden
+        layout {
+            sequence: 140
+            slot: contentBody
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                SELECT 
+                    '<div class="notif-mensaje">' ||
+                    '<b>' || REPLACE(APEX_ESCAPE.HTML(notif_mensaje), CHR(10), '<br>') || '</b>' ||
+                    '</div>' mensaje_html
+                FROM drm_vnotificacion_list
+                WHERE notif_id = :P101_NOTIF_ID
+                ```
+        }
+    )
+
+    pageItem P101_NOTA_REDIRECCION (
+        type: textarea
+        label {
+            label: Nota de Redirección
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @redirigir-solo-gerentes
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 3
+            valuePlaceholder: Instrucciones o comentarios para el sub-gerente...
+        }
+    )
+
+    pageItem P101_NOTIF_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        source {
+            used: always
+        }
+    )
+
+    pageItem P101_REDIRIGIR_A (
+        type: selectList
+        label {
+            label: Redirigir a
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT u.usuario_nombre as display_value
+                     , u.usuario_id as return_value
+                  FROM drm_tusuario u
+                  JOIN drm_trol r ON u.usuario_trol = r.rol_id
+                 WHERE u.usuario_activo = 'S'
+                   AND UPPER(r.rol_rol) LIKE '%SUB%GERENTE%'
+                   AND u.usuario_id != :P101_USUARIO_ID
+                ORDER BY u.usuario_nombre
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @redirigir-solo-gerentes
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P101_RESPUESTA (
+        type: textarea
+        label {
+            label: Respuesta
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @respuesta-condicional-si-requiere-respuesta
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 5
+        }
+        validation {
+            maxLength: 1000
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                SELECT notif_respuesta
+                  FROM drm_tnotificacion
+                  WHERE notif_id = :P101_NOTIF_ID
+                ```
+        }
+        readOnly {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                    v_notif_respuesta VARCHAR2;
+                BEGIN
+                    SELECT DECODE(notif_respuesta, NULL, 'N', 'Y')
+                      INTO v_notif_respuesta
+                      FROM drm_tnotificacion
+                     WHERE notif_id = :P101_NOTIF_ID;
+                    --
+                    IF v_notif_respuesta = 'Y' THEN
+                        RETURN TRUE;
+                    ELSE
+                        RETURN FALSE;
+                    END IF;
+                    --
+                END;
+                ```
+        }
+    )
+
+    pageItem P101_URL_COMPLETA (
+        type: hidden
+        layout {
+            sequence: 110
+            slot: contentBody
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery: SELECT accion_url_completa FROM drm_vnotificacion_list WHERE notif_id = :P101_NOTIF_ID
+        }
+    )
+
+    pageItem P101_URL_COMPLETA_2 (
+        type: hidden
+        layout {
+            sequence: 120
+            slot: contentBody
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                SELECT 
+                        CASE 
+                            WHEN notif_accion_url IS NOT NULL THEN 
+                                 notif_accion_url
+                            WHEN notif_accion_pagina IS NOT NULL THEN
+                                 APEX_PAGE.GET_URL ( p_page   => notif_accion_pagina
+                                                  , p_items  => SUBSTR(notif_accion_items, 1, (INSTR(notif_accion_items, ':')) - 1) --:ACCION_ITEMS
+                                                  , p_values => SUBSTR(notif_accion_items, (INSTR(notif_accion_items, ':')) + 1) -- :ACCION_VALORES_ITEMS,
+                                                  , p_clear_cache => notif_accion_pagina
+                                         )
+                            ELSE NULL
+                        END AS xxx
+                  FROM  drm_vnotificacion_list
+                 WHERE  notif_id = :P101_NOTIF_ID
+                ```
+        }
+    )
+
+    pageItem P101_USUARIO_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                SELECT usuario_id 
+                  FROM drm_tusuario 
+                 WHERE UPPER(usuario_usuario) = UPPER(:APP_USER)
+                ```
+        }
+    )
+
+    button archivar (
+        buttonName: ARCHIVAR
+        label: Archivar
+        layout {
+            sequence: 210
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+            icon: fa-archive
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                SELECT 1 
+                  FROM drm_tnotificacion 
+                 WHERE notif_id = :P101_NOTIF_ID 
+                   AND notif_estatus != 'ARCHIVADA'
+                ```
+        }
+    )
+
+    button cerrar (
+        buttonName: CERRAR
+        label: Cerrar
+        layout {
+            sequence: 200
+            slot: contentBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button ir-a-accion (
+        buttonName: IR_A_ACCION
+        label: Ir a Acción
+        layout {
+            sequence: 220
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-external-link
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: &P101_URL_COMPLETA_2.
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                SELECT 1 
+                  FROM drm_vnotificacion_list 
+                 WHERE notif_id = :P101_NOTIF_ID 
+                   AND accion_url_completa IS NOT NULL
+                ```
+        }
+    )
+
+    button redirigir (
+        buttonName: REDIRIGIR
+        label: Redirigir
+        layout {
+            sequence: 30
+            region: @redirigir-solo-gerentes
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-share
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item=value
+            item: P101_ES_GERENTE
+            value: S
+        }
+    )
+
+    button responder (
+        buttonName: RESPONDER
+        label: Enviar Respuesta
+        layout {
+            sequence: 20
+            region: @redirigir-solo-gerentes
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+            icon: fa-reply
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                SELECT 1 
+                  FROM drm_tnotificacion 
+                 WHERE notif_id = :P101_NOTIF_ID 
+                   AND notif_requiere_respuesta = 'S'
+                   AND notif_respuesta IS NULL
+                ```
+        }
+    )
+
+    dynamicAction cerrar-x (
+        name: CERRAR_X
+        execution {
+            sequence: 20
+        }
+        when {
+            event: unload
+        }
+
+        action native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation no-nulo-si-redirige (
+        name: No Nulo si Redirige
+        execution {
+            sequence: 10
+        }
+        validation {
+            plsqlExpression: NVL(:P101_REDIRIGIR_A, 0) > 0
+        }
+        error {
+            errorMessage: Debe seleccionar a quién se redirigir
+            associatedItem: @P101_REDIRIGIR_A
+        }
+        serverSideCondition {
+            whenButtonPressed: @redirigir
+        }
+    )
+
+    process archivar-notificacion (
+        name: ARCHIVAR_NOTIFICACION
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_resultado VARCHAR2(500);
+                BEGIN
+                    DRM_QNOTIF.Archivar_Notificacion(
+                        p_notif_id => :P101_NOTIF_ID,
+                        p_usuario_id => :P101_USUARIO_ID,
+                        p_resultado => v_resultado
+                    );
+                  /*  
+                    IF v_resultado = 'SUCCESS' THEN
+                        apex_application.g_print_success_message := 'Notificación archivada exitosamente.';
+                    ELSE
+                        RAISE_APPLICATION_ERROR(-20001, v_resultado);
+                    END IF;  */
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        error {
+            errorMessage: Error al archivar: #SQLERRM#
+        }
+        advanced {
+            executionMappingIdentifier: 97444770742836237
+        }
+        serverSideCondition {
+            whenButtonPressed: @archivar
+        }
+    )
+
+    process cerrar-dialog (
+        name: CERRAR_DIALOG
+        type: closeDialog
+        settings {
+            itemsToReturn: P100_REFRESH_FLAG
+        }
+        execution {
+            sequence: 60
+        }
+        advanced {
+            executionMappingIdentifier: 97445182414836241
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: ARCHIVAR,RESPONDER,REDIRIGIR
+        }
+    )
+
+    process descargar-adjunto (
+        name: DESCARGAR_ADJUNTO
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_blob BLOB;
+                    v_nombre VARCHAR2(512);
+                    v_mimetype VARCHAR2(255);
+                BEGIN
+                    -- Solo ejecutar si se solicitó descarga
+                    IF APEX_APPLICATION.G_REQUEST = 'DOWNLOAD' THEN
+                        -- Obtener el adjunto
+                        SELECT notif_adjunto,
+                               notif_adjunto_nombre,
+                               notif_adjunto_mimetype
+                        INTO v_blob, v_nombre, v_mimetype
+                        FROM drm_tnotificacion
+                        WHERE notif_id = :P101_NOTIF_ID;
+                        
+                        -- Enviar el archivo al navegador
+                        SYS.HTP.INIT;
+                        SYS.OWA_UTIL.MIME_HEADER(v_mimetype, FALSE);
+                        SYS.HTP.P('Content-Length: ' || DBMS_LOB.GETLENGTH(v_blob));
+                        SYS.HTP.P('Content-Disposition: attachment; filename="' || v_nombre || '"');
+                        SYS.OWA_UTIL.HTTP_HEADER_CLOSE;
+                        SYS.WPG_DOCLOAD.DOWNLOAD_FILE(v_blob);
+                        
+                        APEX_APPLICATION.STOP_APEX_ENGINE;
+                    END IF;
+                END;
+                ```
+        }
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 97445009068836240
+        }
+    )
+
+    process marcar-como-vista (
+        name: MARCAR_COMO_VISTA
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_resultado VARCHAR2(500);
+                BEGIN
+                    DRM_QNOTIF.Marcar_Notificacion_Vista(
+                        p_notif_id => :P101_NOTIF_ID,
+                        p_usuario_id => :P101_USUARIO_ID,
+                        p_resultado => v_resultado
+                    );
+                    
+                    -- No mostrar mensaje, solo marcar silenciosamente
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 97444633113836236
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P101_NOTIF_ID
+        }
+    )
+
+    process redirigir-notificacion (
+        name: REDIRIGIR_NOTIFICACION
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_resultado VARCHAR2(500);
+                    v_nueva_notif_id NUMBER;
+                BEGIN
+                    DRM_QAUDIT.log_info( 
+                    p_modulo    => 'NOTIFICACIONES', 
+                    p_proceso   => 'REDIRIGIR_NOTIFICACION', 
+                    p_mensaje   => 'Bandera Procedimiento REDIRIGIR', 
+                    p_usuario   => 1
+                    );
+                    
+                    -- Validar que se seleccionó un destinatario
+                    IF :P101_REDIRIGIR_A IS NULL THEN
+                        RAISE_APPLICATION_ERROR(-20001, 'Debe seleccionar un sub-gerente para redirigir.');
+                    END IF;
+                    
+                    DRM_QNOTIF.Redirigir_Notificacion(
+                        p_notif_id => :P101_NOTIF_ID,
+                        p_usuario_gerente => :P101_USUARIO_ID,
+                        p_usuario_destino => :P101_REDIRIGIR_A,
+                        p_nota_redireccion => :P101_NOTA_REDIRECCION,
+                        p_nueva_notif_id => v_nueva_notif_id,
+                        p_resultado => v_resultado
+                    );
+                    
+                    IF v_resultado = 'SUCCESS' THEN
+                        apex_application.g_print_success_message := 
+                            'Notificación redirigida exitosamente. ID nueva notificación: ' || v_nueva_notif_id;
+                    ELSE
+                        RAISE_APPLICATION_ERROR(-20001, v_resultado);
+                    END IF; 
+                END;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 97444907762836239
+        }
+        serverSideCondition {
+            whenButtonPressed: @redirigir
+            type: itemIsNotNull
+            item: P101_NOTIF_ID
+        }
+    )
+
+    process responder-notificacion (
+        name: RESPONDER_NOTIFICACION
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_resultado VARCHAR2(500);
+                BEGIN
+                    DRM_QNOTIF.Responder_Notificacion(
+                        p_notif_id => :P101_NOTIF_ID,
+                        p_usuario_id => :P101_USUARIO_ID,
+                        p_respuesta => :P101_RESPUESTA,
+                        p_resultado => v_resultado
+                    );
+                    
+                    IF v_resultado = 'SUCCESS' THEN
+                        apex_application.g_print_success_message := 'Respuesta enviada exitosamente.';
+                    ELSE
+                        RAISE_APPLICATION_ERROR(-20001, v_resultado);
+                    END IF;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 97444821485836238
+        }
+        serverSideCondition {
+            whenButtonPressed: @responder
+        }
+    )
+
+)
+

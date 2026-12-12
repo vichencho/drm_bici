@@ -1,0 +1,796 @@
+page 2 (
+    name: Maestro de Productos
+    alias: MAESTRO-DE-PRODUCTOS
+    title: &P2_MI_ENCABEZADO.
+    pageGroup: @administration
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            
+            
+            ```
+    }
+    security {
+        authorizationScheme: @drm-menu-gestion-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    help {
+        helpText:
+            ```html
+            <p>Para buscar datos, ingresa un término de búsqueda en el cuadro de diálogo de búsqueda o haz clic en los encabezados de las columnas para limitar los registros devueltos.</p>
+            
+            <p>Puedes realizar numerosas funciones haciendo clic en el botón de Acciones. Esto incluye seleccionar las columnas que se muestran/ocultan y su secuencia de visualización, además de numerosas funciones de datos y formato. También puedes definir vistas adicionales de los datos usando las opciones de gráfico, agrupar por y tabla dinámica.</p>
+            
+            <p>Si deseas guardar tus personalizaciones, selecciona informe, o haz clic en descargar para descargar los datos. Ingresa tu dirección de correo electrónico y el marco de tiempo en suscripción para que los datos te sean enviados regularmente.<p>
+            
+            <p>Para obtener información adicional, haz clic en Ayuda en la parte inferior del menú de Acciones.</p>
+            
+            <p>Haz clic en el botón de Reiniciar para restaurar el informe interactivo a la configuración predeterminada.</p>
+            ```
+    }
+
+    region productos (
+        name: Productos
+        title: &P2_MI_ENCABEZADO.
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT  p.producto_id
+                      , p.producto_producto producto
+                      --, (select marca_marca from drm_tmarca where marca_id = p.producto_tmarca) producto_marca
+                      -- , sys.dbms_lob.getlength("PRODUCTO_DESCRI") producto_descri
+                      , (select categoria_categoria from drm_tcategoria where categoria_id = p.producto_tcategoria) producto_categoria
+                      -- Decodifica 'Y' a 'Yes' y 'N' a 'No' para la disponibilidad del producto.
+                      --, DECODE(p.producto_activo, 'S','Sí','N','No') producto_activo
+                      , p.producto_activo producto_activo
+                     , (select sum(INVENT_EXISTENCIA) from drm_tinvent where INVENT_TPRODUCTO = p.producto_id) units  
+                      , p.producto_id AS img
+                      -- Genera un enlace APEX para ver los detalles del producto.
+                      , APEX_UTIL.PREPARE_URL( p_url => 'f?p='
+                                                     || :APP_ID
+                                                     || ':3:'
+                                                     || :APP_SESSION
+                                                     || '::::P3_PRODUCTO_ID:'
+                                                     || p.producto_id
+                        ) AS icon_link
+                      -- Genera una etiqueta <img> con estilo para la imagen del producto si existe.
+                      , DECODE(NVL(DBMS_LOB.GETLENGTH(p.producto_image), 0), 0, NULL,
+                          '<img alt="' || p.producto_producto || '" ' ||
+                          'title="' || p.producto_producto || '" ' ||
+                          'style="border: 4px solid #CCC; -moz-border-radius: 4px; -webkit-border-radius: 4px;" ' ||
+                          'src="' || APEX_UTIL.GET_BLOB_FILE_SRC('P3_PRODUCTO_IMAGE', p.producto_id) || '" ' ||
+                          'height="75" width="75" />'
+                        ) AS detail_img
+                      -- Obtiene la URL de la imagen del producto sin estilos.
+                      , DECODE(NVL(DBMS_LOB.GETLENGTH(p.producto_image), 0), 0, NULL,
+                          APEX_UTIL.GET_BLOB_FILE_SRC('P3_PRODUCTO_IMAGE', p.producto_id)
+                        ) AS detail_img_no_style
+                      , :P2_VA_HACIA VA_HACIA
+                 FROM drm_tproducto p
+                WHERE TRANSLATE(UPPER(p.producto_producto), 'ÁÉÍÓÚÜ', 'AEIOUU') 
+                    LIKE '%' || 
+                    REPLACE(
+                        TRIM(
+                            REGEXP_REPLACE(
+                                REGEXP_REPLACE(
+                                    TRANSLATE(UPPER(:P2_BUSCAR), 'ÁÉÍÓÚÜ', 'AEIOUU'),
+                                    '\b(EL|LOS|LA|LAS|DE|DEL|Y|CON)\b', 
+                                    ' ',          -- 1. Reemplazamos el conector por UN espacio
+                                    1, 0, 'i'
+                                ),
+                                ' +', ' '         -- 2. Colapsamos múltiples espacios en UNO solo
+                            )
+                        ),
+                        ' ', '%'                 -- 3. Convertimos ese espacio único en %
+                    ) || '%'  
+                ;
+                ```
+            pageItemsToSubmit: P2_BUSCAR
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--showIcon
+                t-Region--scrollBody
+                t-Form--noPadding
+                t-Region-orderBy--center
+            ]
+            icon: &P2_MI_ICONO.
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+            chart: false
+            flashback: false
+            savePublicReport: true
+        }
+        download {
+            formats: [
+                csv
+                excel
+                pdf
+            ]
+        }
+        iconView {
+            show: true
+            columnsPerRow: 5
+            linkColumn: ICON_LINK
+            imageSourceColumn: DETAIL_IMG_NO_STYLE
+            labelColumn: PRODUCTO_ID
+            imageAttributes: width="200"; height="200"
+        }
+        detailView {
+            show: true
+            beforeRows:
+                ```html
+                <style>
+                    table.apexir_WORKSHEET_CUSTOM { 
+                       border: none !important; 
+                       box-shadow: none; 
+                       -moz-box-shadow: none; 
+                       -webkit-box-shadow: none;}
+                
+                    .apexir_WORKSHEET_DATA td {
+                     border-bottom: none !important;}
+                
+                    table.reportDetail td {
+                       padding: 2px 4px !important;
+                       border: none !important;
+                       font: 11px/16px Arial, sans-serif;}
+                
+                    table.reportDetail td.separator {
+                       background: #F0F0F0 !important;
+                       padding: 0 !important;
+                       height: 1px !important;
+                       padding: 0;
+                       line-height: 2px !important;
+                       overflow: hidden;}
+                
+                    table.reportDetail td h1 {margin: 0 !important}
+                
+                    table.reportDetail td img {
+                       margin-top: 8px; 
+                       border: 4px solid #CCC; 
+                       -moz-border-radius: 4px; 
+                       -webkit-border-radius: 4px;}
+                </style>
+                <table class="reportDetail">
+                ```
+            forEachRow:
+                ```html
+                <tr>
+                   <td rowspan="5" valign="top"><img width="75" height="75" src="#DETAIL_IMG_NO_STYLE#"></td>
+                   <td colspan="6"><h1><a href="#ICON_LINK#"><strong>#PRODUCTO_PRODUCTO#</strong></a></h1></td>
+                </tr>
+                <tr>
+                   <td><strong>#PRODUCTO_CATEGORIA_LABEL#:</strong></td><td>#PRODUCTO_CATEGORIA#</td>
+                   <td><strong>#PRODUCTO_ACTIVO_LABEL#:</strong></td><td>#PRODUCTO_ACTIVO#</td>
+                   <td><strong>#LAST_DATE_SOLD_LABEL#:</strong></td><td>#LAST_DATE_SOLD#</td>
+                </tr>
+                <tr>
+                   <td align="left"><strong>#PRODUCTO_DESCRI_LABEL#:</strong></td>
+                   <td colspan="5">#PRODUCTO_DESCRI#</td>
+                </tr>
+                <tr>
+                   <td style="padding-bottom: 0px;"><strong>#PRECIO_LISTA_LABEL#</strong></td>
+                   <td style="padding-bottom: 0px;"><strong>#UNITS_LABEL#</strong></td>
+                   <td style="padding-bottom: 0px;"><strong>#SALES_LABEL#</strong></td>
+                   <td style="padding-bottom: 0px;"><strong>#CUSTOMERS_LABEL#</strong></td>
+                </tr>
+                <tr>
+                   <td style="padding-top: 0px;">#PRECIO_LISTA#</td>
+                   <td style="padding-top: 0px;">#UNITS#</td>
+                   <td style="padding-top: 0px;">#SALES#</td>
+                   <td style="padding-top: 0px;">#CUSTOMERS#</td>
+                </tr>
+                <tr>
+                   <td colspan="7" class="separator"></td>
+                </tr>
+                ```
+            afterRows: </table>
+        }
+        advanced {
+            savedReportMappingIdentifier: 42237328269769323
+        }
+
+        column DETAIL_IMG (
+            type: plainText
+            heading {
+                heading: Detail Img
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column DETAIL_IMG_NO_STYLE (
+            type: hidden
+            heading {
+                heading: Detail Img No Style
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column ICON_LINK (
+            type: hidden
+            heading {
+                heading: Icon Link
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column IMG (
+            type: hidden
+            heading {
+                heading: Img
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column PRODUCTO (
+            type: link
+            heading {
+                heading: Producto
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    page: #VA_HACIA#
+                    items: {
+                        P3_PRODUCTO_ID: #PRODUCTO_ID#
+                        IN_PRODUCTO_ID: #PRODUCTO_ID#
+                        IN_PRODUCTO_PRODUCTO: #PRODUCTO#
+                        P603_PRODUCTO_ID: #PRODUCTO_ID##USER_PUEDE_VER_PROD#
+                    }
+                    clearCache: #VA_HACIA#
+                }
+                linkText: #PRODUCTO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AQ
+            }
+        )
+
+        column PRODUCTO_ACTIVO (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Activo  (S/N)
+                alternativeLabel: Habilitado?
+                alignment: center
+            }
+            lov {
+                lov: @drm-activo-lov
+            }
+            layout {
+                sequence: 80
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+            security {
+                authorizationScheme: @drm-rol-vendedor
+            }
+        )
+
+        column PRODUCTO_CATEGORIA (
+            type: plainText
+            heading {
+                heading: Categoria
+                alternativeLabel: Categoría
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column PRODUCTO_ID (
+            type: plainText
+            heading {
+                heading: "ID de Producto "
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column UNITS (
+            type: plainText
+            heading {
+                heading: Unidades
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AF
+            }
+            security {
+                authorizationScheme: @drm-menu-gestion-admin
+            }
+        )
+
+        column VA_HACIA (
+            type: hidden
+            heading {
+                heading: Va Hacia
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AR
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: &P2_MI_ENCABEZADO.
+        }
+
+        savedReport 424928 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DETAIL_IMG (
+                sequence: 5
+            )
+
+            displayColumn PRODUCTO (
+                sequence: 2
+            )
+
+            displayColumn PRODUCTO_ACTIVO (
+                sequence: 6
+            )
+
+            displayColumn PRODUCTO_CATEGORIA (
+                sequence: 3
+            )
+
+            displayColumn PRODUCTO_ID (
+                sequence: 1
+            )
+
+            displayColumn UNITS (
+                sequence: 4
+            )
+
+            displayColumn VA_HACIA (
+                sequence: 7
+            )
+
+            sort (
+                column: PRODUCTO_TCATEGORIA
+                sort {
+                    sequence: 1
+                }
+            )
+
+            highlight ir-condition (
+                name: Existencia Cero (0) en todas las sedes
+                condition {
+                    column: UNITS
+                    operator: <=
+                    value: 0
+                }
+                colors {
+                    background: #fcdada
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P2_BUSCAR (
+        type: textField
+        label {
+            label: Búsqueda Dinámica
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 20
+            region: @productos
+            slot: edit
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-right-lg
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P2_MI_ENCABEZADO (
+        type: hidden
+        layout {
+            sequence: 20
+            slot: body
+        }
+    )
+
+    pageItem P2_MI_ICONO (
+        type: hidden
+        layout {
+            sequence: 40
+            slot: body
+        }
+    )
+
+    pageItem P2_VA_HACIA (
+        type: hidden
+        layout {
+            sequence: 10
+            slot: body
+        }
+    )
+
+    button atras (
+        buttonName: Atras
+        label: Atrás
+        layout {
+            sequence: 50
+            region: @productos
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--primary
+                t-Button--iconLeft
+                t-Button--gapLeft
+                t-Button--gapRight
+            ]
+            icon: fa-backward
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 801
+                clearCache: 2
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Agregar Producto
+        layout {
+            sequence: 20
+            region: @productos
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+                t-Button--iconLeft
+                t-Button--gapRight
+            ]
+            icon: fa-table-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 3
+                clearCache: 3
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button limpiar (
+        buttonName: Limpiar
+        label: Limpiar
+        layout {
+            sequence: 40
+            region: @productos
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--gapLeft
+                t-Button--gapRight
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction click-boton-atras (
+        name: Click Boton Atras
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @atras
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: P2_BUSCAR
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction click-boton-limpiar (
+        name: Click Boton Limpiar
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @limpiar
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P2_BUSCAR
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: P2_BUSCAR
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @productos
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 60
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @productos
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @productos
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-busqueda (
+        name: Refrescar Busqueda
+        execution {
+            sequence: 20
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P2_BUSCAR
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @productos
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresco-inicial (
+        name: Refresco Inicial
+        execution {
+            sequence: 80
+        }
+        when {
+            event: ready
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @productos
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    computation p2-mi-encabezado (
+        itemName: P2_MI_ENCABEZADO
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        computation {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                CASE :P2_VA_HACIA
+                    WHEN 3 THEN 'Maestro de Productos'
+                    WHEN 33 THEN 'Carga de Inventarios'
+                    WHEN 603 THEN 'Resumen Salida Producto'
+                END
+                ```
+        }
+    )
+
+    computation p2-mi-icono (
+        itemName: P2_MI_ICONO
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        computation {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                CASE :P2_VA_HACIA
+                    WHEN 3 THEN 'fa-barcode'
+                    WHEN 33 THEN 'fa-accessor-more'
+                    WHEN 603 THEN 'fa-tiles-8'
+                END
+                ```
+        }
+    )
+
+)
+

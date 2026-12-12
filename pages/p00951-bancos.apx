@@ -1,0 +1,460 @@
+page 951 (
+    name: Bancos
+    alias: BANCOS
+    title: Bancos
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region bancos (
+        name: Bancos
+        type: form
+        source {
+            location: localDatabase
+            tableName: DRM_TBANCO
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    pageItem P951_BANCO_BANCO (
+        type: textField
+        label {
+            label: Banco Banco
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @bancos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 100
+        }
+        source {
+            formRegion: @bancos
+            column: BANCO_BANCO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P951_BANCO_CODIGO (
+        type: textField
+        label {
+            label: Banco Codigo
+            alignment: right
+        }
+        layout {
+            sequence: 30
+            region: @bancos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 4
+        }
+        source {
+            formRegion: @bancos
+            column: BANCO_CODIGO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P951_BANCO_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @bancos
+            slot: regionBody
+        }
+        source {
+            formRegion: @bancos
+            column: BANCO_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P951_CREATED (
+        type: datePicker
+        label {
+            label: Created
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @bancos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @bancos
+            column: CREATED
+            dataType: timestampWithLocalTimeZone
+        }
+    )
+
+    pageItem P951_CREATED_BY (
+        type: textField
+        label {
+            label: Created By
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @bancos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @bancos
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P951_UPDATED (
+        type: datePicker
+        label {
+            label: Updated
+            alignment: right
+        }
+        layout {
+            sequence: 60
+            region: @bancos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @bancos
+            column: UPDATED
+            dataType: timestampWithLocalTimeZone
+        }
+    )
+
+    pageItem P951_UPDATED_BY (
+        type: textField
+        label {
+            label: Updated By
+            alignment: right
+        }
+        layout {
+            sequence: 70
+            region: @bancos
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @bancos
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P951_BANCO_ID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--simple
+            ]
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P951_BANCO_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P951_BANCO_ID
+        }
+    )
+
+    validation p951-created-must-be-timestamp (
+        name: P951_CREATED must be timestamp
+        execution {
+            sequence: 30
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P951_CREATED
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P951_CREATED
+        }
+    )
+
+    validation p951-updated-must-be-timestamp (
+        name: P951_UPDATED must be timestamp
+        execution {
+            sequence: 50
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P951_UPDATED
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P951_UPDATED
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 132587598724145600
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process initialize-form-bancos (
+        name: Initialize form Bancos
+        type: formInitialization
+        formRegion: @bancos
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 132586779680145598
+        }
+    )
+
+    process process-form-bancos (
+        name: Process form Bancos
+        type: formAutoRowProcessing
+        formRegion: @bancos
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 132587147922145599
+        }
+    )
+
+    branch (
+        name: Redirect to new
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 950
+                items: {
+                    P950_BANCO_ID: &P951_BANCO_ID.
+                }
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @create
+        }
+    )
+
+    branch (
+        name: Redirect to all
+        execution {
+            sequence: 20
+        }
+        behavior {
+            target: {
+                page: 950
+                clearCache: 950
+                action: resetPagination
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+    )
+
+)
+

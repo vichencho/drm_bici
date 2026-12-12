@@ -1,0 +1,270 @@
+page 34 (
+    name: Producto en Sedes
+    alias: PRODUCTO-EN-SEDES
+    title: Producto en Sedes
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region producto-en-sedes (
+        name: Producto en Sedes
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT invent_id
+                     , invent_tproducto
+                     , invent_tsede
+                     , invent_pcosto
+                     , TO_CHAR(invent_pcosto, '999G999G990D00') pcosto_texto
+                     , invent_pr1
+                     , invent_pr2
+                     , invent_pr3
+                     , invent_existencia
+                     , 'EDITAR' AS accion_label
+                  FROM drm_tinvent
+                 WHERE invent_tproducto = :P34_PRODUCTO_ID
+                UNION ALL
+                SELECT NULL
+                     , TO_NUMBER(:P34_PRODUCTO_ID)
+                     , sede_id
+                     , NULL, NULL, NULL, NULL, NULL, NULL
+                     , DECODE(:P34_PRODUCTO_ID, NULL, NULL, 'AGREGAR') AS accion_label
+                  FROM drm_tsede s
+                 WHERE sede_id NOT IN (0, 999)
+                   AND NOT EXISTS (
+                       SELECT 1 
+                         FROM drm_tinvent i 
+                        WHERE i.invent_tsede = s.sede_id 
+                          AND i.invent_tproducto = :P34_PRODUCTO_ID
+                   );
+                ```
+            pageItemsToSubmit: P34_PRODUCTO_ID
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        reportLayout {
+            numberOfRows: 5
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+        pagination {
+            type: nextAndPreviousLinks
+        }
+
+        column ACCION_LABEL (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Acción
+            }
+            layout {
+                sequence: 110
+            }
+            link {
+                target: {
+                    page: 18
+                    items: {
+                        P18_INVENT_TPRODUCTO: #INVENT_TPRODUCTO#
+                        P18_INVENT_TSEDE: #INVENT_TSEDE#
+                        P18_INVENT_ID: #INVENT_ID#
+                        P18_PRODUCTO_PRODUCTO: #INVENT_TPRODUCTO#
+                    }
+                    clearCache: 18
+                }
+                linkText: #ACCION_LABEL#
+            }
+        )
+
+        column INVENT_EXISTENCIA (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Existencia
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+        )
+
+        column INVENT_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Inventario ID
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            security {
+                authorizationScheme: @drm-rol-developer
+            }
+        )
+
+        column INVENT_PCOSTO (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 50
+            }
+        )
+
+        column INVENT_PR1 (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: PVP Normal
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G990D00
+            }
+        )
+
+        column INVENT_PR2 (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: PVP Mayorista
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G990D00
+            }
+        )
+
+        column INVENT_PR3 (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: PVP Promoción
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G990D00
+            }
+        )
+
+        column INVENT_TPRODUCTO (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column INVENT_TSEDE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Sede
+                alignment: end
+            }
+            lov {
+                type: sharedComponent
+                lov: @drm-tsede-sede-sede
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+        )
+
+        column PCOSTO_TEXTO (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Precio Costo
+                alignment: center
+            }
+            layout {
+                sequence: 60
+            }
+        )
+
+    )
+
+    pageItem P34_PRODUCTO_ID (
+        type: numberField
+        label {
+            label: Producto Id
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P34_PRODUCTO_PRODUCTO (
+        type: textField
+        label {
+            label: Producto Producto
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+)
+

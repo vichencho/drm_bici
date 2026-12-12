@@ -1,0 +1,1484 @@
+page 40 (
+    name: Ventas
+    alias: VENTAS
+    title: Ventas
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            /*
+            function startSpeechRecognition() {
+                var recognition = new webkitSpeechRecognition();
+                recognition.lang = 'es-419';
+                
+                recognition.onresult = function(event) {
+                    var result = event.results[0][0].transcript;
+                    var sanitizedResult = result.replace(/[^a-zA-Z0-9\s]/g, ""); // Removes special characters
+                    document.getElementById('P40_BUSCAR').value = sanitizedResult;
+                    
+                    // Trigger APEX page submission
+                    //apex.submit({request: "P40_BUSCAR"});
+                    apex.event.trigger("#P40_BUSCAR", "keyup");
+                };
+            
+                recognition.start();
+            }
+            */
+            
+            function startSpeechRecognition() { 
+                var recognition = new webkitSpeechRecognition(); 
+                recognition.lang = 'es-419'; 
+                recognition.continuous = false;
+                recognition.interimResults = true;  // Mostrar resultados mientras habla
+                 
+                recognition.onstart = function() {
+                    // Indicar que está escuchando
+                    apex.item("P40_BUSCAR").setValue("🎤 Escuchando...");
+                };
+                
+                recognition.onresult = function(event) { 
+                    var result = event.results[0][0].transcript; 
+                    var sanitizedResult = result.replace(/[^a-zA-Z0-9\sáéíóúÁÉÍÓÚñÑ]/g, ""); 
+                    
+                    // Actualizar el valor mientras habla
+                    apex.item("P40_BUSCAR").setValue(sanitizedResult);
+                    
+                    // Si es el resultado final (dejó de hablar)
+                    if (event.results[0].isFinal) {
+                        // Disparar la búsqueda
+                        apex.event.trigger("#P40_BUSCAR", "keyup");
+                    }
+                }; 
+                
+                recognition.onerror = function(event) {
+                    console.error('Error:', event.error);
+                    apex.item("P40_BUSCAR").setValue("");
+                };
+             
+                recognition.start(); 
+            }
+            
+            ```
+    }
+    security {
+        authorizationScheme: @drm-rol-vendedor
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region ventas (
+        name: Ventas
+        title: Ventas (Selección de Producto)
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT i.invent_id,
+                       -- Asignación de sede
+                       CASE i.invent_tsede
+                            WHEN 1 THEN 'PRINCIPAL'
+                          --  WHEN 2 THEN 'LA ASUNCION'
+                          --  WHEN 3 THEN 'LA VECINDAD'
+                          --  WHEN 4 THEN 'EL ESPINAL'
+                       END AS sede_sede,
+                       
+                       p.producto_id,
+                       p.producto_producto,
+                       m.marca_marca, -- Traído mediante el LEFT JOIN (elimina 2 subconsultas)
+                       
+                       i.invent_pcosto,
+                       i.invent_enventa,
+                       i.invent_apartado,
+                       i.invent_entraslado,
+                       i.invent_pr1,
+                       
+                       -- Cálculo simplificado
+                       MANAGE_ORDERS.Get_Monto_Incremento(ROUND(i.invent_pr1 * :TASA_PARALELA / :TASA_BCV, 2), DRM_QSYSAPP.get_parametro_empresa_num ( 1, 'CSHEA', 'NUMBER') 
+                                                        ) AS precio_hablador_cashea, 
+                    --   ROUND(i.invent_pr1 * :TASA_PARALELA / :TASA_BCV, 2) AS precio_hablador_cashea,  
+                       ROUND(i.invent_pr1 * :TASA_PARALELA / :TASA_BCV, 2) AS precio_hablador_usd,  
+                    --   ROUND(i.invent_pr1 * :TASA_PARALELA, 2)             AS precio_hablador_ves, -- Simplificado (cancela :TASA_BCV)
+                       ROUND(ROUND(i.INVENT_PR1 * :TASA_PARALELA / :TASA_BCV, 2) * :TASA_BCV, 2)            AS precio_hablador_ves, 
+                       
+                       i.invent_pr2,
+                       i.invent_pr3,
+                       
+                       -- Disponibilidades
+                       i.invent_existencia - (NVL(i.invent_enventa, 0) * DECODE(c004, 'S', 0, 1) + NVL(i.invent_apartado, 0) + NVL(i.invent_entraslado, 0)) AS invent_disponibilidad,
+                       i.invent_consignados - (NVL(i.invent_enventa, 0) * DECODE(c004, 'S', 1, 0)) AS consignados_disponibles,
+                       
+                       DECODE(n001, NULL, 'fa fa-cart-empty', 'fa fa-cart-full') AS enlace_dinamico,
+                       TO_NUMBER(c002) AS enlaorden,
+                       c003 AS tipo_cliente,
+                       
+                       CASE c003
+                            WHEN '1' THEN 'Minorista'
+                            WHEN '2' THEN 'Mayorista'
+                            WHEN '3' THEN 'Inter DRM'
+                       END AS tipo_cliente_des,
+                       
+                       c001 AS divisa_pago,
+                       i.invent_tsede,
+                       i.invent_promocion,
+                       -- 'f?p=&APP_ID.:56:&SESSION.::&DEBUG.:56:P56_INVENT_ID,P56_PRODUCTO_ID_LOAD:' || i.invent_id || ',' || p.producto_id AS link_url,
+                      -- CASE WHEN NVL(i.invent_enventa, 0) > 0 
+                       CASE WHEN NVL(n001, 0) > 0 
+                            -- THEN '#'
+                            THEN 'f?p=&APP_ID.:42:&SESSION.::&DEBUG.:42'
+                            ELSE 'f?p=&APP_ID.:56:&SESSION.::&DEBUG.:56:P56_INVENT_ID,P56_PRODUCTO_ID_LOAD:' || i.invent_id || ',' || p.producto_id 
+                       END AS link_url,
+                       i.created,
+                       i.created_by,
+                       i.updated,
+                       i.updated_by
+                  FROM drm_tinvent i
+                  JOIN drm_tproducto p 
+                    ON p.producto_id = i.invent_tproducto 
+                   AND p.producto_activo != 'N'
+                  LEFT JOIN drm_tmarca m 
+                    ON m.marca_id = i.invent_tmarca
+                 --   ON m.marca_id = p.producto_tmarca
+                  LEFT JOIN apex_collections
+                    ON collection_name = 'PRODUCTS' 
+                   AND n001 = i.invent_id
+                
+                 WHERE i.invent_tsede = DECODE(:SEDE_USUARIO_NUM, 999, i.invent_tsede, :SEDE_USUARIO_NUM)
+                   -- Filtro de Búsqueda Limpio y Optimizado
+                   AND (:P40_BUSCAR IS NULL OR 
+                        TRANSLATE(UPPER(p.producto_producto || ' ' || m.marca_marca), 'ÁÉÍÓÚÜ', 'AEIOUU') LIKE '%' ||
+                        REPLACE(TRIM(REGEXP_REPLACE(REGEXP_REPLACE(TRANSLATE(UPPER(:P40_BUSCAR), 'ÁÉÍÓÚÜ', 'AEIOUU'),
+                                                                    '\b(EL|LOS|LA|LAS|DE|DEL|Y|CON)\b', ' ', 1, 0, 'i'),
+                                                    ' +', ' ')),
+                                ' ', '%') || '%')              
+                ;
+                ```
+            pageItemsToSubmit: P40_BUSCAR
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--scrollBody
+                margin-top-none
+            ]
+        }
+        security {
+            authorizationScheme: @drm-rol-vendedor
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 42
+                clearCache: 42
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="#ENLACE_DINAMICO#" title="Agregar Producto"></span>
+        }
+        performance {
+            maxRowsToProcess: 50
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: El máximo conteo de registros es #MAX_ROW_COUNT# filas.  Por favor aplique o extienda el filtro para reducir el número de filas a buscar.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+            searchButtonLabel: Búsqueda por cualquier campo
+        }
+        actionsMenu {
+            rowsPerPage: false
+            savePublicReport: true
+        }
+        advanced {
+            savedReportMappingIdentifier: 47626008283263252
+        }
+
+        column CONSIGNADOS_DISPONIBLES (
+            type: hidden
+            heading {
+                heading: Consignados Disponibles
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AL
+            }
+        )
+
+        column CREATED (
+            type: hidden
+            heading {
+                heading: Created
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 240
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column DIVISA_PAGO (
+            type: plainText
+            heading {
+                heading: Divisa Pago
+                alignment: center
+            }
+            layout {
+                sequence: 270
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column ENLACE_DINAMICO (
+            type: hidden
+            heading {
+                heading: Enlace Dinamico
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column ENLAORDEN (
+            type: plainText
+            heading {
+                heading: En la Cesta
+                alignment: center
+            }
+            layout {
+                sequence: 280
+                columnAlignment: center
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column INVENT_APARTADO (
+            type: hidden
+            heading {
+                heading: Apartado
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AI
+            }
+        )
+
+        column INVENT_DISPONIBILIDAD (
+            type: plainText
+            heading {
+                heading: Disponibilidad
+                alignment: center
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AK
+            }
+        )
+
+        column INVENT_ENTRASLADO (
+            type: hidden
+            heading {
+                heading: En<br>Traslado
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        column INVENT_ENVENTA (
+            type: plainText
+            heading {
+                heading: En<br>Venta
+                alignment: center
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AH
+            }
+        )
+
+        column INVENT_ID (
+            type: hidden
+            heading {
+                heading: Invent ID
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column INVENT_PCOSTO (
+            type: hidden
+            heading {
+                heading: Precio Costo
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+            security {
+                authorizationScheme: @drm-rol-superadmin
+            }
+        )
+
+        column INVENT_PR1 (
+            type: plainText
+            heading {
+                heading: Precio<br>Minorista
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column INVENT_PR2 (
+            type: plainText
+            heading {
+                heading: Precio<br>Mayorista
+                alignment: center
+            }
+            layout {
+                sequence: 150
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+            security {
+                authorizationScheme: @drm-rol-superadmin
+            }
+        )
+
+        column INVENT_PR3 (
+            type: plainText
+            heading {
+                heading: Precio<br>Especial/Promoción
+                alignment: center
+            }
+            layout {
+                sequence: 160
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column INVENT_PROMOCION (
+            type: hidden
+            heading {
+                heading: Promoción ?
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column INVENT_TSEDE (
+            type: hidden
+            heading {
+                heading: Invent Tsede
+            }
+            layout {
+                sequence: 300
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column LINK_URL (
+            type: hidden
+            heading {
+                heading: Link Url
+            }
+            layout {
+                sequence: 320
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AN
+            }
+        )
+
+        column MARCA_MARCA (
+            type: plainText
+            heading {
+                heading: Marca
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AM
+            }
+        )
+
+        column PRECIO_HABLADOR_CASHEA (
+            type: plainText
+            heading {
+                heading: Precio<br>Hablador Cashea
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AO
+            }
+        )
+
+        column PRECIO_HABLADOR_USD (
+            type: plainText
+            heading {
+                heading: Precio<br>Hablador Usd
+                alignment: center
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column PRECIO_HABLADOR_VES (
+            type: plainText
+            heading {
+                heading: Precio<br>Hablador Ves
+                alignment: center
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        column PRODUCTO_ID (
+            type: plainText
+            heading {
+                heading: ID Producto
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column PRODUCTO_PRODUCTO (
+            type: link
+            heading {
+                heading: Producto
+            }
+            layout {
+                sequence: 80
+            }
+            link {
+                target: {
+                    type: url
+                    url: #LINK_URL#
+                }
+                linkText: #PRODUCTO_PRODUCTO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column SEDE_SEDE (
+            type: plainText
+            heading {
+                heading: Sede Inventario
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column TIPO_CLIENTE (
+            type: plainText
+            heading {
+                heading: Tipo Cliente
+            }
+            layout {
+                sequence: 310
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AG
+            }
+        )
+
+        column TIPO_CLIENTE_DES (
+            type: plainText
+            heading {
+                heading: Tipo Cliente
+            }
+            layout {
+                sequence: 290
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column UPDATED (
+            type: hidden
+            heading {
+                heading: Updated
+            }
+            layout {
+                sequence: 250
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column UPDATED_BY (
+            type: hidden
+            heading {
+                heading: Updated By
+            }
+            layout {
+                sequence: 260
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Ventas
+        }
+
+        savedReport 476354 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DIVISA_PAGO (
+                sequence: 13
+            )
+
+            displayColumn ENLAORDEN (
+                sequence: 12
+            )
+
+            displayColumn INVENT_DISPONIBILIDAD (
+                sequence: 10
+            )
+
+            displayColumn INVENT_ENVENTA (
+                sequence: 11
+            )
+
+            displayColumn INVENT_PR1 (
+                sequence: 8
+            )
+
+            displayColumn INVENT_PR3 (
+                sequence: 9
+            )
+
+            displayColumn MARCA_MARCA (
+                sequence: 4
+            )
+
+            displayColumn PRECIO_HABLADOR_CASHEA (
+                sequence: 5
+            )
+
+            displayColumn PRECIO_HABLADOR_USD (
+                sequence: 6
+            )
+
+            displayColumn PRECIO_HABLADOR_VES (
+                sequence: 7
+            )
+
+            displayColumn PRODUCTO_ID (
+                sequence: 2
+            )
+
+            displayColumn PRODUCTO_PRODUCTO (
+                sequence: 3
+            )
+
+            displayColumn SEDE_SEDE (
+                sequence: 1
+            )
+
+            displayColumn TIPO_CLIENTE_DES (
+                sequence: 14
+            )
+
+            sort (
+                column: PRODUCTO_PRODUCTO
+                sort {
+                    sequence: 1
+                }
+            )
+
+            filter ir-condition (
+                column: ENLAORDEN
+                operator: >
+                value: 0
+                advanced {
+                    enabled: false
+                }
+            )
+
+            controlBreak (
+                column: SEDE_SEDE
+                layout {
+                    sequence: 1
+                }
+            )
+
+            highlight ir-condition-2 (
+                condition {
+                    column: INVENT_DISPONIBILIDAD
+                    value: 0
+                }
+                colors {
+                    background: #fbd5d5
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+            highlight ir-condition-3 (
+                condition {
+                    column: INVENT_EXISTENCIA
+                    value: 0
+                }
+                colors {
+                    background: #fee2e2
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+            highlight ir-condition-4 (
+                condition {
+                    column: INVENT_PROMOCION
+                    value: SI
+                }
+                highlight {
+                    type: cell
+                }
+                colors {
+                    background: #fcea9f
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+            highlight ir-condition-5 (
+                name: Precio Hablador USD
+                condition {
+                    column: PRECIO_HABLADOR_USD
+                    operator: doesNotContain
+                    value: @
+                }
+                highlight {
+                    type: cell
+                }
+                colors {
+                    background: #dcf1df
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+            highlight ir-condition-6 (
+                condition {
+                    column: PRECIO_HABLADOR_VES
+                    operator: doesNotContain
+                    value: @
+                }
+                highlight {
+                    type: cell
+                }
+                colors {
+                    background: #d3e5f0
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P40_BUSCAR (
+        type: textField
+        label {
+            label: Búsqueda Dinámica
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 10
+            region: @ventas
+            slot: edit
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+                margin-right-none
+            ]
+            width: 30
+        }
+    )
+
+    button cesta (
+        buttonName: Cesta
+        label: Ir a la Cesta
+        layout {
+            sequence: 40
+            region: @ventas
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--primary
+                t-Button--iconLeft
+                t-Button--gapLeft
+                t-Button--gapRight
+                t-Button--gapTop
+                t-Button--padBottom
+            ]
+            icon: fa-cart-check
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 42
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: itemIsNotNullAndNotZero
+            item: SHOPPING_CART_ITEMS
+        }
+    )
+
+    button limpiar (
+        buttonName: Limpiar
+        label: Limpiar
+        layout {
+            sequence: 30
+            region: @ventas
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--gapLeft
+                t-Button--gapRight
+                t-Button--gapTop
+                t-Button--padBottom
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button microfono (
+        buttonName: Microfono
+        label: Microfono
+        layout {
+            sequence: 20
+            region: @ventas
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--gapRight
+            ]
+            icon: fa-microphone
+        }
+        behavior {
+            action: triggerAction
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+
+        triggerAction escuchar (
+            name: Escuchar
+            action: executeJsCode
+            settings {
+                jsCode: startSpeechRecognition();
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    button solicita-reposicion (
+        buttonName: Solicitud_Nuevos_Productos
+        label: Solicitar Adquirir este Producto
+        layout {
+            sequence: 10
+            region: @ventas
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--stretch
+                t-Button--noLeft
+                t-Button--noRight
+            ]
+        }
+        behavior {
+            action: triggerAction
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Desea solicitar que se incorpore '&P40_BUSCAR.' a nuestros productos ?
+        }
+
+        triggerAction native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DRM_QPRODUCTO.Registra_Solrepo ( p_fallainvent_tinvent        => NULL        
+                                                   , p_fallainvent_usuario        => DRM_QUSUARIO.Get_Usuario_Rol(DRM_QSYSAPP.Get_Usuario_Id(:APP_USER))
+                                                   , p_fallainvent_exis           => NULL
+                                                   , p_fallainvent_exisotrasede   => NULL  
+                                                   , p_fallainvent_obs            => :P40_BUSCAR  
+                                                   );
+                    ```
+                itemsToSubmit: P40_BUSCAR
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression:
+                    ```javascript-browser
+                    // Check if the item exists first
+                    apex.item("P40_BUSCAR") && apex.item("P40_BUSCAR").getValue().length > 3
+                    ```
+            }
+        )
+
+        triggerAction native-execute-plsql-code_1 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Cambia el texto del botón permitiendo HTML
+                    var vLabel = 'Se Solicitó adquirir ' + apex.item('P40_BUSCAR').getValue;
+                    // Use .html() instead of .text() to parse the <br> tag
+                    $(this.triggeringElement).html(vLabel);
+                    ```
+            }
+            execution {
+                sequence: 40
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression:
+                    ```javascript-browser
+                    // Check if the item exists first
+                    apex.item("P40_BUSCAR") && apex.item("P40_BUSCAR").getValue().length > 3
+                    ```
+            }
+        )
+
+        triggerAction native-refresh (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @solicita-reposicion
+            }
+            execution {
+                sequence: 50
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression:
+                    ```javascript-browser
+                    // Check if the item exists first
+                    apex.item("P40_BUSCAR") && apex.item("P40_BUSCAR").getValue().length > 3
+                    ```
+            }
+        )
+
+    )
+
+    button ver-solicitudesx (
+        buttonName: Ver_Solicitudes
+        label: Ver Solicitudes
+        layout {
+            sequence: 20
+            region: @ventas
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/icon
+            hot: true
+            templateOptions: #DEFAULT#
+            icon: fa-search
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 832
+                clearCache: 832
+            }
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Desea ver las solicitudes realizadas ?
+        }
+    )
+
+    dynamicAction a-la-cesta (
+        name: A la Cesta
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cesta
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: P40_BUSCAR
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction boton-click (
+        name: Boton Click
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @limpiar
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P40_BUSCAR
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: P40_BUSCAR
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @solicita-reposicion
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P40_BUSCAR
+            }
+            execution {
+                sequence: 50
+            }
+        )
+
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @ventas
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction enfocar-busqueda (
+        name: Enfocar Busqueda
+        execution {
+            sequence: 90
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @ventas
+        }
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P40_BUSCAR
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction limpiar-buffer-cambios (
+        name: Limpiar Buffer Cambios
+        execution {
+            sequence: 70
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Limpiar cualquier cambio detectado
+                    $('[data-changed="true"]').removeAttr('data-changed');
+                    
+                    // Alternativamente, resetear el estado de la página
+                    apex.page.submitProcessed = true;
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-busqueda (
+        name: Refrescar Busqueda
+        execution {
+            sequence: 40
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P40_BUSCAR
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: $v('P40_BUSCAR').length >= 4
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresco-inicial (
+        name: Refresco Inicial
+        execution {
+            sequence: 60
+        }
+        when {
+            event: ready
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P40_BUSCAR
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-success-message (
+        name: Show Success Message
+        execution {
+            sequence: 30
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @ventas
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var productAction   = this.data.P56_ACTION,
+                    productQuantity = this.data.P56_CANTIDAD,
+                    productCard$  = apex.jQuery("#message_" + this.data.P56_INVENT_ID);
+                    
+                    if (productAction === 'ADD') {
+                            productCard$.text("Added " + productQuantity + " to cart!");
+                    } else if (productAction === 'EDIT') {
+                            productCard$.text("Updated quantity to " + productQuantity + "!");
+                    } else if (productAction === 'DELETE') {
+                            productCard$.text("Removed from cart!");
+                    }
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-shopping-cart-header (
+        name: Update Shopping Cart Header
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @ventas
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: parseInt(this.data.P56_SHOPPING_CART_ITEMS) > 0
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Update Badge Text
+                    apex.jQuery(".js-shopping-cart-item .t-Button-badge").text(this.data.P56_SHOPPING_CART_ITEMS);
+                    
+                    // Update Icon
+                    apex.jQuery(".js-shopping-cart-item .t-Icon").removeClass('fa-cart-empty').addClass('fa-cart-full');
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Update Badge Text
+                    apex.jQuery(".js-shopping-cart-item .t-Button-badge").text('');
+                    
+                    // Update Icon
+                    apex.jQuery(".js-shopping-cart-item .t-Icon").removeClass('fa-cart-full').addClass('fa-cart-empty');
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process set-tasa-paralela-sesion (
+        name: Set Tasa Paralela Sesion
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    :TASA_PARALELA := DRM_QSYSAPP.get_parametro_empresa_num( 1
+                                                                       , 'TDPAR'
+                                                                       , 'NUMBER'
+                                                                       );                                                      
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 20212021317002503
+        }
+    )
+
+)
+

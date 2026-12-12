@@ -1,0 +1,1434 @@
+list activity-reports (
+    name: Activity Reports
+    config {
+        buildOption: @feature-activity-reporting
+    }
+
+    entry application-error-log (
+        label: Application Error Log
+        icon {
+            imageIconCssClasses: fa-exclamation
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 10032
+                clearCache: 10032
+            }
+        }
+        userDefinedAttributes {
+            1: Report of errors logged by this application
+        }
+    )
+
+    entry automations-log (
+        label: Automations Log
+        icon {
+            imageIconCssClasses: fa-gears
+        }
+        layout {
+            sequence: 60
+        }
+        link {
+            target: {
+                page: 10035
+                clearCache: 10035
+                action: resetRegions
+            }
+        }
+        userDefinedAttributes {
+            1: Report of automation executions and messages logged by this application
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                select 1
+                from apex_appl_automations a, apex_automation_log l
+                where a.automation_id = l.automation_id
+                and l.application_id = :APP_ID
+                ```
+        }
+    )
+
+    entry dashboard (
+        label: Dashboard
+        icon {
+            imageIconCssClasses: fa-area-chart
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 10030
+                clearCache: 10030
+            }
+        }
+        userDefinedAttributes {
+            1: View application activity metrics
+        }
+    )
+
+    entry page-performance (
+        label: Page Performance
+        icon {
+            imageIconCssClasses: fa-file-chart
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 10033
+                clearCache: 10033
+            }
+        }
+        userDefinedAttributes {
+            1: Report of activity and performance by application page
+        }
+    )
+
+    entry page-views (
+        label: Page Views
+        icon {
+            imageIconCssClasses: fa-file-search
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 10034
+                clearCache: 10034
+                action: resetRegions
+            }
+        }
+        userDefinedAttributes {
+            1: Report of each page view by user including date of access and elapsed time
+        }
+    )
+
+    entry top-users (
+        label: Top Users
+        icon {
+            imageIconCssClasses: fa-user-chart
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 10031
+                clearCache: 10031
+            }
+        }
+        userDefinedAttributes {
+            1: Report of page views aggregated by user
+        }
+    )
+
+)
+
+list application-administration (
+    name: Application Administration
+
+    entry auditoria (
+        label: Auditoria
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 110
+        }
+        link {
+            target: {
+                page: 23
+            }
+        }
+        userDefinedAttributes {
+            1: Manage component
+        }
+    )
+
+    entry categorías (
+        label: Categorías
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 4
+            }
+        }
+        userDefinedAttributes {
+            1: Aquí ayuda de la página Categorías
+        }
+    )
+
+    entry clases-movimientos (
+        label: Clases Movimientos
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 11
+            }
+        }
+        userDefinedAttributes {
+            1: Manage component
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry clientes (
+        label: Clientes
+        icon {
+            imageIconCssClasses: fa-users-alt
+        }
+        layout {
+            sequence: 120
+        }
+        link {
+            target: {
+                page: 27
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry colores (
+        label: Colores
+        icon {
+            imageIconCssClasses: fa-paint-brush
+        }
+        layout {
+            sequence: 150
+        }
+        link {
+            target: {
+                page: 721
+            }
+        }
+    )
+
+    entry empresas (
+        label: Empresas
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 60
+        }
+        link {
+            target: {
+                page: 13
+            }
+        }
+        userDefinedAttributes {
+            1: Manage component
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry estatus-de-unidades-motos (
+        label: Estatus de Unidades Motos
+        layout {
+            sequence: 160
+        }
+        link {
+            target: {
+                page: 727
+            }
+        }
+    )
+
+    entry formas-de-pago (
+        label: Formas de Pago
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 130
+        }
+        link {
+            target: {
+                page: 31
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry inventarios (
+        label: Inventarios
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 80
+        }
+        link {
+            target: {
+                page: 17
+            }
+        }
+        userDefinedAttributes {
+            1: Manage component
+        }
+    )
+
+    entry maestro-de-productos (
+        label: Maestro de Productos
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 2
+            }
+        }
+        userDefinedAttributes {
+            1: Manage component
+        }
+    )
+
+    entry parametros-de-empresa (
+        label: Parametros de Empresa
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 70
+        }
+        link {
+            target: {
+                page: 15
+            }
+        }
+        userDefinedAttributes {
+            1: Manage component
+        }
+    )
+
+    entry roles (
+        label: Roles
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 90
+        }
+        link {
+            target: {
+                page: 19
+            }
+        }
+        userDefinedAttributes {
+            1: Manage component
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry sedes (
+        label: Sedes
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 6
+            }
+        }
+        userDefinedAttributes {
+            1: Manage component
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry sedes-inventarios (
+        label: Sedes Inventarios
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 100
+        }
+        link {
+            target: {
+                page: 21
+            }
+        }
+        userDefinedAttributes {
+            1: Manage component
+        }
+    )
+
+    entry tipo-nivel-condicion-moto (
+        label: Tipo/Nivel Condicion Moto
+        icon {
+            imageIconCssClasses: fa-server-wrench
+        }
+        layout {
+            sequence: 140
+        }
+        link {
+            target: {
+                page: 725
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry usuarios (
+        label: Usuarios
+        icon {
+            imageIconCssClasses: fa-table
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 9
+            }
+        }
+        userDefinedAttributes {
+            1: Manage component
+        }
+    )
+
+)
+
+list application-configuration (
+    name: Application Configuration
+    config {
+        buildOption: @feature-configuration-options
+    }
+
+    entry configuration-options (
+        label: Configuration Options
+        icon {
+            imageIconCssClasses: fa-sliders
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 10010
+                clearCache: 10010
+            }
+        }
+        userDefinedAttributes {
+            1: Enable or disable application features
+        }
+        config {
+            buildOption: @feature-configuration-options
+        }
+    )
+
+)
+
+list feedback (
+    name: Feedback
+    config {
+        buildOption: @feature-feedback
+    }
+
+    entry user-feedback (
+        label: User Feedback
+        icon {
+            imageIconCssClasses: fa-comment-o
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 10043
+                clearCache: 10043
+            }
+        }
+        userDefinedAttributes {
+            1: Report of all feedback submitted by application users
+        }
+    )
+
+)
+
+list gestion-de-órdenes-venta-motos (
+    name: Gestion de Órdenes Venta Motos
+
+    entry cierre-órdenes-de-venta-motos (
+        label: Cierre Órdenes de Venta Motos
+        icon {
+            imageIconCssClasses: fa-abacus
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 823
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-sedeadmin
+        }
+    )
+
+    entry visualización-órdenes-venta-motos (
+        label: Visualización Órdenes Venta Motos
+        icon {
+            imageIconCssClasses: fa-accessor-one
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 822
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-sedeadmin
+        }
+    )
+
+)
+
+list gestión-administrativa (
+    name: Gestión Administrativa
+
+    entry actualización-general-de-precios (
+        label: Actualización General de Precios (%)
+        icon {
+            imageIconCssClasses: fa-range-chart-area
+        }
+        layout {
+            sequence: 150
+        }
+        link {
+            target: {
+                page: 210
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    entry depósitos-productos-sedes (
+        label: Resumen Salida Producto
+        icon {
+            imageIconCssClasses: fa-tiles-8
+        }
+        layout {
+            sequence: 100
+        }
+        link {
+            target: {
+                page: 2
+                items: {
+                    P2_VA_HACIA: 603
+                }
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry maestro-de-marcas (
+        label: Maestro de Marcas
+        icon {
+            imageIconCssClasses: fa-server-bookmark
+        }
+        layout {
+            sequence: 70
+        }
+        link {
+            target: {
+                page: 25
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+    entry maestro-de-productos (
+        label: Maestro de Productos
+        icon {
+            imageIconCssClasses: fa-barcode
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 2
+                items: {
+                    P2_VA_HACIA: 3
+                }
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+    entry mantenimiento-de-inventarios (
+        label: Mantenimiento de Inventarios
+        icon {
+            imageIconCssClasses: fa-cubes
+        }
+        layout {
+            sequence: 60
+        }
+        link {
+            target: {
+                page: 811
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry parámetros (
+        label: Parámetros
+        icon {
+            imageIconCssClasses: fa-gears
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 809
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+    entry productos (
+        label: Productos
+        layout {
+            sequence: 140
+        }
+        link {
+            target: {
+                page: 200
+                items: {
+                    P200_VA_HACIA: 201
+                }
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry solicitudes-reposición-inventario (
+        label: Solicitudes de Productos
+        icon {
+            imageIconCssClasses: fa-recycle
+        }
+        layout {
+            sequence: 130
+        }
+        link {
+            target: {
+                page: 832
+                clearCache: 832
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+    entry usuarios (
+        label: Usuarios
+        icon {
+            imageIconCssClasses: fa-address-card-o
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 9
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+    entry ver-roles-y-usuarios (
+        label: Ver Roles y Usuarios
+        icon {
+            imageIconCssClasses: fa-address-card-o
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 8
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+)
+
+list gestión-de-operaciones (
+    name: Gestión de Operaciones
+
+    entry ajustes-varios (
+        label: Ajustes Varios
+        icon {
+            imageIconCssClasses: fa-file-wrench
+        }
+        layout {
+            sequence: 70
+        }
+        link {
+            target: {
+                page: 10100
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry carga-de-inventarios (
+        label: Carga de Inventarios
+        icon {
+            imageIconCssClasses: fa-accessor-more
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 2
+                items: {
+                    P2_VA_HACIA: 33
+                }
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry devoluciones (
+        label: Devolución/Anulación Órdenes Venta
+        icon {
+            imageIconCssClasses: fa-arrows-h
+        }
+        layout {
+            sequence: 50
+        }
+        link {
+            target: {
+                page: 50
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+    entry ventas (
+        label: Ventas
+        icon {
+            imageIconCssClasses: fa-cart-arrow-down
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 40
+                clearCache: 40
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-vendedor
+        }
+    )
+
+)
+
+list gestión-de-órdenes (
+    name: Gestión de Órdenes
+
+    entry cierre-órdenes-de-venta (
+        label: Cierre Órdenes de Venta
+        icon {
+            imageIconCssClasses: fa-abacus
+        }
+        layout {
+            sequence: 20
+        }
+        link {
+            target: {
+                page: 813
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-sedeadmin
+        }
+    )
+
+    entry conciliación-pagos-órdenes-cashea (
+        label: Órdenes CASHEA
+        icon {
+            imageIconCssClasses: fa-donut-chart
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 815
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+)
+
+list navigation-bar (
+    name: Navigation Bar
+
+    entry about (
+        label: About
+        icon {
+            imageIconCssClasses: fa-question-circle-o
+        }
+        layout {
+            sequence: 70
+        }
+        userDefinedAttributes {
+            2: icon-only
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+        config {
+            buildOption: @feature-about-page
+        }
+    )
+
+    entry about-page (
+        label: About Page
+        icon {
+            imageIconCssClasses: fa-info-circle-o
+        }
+        layout {
+            sequence: 100
+            parentEntry: @about
+        }
+        link {
+            target: {
+                page: 10050
+                clearCache: 10050
+            }
+        }
+        config {
+            buildOption: @feature-about-page
+        }
+    )
+
+    entry app-user (
+        label: &APP_USER.
+        icon {
+            imageIconCssClasses: fa-user
+        }
+        layout {
+            sequence: 160
+        }
+        link {
+            target: {
+                type: url
+                url: #
+            }
+        }
+        userDefinedAttributes {
+            2: has-username
+        }
+    )
+
+    entry ayuda-de-página (
+        label: Ayuda de Página
+        icon {
+            imageIconCssClasses: fa-question-circle-o
+        }
+        layout {
+            sequence: 80
+            parentEntry: @about
+        }
+        link {
+            target: {
+                page: 10051
+                items: {
+                    P10051_PAGE_ID: &APP_PAGE_ID.
+                }
+            }
+        }
+        userDefinedAttributes {
+            2: icon-only
+        }
+        config {
+            buildOption: @feature-about-page
+        }
+    )
+
+    entry cambiar-password (
+        label: Cambiar Password
+        icon {
+            imageIconCssClasses: fa-user-secret
+        }
+        layout {
+            sequence: 180
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                page: 20020
+            }
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                SELECT 1
+                  FROM drm_tusuario
+                 WHERE LOWER(usuario_usuario) = LOWER(:APP_USER)
+                   AND usuario_passchangeable = 'S'
+                ```
+        }
+    )
+
+    entry cerrar-sesión (
+        label: Cerrar Sesión
+        icon {
+            imageIconCssClasses: fa-sign-out
+        }
+        layout {
+            sequence: 169
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                type: url
+                url: #javascript:void(0);
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry comentarios (
+        label: Comentarios
+        icon {
+            imageIconCssClasses: fa-comment
+        }
+        layout {
+            sequence: 130
+        }
+    )
+
+    entry configuración (
+        label: Configuración
+        icon {
+            imageIconCssClasses: fa-gear
+        }
+        layout {
+            sequence: 161
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                page: 20000
+            }
+        }
+        config {
+            buildOption: @feature-user-settings
+        }
+    )
+
+    entry crear-comentario (
+        label: Crear Comentario
+        icon {
+            imageIconCssClasses: fa-commenting-o
+        }
+        layout {
+            sequence: 131
+            parentEntry: @comentarios
+        }
+        link {
+            target: {
+                page: 11040
+            }
+        }
+    )
+
+    entry feedback (
+        label: Feedback
+        icon {
+            imageIconCssClasses: fa-comment-o
+        }
+        layout {
+            sequence: 60
+        }
+        link {
+            target: {
+                page: 10040
+                items: {
+                    P10040_PAGE_ID: &APP_PAGE_ID.
+                }
+                clearCache: 10040
+                action: resetPagination
+            }
+        }
+        userDefinedAttributes {
+            2: icon-only
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: apex_util.feedback_enabled
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+        config {
+            buildOption: @feature-feedback
+        }
+    )
+
+    entry g-notif-no-vistas (
+        label: &G_NOTIF_NO_VISTAS.
+        icon {
+            imageIconCssClasses: fa-bell
+        }
+        layout {
+            sequence: 40
+        }
+        link {
+            target: {
+                page: 100
+                clearCache: 100
+            }
+        }
+        userDefinedAttributes {
+            2: notif-bell-nav
+        }
+        security {
+            authorizationScheme: @drm-rol-depositario
+        }
+    )
+
+    entry install-app (
+        label: Install App
+        icon {
+            imageIconCssClasses: fa-cloud-download
+        }
+        layout {
+            sequence: 50
+        }
+        isCurrent {
+            type: never
+        }
+        link {
+            target: {
+                type: url
+                url: #action$a-pwa-install
+            }
+        }
+        userDefinedAttributes {
+            2: a-pwaInstall
+        }
+        security {
+            authorizationScheme: @drm-rol-depositario
+        }
+    )
+
+    entry list_item (
+        label: ---
+        layout {
+            sequence: 90
+            parentEntry: @about
+        }
+        link {
+            target: {
+                type: url
+                url: separator
+            }
+        }
+    )
+
+    entry list_item-2 (
+        label: ---
+        layout {
+            sequence: 168
+            parentEntry: @app-user
+        }
+        link {
+            target: {
+                type: url
+                url: separator
+            }
+        }
+        serverSideCondition {
+            type: userIsAuthenticated
+        }
+    )
+
+    entry orden-dr (
+        label: Orden DR
+        icon {
+            imageIconCssClasses: &SHOPPING_CART_ICON.
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 42
+                clearCache: 42
+            }
+        }
+        userDefinedAttributes {
+            1: &SHOPPING_CART_ITEMS.
+            2: js-shopping-cart-item
+        }
+        security {
+            authorizationScheme: @drm-rol-vendedor
+        }
+    )
+
+    entry sede-usuario (
+        label: &SEDE_USUARIO.
+        icon {
+            imageIconCssClasses: fa-map-marker-face-smile
+            altAttribute: Tiene Acceso a las Sedes
+        }
+        layout {
+            sequence: 170
+        }
+        link {
+            target: {
+                type: url
+                url: #
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry ver-comentarios (
+        label: Ver Comentarios
+        icon {
+            imageIconCssClasses: fa-comment-o
+        }
+        layout {
+            sequence: 132
+            parentEntry: @comentarios
+        }
+        link {
+            target: {
+                page: 70
+            }
+        }
+    )
+
+)
+
+list navigation-menu (
+    name: Navigation Menu
+
+    entry administración-del-sistema (
+        label: Administración del Sistema
+        icon {
+            imageIconCssClasses: fa-user-wrench
+        }
+        layout {
+            sequence: 10000
+        }
+        link {
+            target: {
+                page: 10000
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    entry auditoria-inventario (
+        label: Auditoria Inventario
+        icon {
+            imageIconCssClasses: fa-medkit
+        }
+        layout {
+            sequence: 90
+            parentEntry: @administración-del-sistema
+        }
+        isCurrent {
+            type: pages
+            pages: [
+                10060
+                10061
+            ]
+        }
+        link {
+            target: {
+                page: 10060
+            }
+        }
+    )
+
+    entry dashboard (
+        label: Dashboard
+        icon {
+            imageIconCssClasses: fa-dashboard
+        }
+        layout {
+            sequence: 20
+        }
+        isCurrent {
+            type: pages
+            pages: 800
+        }
+        link {
+            target: {
+                page: 800
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    entry gestión-administrativa (
+        label: Gestión Administrativa
+        icon {
+            imageIconCssClasses: fa-server-wrench
+        }
+        layout {
+            sequence: 30
+        }
+        link {
+            target: {
+                page: 801
+            }
+        }
+        security {
+            authorizationScheme: @drm-menu-gestion-admin
+        }
+    )
+
+    entry gestión-operativa (
+        label: Gestión Operativa
+        icon {
+            imageIconCssClasses: fa-bolt
+        }
+        layout {
+            sequence: 40
+        }
+        isCurrent {
+            type: pages
+            pages: 901
+        }
+        link {
+            target: {
+                page: 901
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-vendedor
+        }
+    )
+
+    entry home (
+        label: Home
+        icon {
+            imageIconCssClasses: fa-home
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    entry relación-desarrollo-sistema (
+        label: Relación Desarrollo Sistema
+        icon {
+            imageIconCssClasses: fa-bookmark
+        }
+        layout {
+            sequence: 80
+            parentEntry: @administración-del-sistema
+        }
+        isCurrent {
+            type: pages
+            pages: 20090
+        }
+        link {
+            target: {
+                page: 20090
+            }
+        }
+    )
+
+    entry ver-órdenes-venta-usuario (
+        label: Órdenes Venta DRM Usuario
+        layout {
+            sequence: 45
+            parentEntry: @gestión-operativa
+        }
+        link {
+            target: {
+                page: 812
+                clearCache: 812
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-vendedor
+        }
+    )
+
+    entry órdenes (
+        label: Órdenes
+        icon {
+            imageIconCssClasses: fa-line-chart
+        }
+        layout {
+            sequence: 35
+            parentEntry: @gestión-administrativa
+        }
+        isCurrent {
+            type: pages
+            pages: 802
+        }
+        link {
+            target: {
+                page: 802
+            }
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+)
+
+list user-interface (
+    name: User Interface
+    config {
+        buildOption: @feature-theme-style-selection
+    }
+
+    entry theme-style-selection (
+        label: Theme Style Selection
+        icon {
+            imageIconCssClasses: fa-paint-brush
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 10020
+                clearCache: 10020
+            }
+        }
+        userDefinedAttributes {
+            1: Set the default application look and feel
+        }
+        config {
+            buildOption: @feature-theme-style-selection
+        }
+    )
+
+)
+
+list user-settings (
+    name: User Settings
+    config {
+        buildOption: @feature-user-settings
+    }
+
+    entry notificaciones-push (
+        label: Notificaciones Push
+        icon {
+            imageIconCssClasses: fa-bell-o
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 20010
+            }
+        }
+        userDefinedAttributes {
+            1: Configure whether you want to receive push notifications on this device.
+            2: <span class="a-pwaPush--state"></span>
+        }
+        config {
+            buildOption: @feature-push-notifications
+        }
+    )
+
+)
+

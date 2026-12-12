@@ -1,0 +1,624 @@
+page 70 (
+    name: Libro Notas
+    alias: LIBRO-NOTAS
+    title: Libro de Comentarios
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+        cssClasses: [
+            dm-Page
+            dm-Page--center
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* Base para todos los avatares con rating */
+            .avatar-rating {
+                color: white !important;
+                width: 48px !important;
+                height: 48px !important;
+                font-size: 48px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                transition: all 0.3s ease;
+            }
+            
+            .avatar-rating:hover {
+                transform: scale(1.05);
+            }
+            
+            /* Colores específicos */
+            .avatar-negativo {
+               background-color: #EF5350 !important;
+            }
+            
+            .avatar-negativo:hover {
+                background-color: #D32F2F !important;
+            }
+            
+            .avatar-neutral {
+                background-color: #FFA726 !important;
+            }
+            
+            .avatar-neutral:hover {
+                background-color: #FB8C00 !important;
+            }
+            
+            .avatar-positivo {
+                background-color: #66BB6A !important;
+            }
+            
+            .avatar-positivo:hover {
+                background-color: #4CAF50 !important;
+            }
+            
+            /* Variantes de tamaño */
+            .avatar-md {
+                width: 32px !important;
+                height: 32px !important;
+                font-size: 16px !important;
+            }
+            
+            .avatar-lg {
+                width: 48px !important;
+                height: 48px !important;
+                font-size: 24px !important;
+            }
+            
+            .avatar-xl {
+                width: 64px !important;
+                height: 64px !important;
+                font-size: 32px !important;
+            }
+            
+            /* Asegurar que el icono interno también escale */
+            .avatar-rating .fa,
+            .avatar-rating .t-Icon {
+                font-size: inherit !important;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region libro-notas (
+        name: Libro Notas
+        title: Libro de Comentarios
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT libronotas_id    as "ID"
+                     , libronotas_nota  as "COMMENT_TEXT"
+                     , ' ' AS "USER_NAME"
+                     , created_by || ' - ' || DRM_QSYSAPP.User_Rol_Des(created_by) || ' => Sede ' || DRM_QSYSAPP.Get_Sede_Sede(libronotas_tsede) AS "USER_RAIZ"
+                     , created  as "COMMENT_DATE"
+                     , CASE libronotas_emoji
+                          WHEN -1 THEN 'Negativo' 
+                          WHEN  0 THEN 'Neutral'  
+                          WHEN  1 THEN 'Positivo'
+                       END AS "RATING" 
+                     , CASE libronotas_emoji
+                          WHEN -1 THEN 'fa-frown-o avatar-rating avatar-negativo avatar-md avatar-rounded' 
+                          WHEN  0 THEN 'fa-emoji-neutral avatar-rating avatar-neutral avatar-md avatar-rounded'  
+                          WHEN  1 THEN 'fa-smile-o avatar-rating avatar-positivo avatar-md avatar-rounded'
+                       END 
+                       AS "RATING_ICON" 
+                     , DRM_QSYSAPP.Get_Sede_Sede(libronotas_tsede) AS "SEDE"
+                     , apex_string.get_initials(DRM_QSYSAPP.Get_Sede_Sigla(libronotas_tsede)) AS "USER_ICON" 
+                     , CASE WHEN DRM_QSYSAPP.Get_Sede_Sigla(libronotas_tsede) = 'NIN'
+                                THEN 'Editar' 
+                            ELSE
+                                CASE 
+                                    WHEN DRM_QSYSAPP.Is_Developer(:APP_USER) 
+                                        THEN 'Editar' 
+                                    WHEN DRM_QSYSAPP.Is_Super_Administrator(:APP_USER) 
+                                        THEN 'Eliminar' 
+                                    ELSE null
+                                END
+                       END AS "ACTIONS" 
+                     , ' ' attribute_1
+                     , ' ' attribute_2
+                     , ' ' attribute_3
+                     , ' ' attribute_4
+                     , 'u-textUpper'  as "COMMENT_MODIFIER"
+                     , 'u-color-30-border ' 
+                        ||  CASE UPPER(apex_string.get_initials(DRM_QSYSAPP.Get_Sede_Sigla(libronotas_tsede)))
+                                WHEN 'NI' THEN 'u-opacity-20' 
+                                WHEN 'VR' THEN 'u-opacity-40' 
+                                WHEN 'LA' THEN 'u-opacity-60' 
+                                WHEN 'LV' THEN 'u-opacity-80' 
+                                WHEN 'TO' THEN 'u-opacity-100' 
+                            END 
+                        AS "ICON_MODIFIER"
+                  FROM drm_tlibronotas
+                 WHERE (
+                        -- REGLA DE PRIVACIDAD: Si la sede es '0', solo lo ve el creador
+                        (libronotas_tsede = '0' AND created_by = UPPER(:APP_USER))
+                        OR 
+                        -- REGLA GENERAL: Si NO es sede '0', aplicamos los permisos de rol existentes
+                        (libronotas_tsede <> '0' AND (
+                            DRM_QSYSAPP.Is_Developer(:APP_USER)
+                            OR DRM_QSYSAPP.Is_Super_Administrator(:APP_USER)
+                            OR DRM_QSYSAPP.Is_Sub_Gerente(:APP_USER)
+                            OR (
+                                DRM_QSYSAPP.Is_Sede_Administrator(:APP_USER)
+                                AND libronotas_tsede IN (DRM_QSYSAPP.user_sede(:APP_USER), '999')
+                            )
+                            OR (
+                                DRM_QSYSAPP.Is_Vendedor(:APP_USER)
+                                AND libronotas_tsede IN (DRM_QSYSAPP.user_sede(:APP_USER), '999')
+                            )
+                        ))
+                    )              
+                ;  
+                ```
+        }
+        orderBy {
+            type: item
+            item: {
+                itemName: P70_ORDER_BY
+                orderBys: {
+                    COMENTARIO: 2 asc
+                    USER_NAME: 4 asc
+                    COMMENT_DATE: 5 desc
+                    SEDE: 8 asc
+                    RATING: 6 asc
+                }
+            }
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        headerAndFooter {
+            headerText: <h3>Panel de Comentarios</h3>
+        }
+        componentAppearance {
+            template: @/comments
+            templateOptions: [
+                #DEFAULT#
+                t-Comments--chat
+            ]
+        }
+        pagination {
+            type: nextAndPreviousLinks
+        }
+
+        column ACTIONS (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Actions
+            }
+            layout {
+                sequence: 140
+            }
+            link {
+                target: {
+                    page: 71
+                    items: {
+                        P71_LIBRONOTAS_ID: #ID#
+                    }
+                    clearCache: Y
+                }
+                linkText: #ACTIONS#
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                authorizationScheme: @drm-rol-superadmin
+            }
+        )
+
+        column ATTRIBUTE_1 (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            heading {
+                heading: Attribute 1
+            }
+            layout {
+                sequence: 150
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ATTRIBUTE_2 (
+            reportColumnQueryId: 12
+            derivedColumn: N
+            heading {
+                heading: Attribute 2
+            }
+            layout {
+                sequence: 160
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ATTRIBUTE_3 (
+            reportColumnQueryId: 13
+            derivedColumn: N
+            heading {
+                heading: Attribute 3
+            }
+            layout {
+                sequence: 170
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ATTRIBUTE_4 (
+            reportColumnQueryId: 14
+            derivedColumn: N
+            heading {
+                heading: Attribute 4
+            }
+            layout {
+                sequence: 180
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column COMMENT_DATE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Comment Date
+            }
+            layout {
+                sequence: 130
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column COMMENT_MODIFIER (
+            reportColumnQueryId: 15
+            derivedColumn: N
+            heading {
+                heading: Comment Modifier
+            }
+            layout {
+                sequence: 200
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column COMMENT_TEXT (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: richText
+            heading {
+                heading: Comment Text
+            }
+            layout {
+                sequence: 90
+            }
+            settings {
+                format: html
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column DERIVED$01 (
+            reportColumnQueryId: 17
+            derivedColumn: Y
+            type: link
+            heading {
+                heading: &nbsp;
+            }
+            layout {
+                sequence: 220
+            }
+            link {
+                target: {
+                    page: 71
+                    items: {
+                        P71_LIBRONOTAS_ID: #ID#
+                    }
+                    clearCache: 70
+                }
+                linkText: #DERIVED$01#
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ICON_MODIFIER (
+            reportColumnQueryId: 16
+            derivedColumn: N
+            heading {
+                heading: Icon Modifier
+            }
+            layout {
+                sequence: 190
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Id
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column RATING (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Rating
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            columnFormatting {
+                htmlExpression: <span class="fa #RATING_ICON#" aria-hidden="true" title="#RATING#"></span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column RATING_ICON (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 120
+            }
+        )
+
+        column SEDE (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Sede
+            }
+            layout {
+                sequence: 210
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column USER_ICON (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: User Icon
+            }
+            layout {
+                sequence: 80
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column USER_NAME (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: User Name
+            }
+            layout {
+                sequence: 50
+            }
+            columnFormatting {
+                htmlExpression: <span class="fa #RATING_ICON#" aria-hidden="true" title="#RATING#"></span>#USER_RAIZ#
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column USER_RAIZ (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: User Raiz
+            }
+            layout {
+                sequence: 60
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    region substution-strings (
+        name: Substution Strings
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select '#COMMENT_MODIFIERS#' d , 'CSS Class-based modifiers for a comment item' r from dual union all
+                select '#ICON_MODIFIER#' d     , 'CSS Class-based modifiers for comment icon'   r from dual union all
+                select '#USER_ICON#' d         , 'CSS Class-based modifiers for user icon'      r from dual union all
+                select '#USER_NAME#' d         , 'User name'                                    r from dual union all
+                select '#COMMENT_DATE#' d      , 'Date of the comment'                          r from dual union all
+                select '#ACTIONS#' d           , 'Actions for the comment'                      r from dual union all
+                select '#COMMENT_TEXT#' d      , 'Text of the comment'                          r from dual union all
+                select '#ATTRIBUTE_1#' d       , 'Additional attribute 1'                       r from dual union all
+                select '#ATTRIBUTE_2#' d       , 'Additional attribute 2'                       r from dual union all
+                select '#ATTRIBUTE_3#' d       , 'Additional attribute 3'                       r from dual union all
+                select '#ATTRIBUTE_4#' d       , 'Additional attribute 4'                       r from dual
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+        pagination {
+            type: nextAndPreviousLinks
+        }
+
+        column D (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: D
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column R (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: R
+            }
+            layout {
+                sequence: 20
+            }
+        )
+
+    )
+
+    pageItem P70_ORDER_BY (
+        type: selectList
+        label {
+            label: Ordena por
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Texto de Comentario;COMENTARIO,Usuario;USER_NAME,Fecha;COMMENT_DATE,Sede;SEDE,Experiencia (emoji);RATING
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @libro-notas
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        default {
+            type: static
+            staticValue: COMMENT_DATE
+        }
+    )
+
+    dynamicAction para-refrescar (
+        name: Para Refrescar
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @libro-notas
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @libro-notas
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    branch (
+        name: Go To Page 70
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 70
+                clearCache: 70
+            }
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+)
+

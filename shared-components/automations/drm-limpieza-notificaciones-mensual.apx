@@ -1,0 +1,34 @@
+automation drm-limpieza-notificaciones-mensual (
+    name: DRM_LIMPIEZA_NOTIFICACIONES_MENSUAL
+    execution {
+        scheduleExpression: FREQ=MONTHLY;BYMONTHDAY=15;BYHOUR=23;BYMINUTE=0;BYSECOND=0
+        actionsInitiatedOn: always
+    }
+    actionExecution {
+        actionErrorHandling: terminate
+    }
+
+    action new-action (
+        name: Eliminar Notificaciones Mes Anterior
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    -- Elimina notificaciones creadas dentro del mes calendario anterior
+                    DELETE FROM drm_tnotificacion
+                     WHERE notif_fecha_creacion >= TRUNC(ADD_MONTHS(SYSDATE, -1), 'MM')
+                       AND notif_fecha_creacion <  TRUNC(SYSDATE, 'MM');
+                
+                    -- Registra en los logs de APEX la cantidad de filas eliminadas
+                    APEX_DEBUG.info('DRM Automation: Se eliminaron %s notificaciones del mes anterior.', SQL%ROWCOUNT);
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+    )
+
+)
+

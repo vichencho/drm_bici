@@ -1,0 +1,240 @@
+breadcrumb breadcrumb (
+    name: Breadcrumb
+
+    entry actualización-general-precios (
+        name: Actualización General Precios
+        pageNumber: 210
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @gestiónn-administrativa
+        }
+        link {
+            target: {
+                page: 210
+            }
+        }
+    )
+
+    entry administration (
+        name: Administration
+        pageNumber: 10000
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 10000
+            }
+        }
+    )
+
+    entry auditoria-inventario (
+        name: Auditoria Inventario
+        pageNumber: 10060
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 10060
+            }
+        }
+    )
+
+    entry carga-inventarios (
+        name: Carga Inventarios
+        pageNumber: 33
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 33
+            }
+        }
+    )
+
+    entry clientes (
+        name: Clientes
+        pageNumber: 27
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @administration
+        }
+        link {
+            target: {
+                page: 27
+            }
+        }
+    )
+
+    entry condiciones-moto (
+        name: Condiciones Moto
+        pageNumber: 725
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @administration
+        }
+        link {
+            target: {
+                page: 725
+            }
+        }
+    )
+
+    entry devolución (
+        name: Devolución
+        pageNumber: 50
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 50
+            }
+        }
+    )
+
+    entry formas-de-pago (
+        name: Formas de Pago
+        pageNumber: 31
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @administration
+        }
+        link {
+            target: {
+                page: 31
+            }
+        }
+    )
+
+    entry gestion-de-productos (
+        name: Gestion de Productos
+        pageNumber: 200
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @gestiónn-administrativa
+        }
+        link {
+            target: {
+                page: 200
+            }
+        }
+    )
+
+    entry gestiónn-administrativa (
+        name: Gestiónn Administrativa
+        pageNumber: 801
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 801
+            }
+        }
+    )
+
+    entry h2-estatus-unidad-moto-h (
+        name: <h2>Estatus Unidad Moto</h2>
+        pageNumber: 727
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @administration
+        }
+        link {
+            target: {
+                page: 727
+            }
+        }
+    )
+
+    entry home (
+        name: Home
+        pageNumber: 1
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    entry notificaciones (
+        name: Notificaciones
+        pageNumber: 100
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @home
+        }
+        link {
+            target: {
+                page: 100
+            }
+        }
+    )
+
+    entry notificaciones-archivadas (
+        name: Notificaciones Archivadas
+        pageNumber: 103
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @notificaciones
+        }
+        link {
+            target: {
+                page: 103
+            }
+        }
+    )
+
+    entry ordenes (
+        name: Ordenes
+        pageNumber: 901
+        execution {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 901
+            }
+        }
+    )
+
+    entry pagar-saldos-ordenes-cashea (
+        name: Pagar Saldos Ordenes CASHEA
+        pageNumber: 961
+        execution {
+            sequence: 10
+        }
+        appearance {
+            parentEntry: @ordenes
+        }
+        link {
+            target: {
+                page: 961
+            }
+        }
+    )
+
+)
+

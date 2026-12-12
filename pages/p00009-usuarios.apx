@@ -1,0 +1,598 @@
+page 9 (
+    name: Usuarios
+    alias: USUARIOS
+    pageGroup: @administration
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @administration-rights
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    help {
+        helpText:
+            ```html
+            <p>To find data enter a search term into the search dialog, or click on the column headings to limit the records returned.</p>
+            
+            <p>You can perform numerous functions by clicking the <strong>Actions</strong> button. This includes selecting the columns that are displayed / hidden and their display sequence, plus numerous data and format functions.  You can also define additional views of the data using the chart, group by, and pivot options.</p>
+            
+            <p>If you want to save your customizations select report, or click download to unload the data. Enter you email address and time frame under subscription to be sent the data on a regular basis.<p>
+            
+            <p>For additional information click Help at the bottom of the Actions menu.</p> 
+            
+            <p>Click the <strong>Reset</strong> button to reset the interactive report back to the default settings.</p>
+            ```
+    }
+
+    region tusuarioes (
+        name: Tusuarioes
+        title: Usuarios
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT usuario_id
+                      ,usuario_trol
+                      ,usuario_usuario
+                      ,substr(USUARIO_PASSWORD,1,30) USUARIO_PASSWORD
+                      ,usuario_salt
+                      ,usuario_passfecexp
+                      ,usuario_nombre
+                      ,usuario_telefono
+                      ,usuario_email
+                      ,sys.dbms_lob.getlength("USUARIO_IMAGE") USUARIO_IMAGE
+                      ,usuario_mimetype
+                      ,usuario_filename
+                      ,usuario_charset
+                      ,usuario_lastupdate
+                      ,usuario_activo
+                      ,usuario_passchangeable
+                      ,created
+                      ,created_by
+                      ,updated
+                      ,updated_by
+                  FROM drm_tusuario
+                  WHERE usuario_trol > 2
+                UNION
+                SELECT usuario_id
+                      ,usuario_trol
+                      ,usuario_usuario
+                      ,substr(USUARIO_PASSWORD,1,30) USUARIO_PASSWORD
+                      ,usuario_salt
+                      ,usuario_passfecexp
+                      ,usuario_nombre
+                      ,usuario_telefono
+                      ,usuario_email
+                      ,sys.dbms_lob.getlength("USUARIO_IMAGE") USUARIO_IMAGE
+                      ,usuario_mimetype
+                      ,usuario_filename
+                      ,usuario_charset
+                      ,usuario_lastupdate
+                      ,usuario_activo
+                      ,usuario_passchangeable
+                      ,created
+                      ,created_by
+                      ,updated
+                      ,updated_by
+                  FROM drm_tusuario
+                 WHERE usuario_trol IN (1, 2)
+                   AND DRM_QSYSAPP.user_rol(:APP_USER) = 1
+                UNION
+                SELECT usuario_id
+                      ,usuario_trol
+                      ,usuario_usuario
+                      ,substr(USUARIO_PASSWORD,1,30) USUARIO_PASSWORD
+                      ,usuario_salt
+                      ,usuario_passfecexp
+                      ,usuario_nombre
+                      ,usuario_telefono
+                      ,usuario_email
+                      ,sys.dbms_lob.getlength("USUARIO_IMAGE") USUARIO_IMAGE
+                      ,usuario_mimetype
+                      ,usuario_filename
+                      ,usuario_charset
+                      ,usuario_lastupdate
+                      ,usuario_activo
+                      ,usuario_passchangeable
+                      ,created
+                      ,created_by
+                      ,updated
+                      ,updated_by
+                  FROM drm_tusuario
+                 WHERE usuario_trol = 2
+                   AND DRM_QSYSAPP.user_rol(:APP_USER) = 2
+                  
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--scrollBody
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 10
+                items: {
+                    P10_USUARIO_ID: \#USUARIO_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Editar"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+            chart: false
+            savePublicReport: true
+        }
+        download {
+            formats: [
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 42334559234770955
+        }
+
+        column CREATED (
+            type: hidden
+            heading {
+                heading: Created
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column UPDATED (
+            type: hidden
+            heading {
+                heading: Updated
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column UPDATED_BY (
+            type: hidden
+            heading {
+                heading: Updated By
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column USUARIO_ACTIVO (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Activo  (S/N)
+                alignment: center
+            }
+            lov {
+                lov: @drm-activo-lov
+            }
+            layout {
+                sequence: 90
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column USUARIO_CHARSET (
+            type: hidden
+            heading {
+                heading: Usuario Charset
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column USUARIO_EMAIL (
+            type: plainText
+            heading {
+                heading: Correo Electrónico
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column USUARIO_FILENAME (
+            type: hidden
+            heading {
+                heading: Usuario Filename
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column USUARIO_ID (
+            type: hidden
+            heading {
+                heading: Usuario ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column USUARIO_IMAGE (
+            type: hidden
+            heading {
+                heading: Usuario Image
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column USUARIO_LASTUPDATE (
+            type: hidden
+            heading {
+                heading: Usuario Lastupdate
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column USUARIO_MIMETYPE (
+            type: hidden
+            heading {
+                heading: Usuario Mimetype
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column USUARIO_NOMBRE (
+            type: plainText
+            heading {
+                heading: Nombre
+                alignment: center
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column USUARIO_PASSCHANGEABLE (
+            type: hidden
+            heading {
+                heading: Usuario Passchangeable
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column USUARIO_PASSFECEXP (
+            type: plainText
+            heading {
+                heading: Fecha Expira Password
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column USUARIO_PASSWORD (
+            type: hidden
+            heading {
+                heading: Password
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column USUARIO_SALT (
+            type: hidden
+            heading {
+                heading: Salt
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column USUARIO_TELEFONO (
+            type: plainText
+            heading {
+                heading: Teléfono
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column USUARIO_TROL (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Rol (Responsabilidad)
+                alignment: center
+            }
+            lov {
+                lov: @drm-trol-rol-rol
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column USUARIO_USUARIO (
+            type: plainText
+            heading {
+                heading: Usuario
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Usuarios
+        }
+
+        savedReport 425460 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn USUARIO_ACTIVO (
+                sequence: 7
+            )
+
+            displayColumn USUARIO_EMAIL (
+                sequence: 4
+            )
+
+            displayColumn USUARIO_NOMBRE (
+                sequence: 2
+            )
+
+            displayColumn USUARIO_PASSFECEXP (
+                sequence: 6
+            )
+
+            displayColumn USUARIO_TELEFONO (
+                sequence: 5
+            )
+
+            displayColumn USUARIO_TROL (
+                sequence: 3
+            )
+
+            displayColumn USUARIO_USUARIO (
+                sequence: 1
+            )
+
+            sort (
+                column: USUARIO_TROL
+                sort {
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Crear
+        layout {
+            sequence: 10
+            region: @tusuarioes
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 10
+                clearCache: 10
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @tusuarioes
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @tusuarioes
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

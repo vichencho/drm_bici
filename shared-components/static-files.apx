@@ -1,0 +1,134 @@
+file "Estilos/Estilo_Fila_TotalGen_IR.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "Estilos/Estilo_Fila_TotalGen_IR.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "Estilos/Estilo_Notif_Bell.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "Estilos/Estilo_Notif_Bell.min.css" (
+    mimeType: text/css
+    charSet: utf-8
+)
+
+file "JavaScript/JS_Estilo_Notif_Bell.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "JavaScript/JS_Estilo_Notif_Bell.min.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file "JavaScript/solo-numeros.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
+file app-105-logo.png (
+    mimeType: image/png
+)
+
+file "documentacion/RQ-20260922-01/FichaRequerimiento.md" (
+    mimeType: text/markdown
+    charSet: utf-8
+)
+
+file "icons/app-icon-144-rounded.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-192.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-256-rounded.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-32.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/app-icon-512.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "icons/cashea.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "imagenes/Cachea_Logo_2.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "imagenes/Captura de pantalla 2026-11-11 005424.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "imagenes/Imagen Referencia Producto DRM.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "imagenes/Img_Minorista.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "imagenes/Inter_DRM_Bolivares.jfif" (
+    mimeType: application/octet-stream
+    charSet: utf-8
+)
+
+file "imagenes/Inter_DRM_Dolares.jfif" (
+    mimeType: application/octet-stream
+    charSet: utf-8
+)
+
+file "imagenes/Logo_DRM_BICI.jfif" (
+    mimeType: application/octet-stream
+    charSet: utf-8
+)
+
+file "imagenes/Mayorista_Bolivares.jfif" (
+    mimeType: application/octet-stream
+    charSet: utf-8
+)
+
+file "imagenes/Mayorista_Dolares.jfif" (
+    mimeType: application/octet-stream
+    charSet: utf-8
+)
+
+file "imagenes/Minorista_Dolares.png" (
+    mimeType: image/png
+    charSet: utf-8
+)
+
+file "imagenes/cashea.svg" (
+    mimeType: image/svg+xml
+    charSet: utf-8
+)
+
+file requerimientos.html (
+    mimeType: text/html
+    charSet: utf-8
+)
+

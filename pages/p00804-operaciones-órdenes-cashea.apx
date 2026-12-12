@@ -1,0 +1,54 @@
+page 804 (
+    name: Operaciones Órdenes CASHEA
+    alias: OPERACIONES-ÓRDENES-CASHEA
+    title: Operaciones Órdenes CASHEA
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @drm-rol-sedeadmin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region page-navigation-ordenes-cashea (
+        name: Page Navigation Ordenes Cashea
+        type: list
+        source {
+            list: @gestión-de-órdenes
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        headerAndFooter {
+            headerText: <h1>Gestión de Órdenes Cashea</h1>
+        }
+        security {
+            authorizationScheme: @drm-rol-sedeadmin
+        }
+        componentAppearance {
+            listTemplate: @/cards
+            templateOptions: [
+                #DEFAULT#
+                u-colors
+                t-Cards--displaySubtitle
+                t-Cards--featured t-Cards--block force-fa-lg
+                t-Cards--displayIcons
+                t-Cards--4cols
+                t-Cards--hideBody
+                t-Cards--animColorFill
+            ]
+        }
+    )
+
+)
+

@@ -1,0 +1,1346 @@
+page 10 (
+    name: Tusuario
+    alias: TUSUARIO
+    title: Usuario
+    pageGroup: @administration
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @administration-rights
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region passwords-contraseñas (
+        name: Passwords (Contraseñas)
+        type: staticContent
+        layout {
+            sequence: 120
+            parentRegion: @usuario
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent14
+                t-Region--scrollBody
+                t-Form--leftLabels
+                margin-top-sm
+            ]
+        }
+    )
+
+    region usuario (
+        name: Usuario
+        title: Usuario
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select USUARIO_ID
+                     ,  USUARIO_TROL
+                     ,  USUARIO_USUARIO
+                    -- ,  USUARIO_PASSWORD
+                     ,  USUARIO_SALT
+                     ,  USUARIO_PASSFECEXP
+                     ,  USUARIO_NOMBRE
+                     ,  USUARIO_TELEFONO
+                     ,  USUARIO_IMAGE
+                     ,  USUARIO_MIMETYPE
+                     ,  USUARIO_FILENAME
+                     ,  USUARIO_CHARSET
+                     ,  USUARIO_LASTUPDATE
+                     ,  USUARIO_ACTIVO
+                     ,  CREATED
+                     ,  CREATED_BY
+                     ,  UPDATED
+                     ,  UPDATED_BY
+                     ,  USUARIO_PASSCHANGEABLE
+                     ,  USUARIO_DEBECAMBIARPASS
+                     ,  USUARIO_EMAIL
+                     ,  USUARIO_PERMISO_HORARIO
+                     ,  USUARIO_FECHAPASSWORD
+                  from DRM_TUSUARIO
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noBorder
+                t-Region--scrollBody
+                t-Form--slimPadding
+                t-Form--leftLabels
+                t-Form--labelsAbove
+                margin-bottom-none
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P10_CREATED (
+        type: displayOnly
+        label {
+            label: Creado el
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @usuario
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @usuario
+            column: CREATED
+            dataType: date
+        }
+    )
+
+    pageItem P10_CREATED_BY (
+        type: displayOnly
+        label {
+            label: Creado por
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @usuario
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @usuario
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_MD5 (
+        type: hidden
+        layout {
+            sequence: 230
+            region: @usuario
+            slot: regionBody
+        }
+    )
+
+    pageItem P10_PASSWORD_MASK (
+        type: textField
+        label {
+            label: Asignado Nuevo
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @passwords-contraseñas
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            used: always
+        }
+    )
+
+    pageItem P10_RESET_PASSWORD (
+        type: selectList
+        label {
+            label: Resetear ?
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-activo-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @passwords-contraseñas
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P10_UPDATED (
+        type: displayOnly
+        label {
+            label: Actualizado el
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @usuario
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @usuario
+            column: UPDATED
+            dataType: timestamp
+        }
+    )
+
+    pageItem P10_UPDATED_BY (
+        type: displayOnly
+        label {
+            label: Actualizado  por
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @usuario
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @usuario
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_USUARIO_ACTIVO (
+        type: switch
+        label {
+            label: Activo
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: S
+            onLabel: Activar
+            offValue: N
+            offLabel: Desactivar
+        }
+        layout {
+            sequence: 40
+            region: @usuario
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-left-lg
+            ]
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_ACTIVO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_USUARIO_CHARSET (
+        type: hidden
+        layout {
+            sequence: 210
+            region: @usuario
+            slot: regionBody
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_CHARSET
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_USUARIO_DEBECAMBIARPASS (
+        type: selectList
+        label {
+            label: Usuario Debe Cambiarlo ?
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-activo-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 40
+            region: @passwords-contraseñas
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_DEBECAMBIARPASS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_USUARIO_EMAIL (
+        type: textField
+        label {
+            label: Correo Electrónico
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @usuario
+            slot: regionBody
+            alignment: left
+            column: 1
+            columnSpan: 9
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_EMAIL
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: *
+        }
+    )
+
+    pageItem P10_USUARIO_FECHAPASSWORD (
+        type: displayOnly
+        label {
+            label: Fecha Último Cambio
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @passwords-contraseñas
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_FECHAPASSWORD
+            dataType: timestamp
+        }
+    )
+
+    pageItem P10_USUARIO_FILENAME (
+        type: hidden
+        layout {
+            sequence: 200
+            region: @usuario
+            slot: regionBody
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_FILENAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_USUARIO_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @usuario
+            slot: regionBody
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P10_USUARIO_IMAGE (
+        type: hidden
+        layout {
+            sequence: 180
+            region: @usuario
+            slot: regionBody
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_IMAGE
+            dataType: blob
+        }
+    )
+
+    pageItem P10_USUARIO_LASTUPDATE (
+        type: hidden
+        layout {
+            sequence: 220
+            region: @usuario
+            slot: regionBody
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_LASTUPDATE
+            dataType: date
+        }
+    )
+
+    pageItem P10_USUARIO_MIMETYPE (
+        type: hidden
+        layout {
+            sequence: 190
+            region: @usuario
+            slot: regionBody
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_MIMETYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_USUARIO_NOMBRE (
+        type: textField
+        label {
+            label: Nombre
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 70
+            region: @usuario
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 140
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_NOMBRE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_USUARIO_PASSCHANGEABLE (
+        type: selectList
+        label {
+            label: Puede Cambiarse ?
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-activo-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @passwords-contraseñas
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_PASSCHANGEABLE
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+    )
+
+    pageItem P10_USUARIO_PASSFECEXP (
+        type: datePicker
+        label {
+            label: Fecha Expiración
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @passwords-contraseñas
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_PASSFECEXP
+            dataType: date
+        }
+    )
+
+    pageItem P10_USUARIO_PERMISO_HORARIO (
+        type: selectList
+        label {
+            label: Usuario Permiso Horario
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Establecido (Normal);1,Sin Restricción;2,Restricción Total;3
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 110
+            region: @usuario
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_PERMISO_HORARIO
+            dataType: number
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P10_USUARIO_SALT (
+        type: hidden
+        layout {
+            sequence: 170
+            region: @usuario
+            slot: regionBody
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_SALT
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_USUARIO_TELEFONO (
+        type: textField
+        label {
+            label: Teléfono
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @usuario
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 40
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_TELEFONO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10_USUARIO_TROL (
+        type: selectList
+        label {
+            label: Rol
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-trol-menorgerente
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @usuario
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_TROL
+            dataType: number
+        }
+        readOnly {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                   (:P10_USUARIO_TROL < 2 AND DRM_QSYSAPP.Is_Developer(v('APP_USER'))) 
+                OR (:P10_USUARIO_TROL < 3 AND DRM_QSYSAPP.Is_Super_Administrator(v('APP_USER')))
+                ```
+        }
+    )
+
+    pageItem P10_USUARIO_USUARIO (
+        type: textField
+        label {
+            label: Usuario
+            alignment: left
+        }
+        settings {
+            textCase: lower
+        }
+        layout {
+            sequence: 20
+            region: @usuario
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 120
+        }
+        source {
+            formRegion: @usuario
+            column: USUARIO_USUARIO
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancelar
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Crear
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P10_USUARIO_ID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Eliminar
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--simple
+            ]
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P10_USUARIO_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Aplicar Cambios
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P10_USUARIO_ID
+        }
+    )
+
+    dynamicAction iniciar-valores (
+        name: Iniciar Valores
+        execution {
+            sequence: 40
+        }
+        when {
+            event: ready
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: items
+                items: P10_USUARIO_PASSWORD
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: N
+            }
+            affectedElements {
+                selectionType: items
+                items: P10_RESET_PASSWORD
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction reset-password (
+        name: Reset Password
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P10_RESET_PASSWORD
+        }
+        clientSideCondition {
+            type: item=value
+            item: P10_RESET_PASSWORD
+            value: S
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    function generarNumeroCuatroCifrasSinRepetir() {
+                      let numero = [];
+                      let digitosDisponibles = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+                    
+                      // El primer dígito no puede ser cero, a menos que sea un número de una sola cifra.
+                      // Para un número de 4 cifras, el primer dígito no puede ser 0.
+                      let indicePrimerDigito = Math.floor(Math.random() * 9) + 1; // 1-9
+                      numero.push(digitosDisponibles[indicePrimerDigito]);
+                      digitosDisponibles.splice(indicePrimerDigito, 1);
+                    
+                      // Generar los siguientes 3 dígitos
+                      while (numero.length < 4) {
+                        let indiceAleatorio = Math.floor(Math.random() * digitosDisponibles.length);
+                        numero.push(digitosDisponibles[indiceAleatorio]);
+                        digitosDisponibles.splice(indiceAleatorio, 1);
+                      }
+                    
+                      // Unir los dígitos para formar el número como string
+                      return numero.join('');
+                    }
+                    //
+                    
+                    //
+                    // Obtiene el valor actual del item que dispara el evento.
+                    var cambiarPass = $v("P10_RESET_PASSWORD");
+                    
+                    //
+                    switch (cambiarPass) {
+                      case 'S':
+                        apex.item("P10_PASSWORD_MASK").enable();
+                        var nuevoPass = generarNumeroCuatroCifrasSinRepetir();
+                        apex.item("P10_PASSWORD_MASK").setValue(nuevoPass);
+                       // apex.item("P10_PASSWORD_MASK").disable();
+                        break;
+                      case 'N':
+                        // apex.item("P10_PASSWORD_MASK").disable();
+                        break;
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process cambiar-pass-si-reset-pass (
+        name: Cambiar Pass Si Reset Pass
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                /*
+                DECLARE
+                    v_cambiopassout VARCHAR2;
+                BEGIN
+                    DRM_QSYSAPP.Cambiar_Password ( p_usuario_id => :P10_USUARIO_ID
+                                                 , p_password_nuevo => :P10_PASSWORD_MASK
+                                                 , p_resultado => v_cambiopassout
+                                                 );   
+                    apex_application.g_print_success_message := v_cambiopassout;
+                END;
+                */
+                null;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 86474731567061110
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+            type: item=value
+            item: P10_RESET_PASSWORD
+            value: S
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 42333867031770953
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-tusuario (
+        name: Initialize form Tusuario
+        type: formInitialization
+        formRegion: @usuario
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 42333099198770952
+        }
+    )
+
+    process proceso-de-carga-md (
+        name: Proceso de Carga MD5
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                -- Este proceso se ejecuta en "Before Header" cuando se abre el formulario.
+                -- Su propósito es obtener el MD5 original del registro completo
+                -- (incluyendo campos que no están en el Source de la región)
+                -- para que UPD_DRM_TUSUARIO pueda validar la integridad después.
+                -- 
+                -- Condición de ejecución: Item is not null → P_USUARIO_ID
+                
+                DECLARE
+                    v_md5                       VARCHAR2(32767);
+                    v_usuario_trol              NUMBER;
+                    v_usuario_usuario           VARCHAR2(120);
+                    v_usuario_password          VARCHAR2(128);
+                    v_usuario_salt              VARCHAR2(255);
+                    v_usuario_passfecexp        DATE;
+                    v_usuario_nombre            VARCHAR2(140);
+                    v_usuario_telefono          VARCHAR2(40);
+                    v_usuario_image             BLOB;
+                    v_usuario_mimetype          VARCHAR2(512);
+                    v_usuario_filename          VARCHAR2(512);
+                    v_usuario_charset           VARCHAR2(512);
+                 --   v_usuario_lastupdate        DATE;
+                    v_usuario_activo            VARCHAR2(1);
+                    v_created                   DATE;
+                    v_created_by                VARCHAR2(255);
+                    v_updated                   TIMESTAMP;
+                    v_updated_by                VARCHAR2(255);
+                    v_usuario_passchangeable    VARCHAR2(1);
+                    v_usuario_debecambiarpass   VARCHAR2(1);
+                    v_usuario_email             VARCHAR2(255);
+                    v_usuario_permiso_horario   NUMBER(1,0);
+                    v_usuario_fechapassword     TIMESTAMP;
+                BEGIN
+                    -- Usar la versión de GET que retorna el MD5 (la segunda versión/overloaded)
+                    -- Esta obtiene TODOS los campos del registro, incluyendo los que
+                    -- no están en el Source de la región, necesarios para calcular el MD5 correcto
+                    DRM_QUSUARIO.GET_DRM_TUSUARIO( "P_USUARIO_ID"              => :P10_USUARIO_ID
+                                                 , "P_USUARIO_TROL"            => v_usuario_trol
+                                                 , "P_USUARIO_USUARIO"         => v_usuario_usuario
+                                              --   , "P_USUARIO_PASSWORD"        => v_usuario_password
+                                                 , "P_USUARIO_SALT"            => v_usuario_salt
+                                                 , "P_USUARIO_PASSFECEXP"      => v_usuario_passfecexp
+                                                 , "P_USUARIO_NOMBRE"          => v_usuario_nombre
+                                                 , "P_USUARIO_TELEFONO"        => v_usuario_telefono
+                                                 -- , "P_USUARIO_IMAGE"           => v_usuario_image
+                                                 , "P_USUARIO_MIMETYPE"        => v_usuario_mimetype
+                                                 , "P_USUARIO_FILENAME"        => v_usuario_filename
+                                                 , "P_USUARIO_CHARSET"         => v_usuario_charset
+                                             --    , "P_USUARIO_LASTUPDATE"      => v_usuario_lastupdate
+                                                 , "P_USUARIO_ACTIVO"          => v_usuario_activo
+                                                 , "P_CREATED"                 => v_created
+                                                 , "P_CREATED_BY"              => v_created_by
+                                                 -- , "P_UPDATED"                 => v_updated
+                                                 , "P_UPDATED_BY"              => v_updated_by
+                                                 , "P_USUARIO_PASSCHANGEABLE"  => v_usuario_passchangeable
+                                                 , "P_USUARIO_DEBECAMBIARPASS" => v_usuario_debecambiarpass
+                                                 , "P_USUARIO_EMAIL"           => v_usuario_email
+                                                 , "P_USUARIO_PERMISO_HORARIO" => v_usuario_permiso_horario
+                                                 , "P_USUARIO_FECHAPASSWORD"   => v_usuario_fechapassword  
+                                                 , "P_MD5"                     => v_md5
+                                                 );
+                
+                    -- Guardar el MD5 en el item hidden de la página
+                    APEX_UTIL.SET_SESSION_STATE('P10_MD5', v_md5);
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 86477444383061137
+        }
+    )
+
+    process proceso-form-tusuario (
+        name: Proceso Form Tusuario
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    -- Variables para preservar campos que no están en el Source de la región
+                    v_usuario_image             BLOB;
+                    v_usuario_mimetype          VARCHAR2(512);
+                    v_usuario_filename          VARCHAR2(512);
+                    v_usuario_charset           VARCHAR2(512);
+                    v_usuario_debecambiarpass   VARCHAR2(1);
+                    v_usuario_email             VARCHAR2(255);
+                    v_usuario_permiso_horario   NUMBER(1,0);
+                    v_usuario_fechapassword     TIMESTAMP;
+                    -- Variables auxiliares (necesarias para GET pero no se usan directamente)
+                    v_ignore_trol               NUMBER;
+                    v_ignore_usuario            VARCHAR2(120);
+                    v_ignore_password           VARCHAR2(128);
+                    v_ignore_salt               VARCHAR2(255);
+                    v_ignore_passfecexp         DATE;
+                    v_ignore_nombre             VARCHAR2(140);
+                    v_ignore_telefono           VARCHAR2(40);
+                    v_ignore_lastupdate         DATE;
+                    v_ignore_activo             VARCHAR2(1);
+                    v_ignore_created            DATE;
+                    v_ignore_created_by         VARCHAR2(255);
+                    v_ignore_updated            TIMESTAMP;
+                    v_ignore_updated_by         VARCHAR2(255);
+                    v_ignore_passchangeable     VARCHAR2(1);
+                    l_md5                       VARCHAR2(32767);
+                    --
+                    v_cambiopassout VARCHAR2 := NULL;
+                    v_msj_act VARCHAR2 := NULL;
+                    v_out_code VARCHAR2 := NULL;
+                    v_salt VARCHAR2 := NULL;
+                    v_password_hasheado VARCHAR2 := NULL;
+                BEGIN
+                    -------------------------------------------------------
+                    -- INSERT - Nuevo registro
+                    -------------------------------------------------------
+                    IF :REQUEST = 'CREATE' THEN
+                        --
+                        v_msj_act := NULL;
+                        --        
+                        -- Generar nuevo salt
+                        v_salt := APEX_UTIL.GET_HASH(
+                            APEX_T_VARCHAR2(SYSTIMESTAMP, DBMS_RANDOM.STRING('X', 20))
+                        );
+                        --
+                        -- Hashear el nuevo password con el salt
+                        v_password_hasheado := rawtohex(sys.dbms_crypto.hash( sys.utl_raw.cast_to_raw( :P10_PASSWORD_MASK||v_salt||:P10_USUARIO_USUARIO )
+                                                                     , sys.dbms_crypto.hash_sh512 
+                                                                     )
+                                                );
+                        --
+                        DRM_QUSUARIO.INS_DRM_TUSUARIO(
+                             "P_USUARIO_TROL"            => :P10_USUARIO_TROL
+                           , "P_USUARIO_USUARIO"         => :P10_USUARIO_USUARIO
+                           , "P_USUARIO_PASSWORD"        => v_password_hasheado
+                           , "P_USUARIO_SALT"            => v_salt
+                           , "P_USUARIO_PASSFECEXP"      => TO_DATE(:P10_USUARIO_PASSFECEXP, 'DD/MM/YYYY HH24:MI:SS')
+                           , "P_USUARIO_NOMBRE"          => :P10_USUARIO_NOMBRE
+                           , "P_USUARIO_TELEFONO"        => :P10_USUARIO_TELEFONO
+                           , "P_USUARIO_IMAGE"           => NULL
+                           , "P_USUARIO_MIMETYPE"        => NULL
+                           , "P_USUARIO_FILENAME"        => NULL
+                           , "P_USUARIO_CHARSET"         => NULL
+                           , "P_USUARIO_LASTUPDATE"      => SYSDATE
+                           , "P_USUARIO_ACTIVO"          => :P10_USUARIO_ACTIVO
+                           , "P_CREATED"                 => SYSDATE
+                           , "P_CREATED_BY"              => :APP_USER
+                           , "P_UPDATED"                 => LOCALTIMESTAMP
+                           , "P_UPDATED_BY"              => :APP_USER
+                           , "P_USUARIO_PASSCHANGEABLE"  => :P10_USUARIO_PASSCHANGEABLE
+                           , "P_USUARIO_DEBECAMBIARPASS" => 'S'  -- Forzar cambio en primer login
+                           , "P_USUARIO_EMAIL"           => :P10_USUARIO_EMAIL
+                           , "P_USUARIO_PERMISO_HORARIO" => :P10_USUARIO_PERMISO_HORARIO
+                           , "P_USUARIO_FECHAPASSWORD"   => LOCALTIMESTAMP
+                           , "P_OUT_CODE"                => v_out_code
+                        );
+                        --
+                        IF v_out_code != 0 THEN
+                            v_msj_act := v_out_code||'.';
+                        ELSE
+                            v_msj_act := 'Usuario creado exitosamente.';
+                        END IF;
+                        --
+                                --
+                                v_msj_act := v_msj_act || 
+                                             CASE :P10_PASSWORD_MASK
+                                                 WHEN IS NULL THEN NULL
+                                                 ELSE ' Pasword Temporal es ' || :P10_PASSWORD_MASK || ', recomiende cambiarlo.'
+                                             END;
+                        apex_application.g_print_success_message := v_msj_act;
+                
+                    -------------------------------------------------------
+                    -- UPDATE - Editar registro existente
+                    -- Primero obtiene los valores actuales de campos no editables
+                    -- para preservarlos durante el UPDATE
+                    -------------------------------------------------------
+                    ELSIF :REQUEST = 'SAVE' THEN
+                
+                        -- Obtener valores actuales de campos que no están en el formulario
+                        DRM_QUSUARIO.GET_DRM_TUSUARIO(
+                            "P_USUARIO_ID"              => :P10_USUARIO_ID
+                          , "P_USUARIO_TROL"            => v_ignore_trol
+                          , "P_USUARIO_USUARIO"         => v_ignore_usuario
+                          , "P_USUARIO_SALT"            => v_ignore_salt
+                          , "P_USUARIO_PASSFECEXP"      => v_ignore_passfecexp
+                          , "P_USUARIO_NOMBRE"          => v_ignore_nombre
+                          , "P_USUARIO_TELEFONO"        => v_ignore_telefono
+                          -- , "P_USUARIO_IMAGE"           => v_usuario_image         --   Preservar
+                          , "P_USUARIO_MIMETYPE"        => v_usuario_mimetype      --   Preservar
+                          , "P_USUARIO_FILENAME"        => v_usuario_filename      --   Preservar
+                          , "P_USUARIO_CHARSET"         => v_usuario_charset      --   Preservar
+                        --  , "P_USUARIO_LASTUPDATE"      => v_ignore_lastupdate
+                          , "P_USUARIO_ACTIVO"          => v_ignore_activo
+                          , "P_CREATED"                 => v_ignore_created
+                          , "P_CREATED_BY"              => v_ignore_created_by
+                          -- , "P_UPDATED"                 => v_ignore_updated
+                          , "P_UPDATED_BY"              => v_ignore_updated_by
+                          , "P_USUARIO_PASSCHANGEABLE"  => v_ignore_passchangeable
+                          , "P_USUARIO_DEBECAMBIARPASS" => v_usuario_debecambiarpass -- Preservar
+                          , "P_USUARIO_EMAIL"           => v_usuario_email           -- Preservar
+                          , "P_USUARIO_PERMISO_HORARIO" => v_usuario_permiso_horario -- Preservar
+                          , "P_USUARIO_FECHAPASSWORD"   => v_usuario_fechapassword   -- Preservar 
+                        );
+                        --
+                        l_md5 := DRM_QUSUARIO.Build_Drm_Tusuario_Md5 (
+                                              "P_USUARIO_ID"              => :P10_USUARIO_ID
+                                            , "P_USUARIO_TROL"            => :P10_USUARIO_TROL 
+                                            , "P_USUARIO_USUARIO"         => :P10_USUARIO_USUARIO 
+                                            , "P_USUARIO_SALT"            => :P10_USUARIO_SALT 
+                                            , "P_USUARIO_PASSFECEXP"      => :P10_USUARIO_PASSFECEXP
+                                            , "P_USUARIO_NOMBRE"          => :P10_USUARIO_NOMBRE 
+                                            , "P_USUARIO_TELEFONO"        => :P10_USUARIO_TELEFONO 
+                                            -- , "P_USUARIO_IMAGE"           => :P10_USUARIO_IMAGE 
+                                            , "P_USUARIO_MIMETYPE"        => :P10_USUARIO_MIMETYPE
+                                            , "P_USUARIO_FILENAME"        => :P10_USUARIO_FILENAME 
+                                            , "P_USUARIO_CHARSET"         => :P10_USUARIO_CHARSET 
+                                         --   , "P_USUARIO_LASTUPDATE"      => :P10_USUARIO_LASTUPDATE -- v_ignore_lastupdate
+                                            , "P_USUARIO_ACTIVO"          => :P10_USUARIO_ACTIVO 
+                                            , "P_CREATED"                 => :P10_CREATED --v_ignore_created
+                                            , "P_CREATED_BY"              => :P10_CREATED_BY --v_ignore_created_by
+                                            -- , "P_UPDATED"                 => :P10_UPDATED --v_ignore_updated
+                                            , "P_UPDATED_BY"              => :P10_UPDATED_BY --v_ignore_updated_by
+                                            , "P_USUARIO_PASSCHANGEABLE"  => :P10_USUARIO_PASSCHANGEABLE --v_ignore_passchangeable
+                                            , "P_USUARIO_DEBECAMBIARPASS" => :P10_USUARIO_DEBECAMBIARPASS 
+                                            , "P_USUARIO_EMAIL"           => :P10_USUARIO_EMAIL 
+                                            , "P_USUARIO_PERMISO_HORARIO" => :P10_USUARIO_PERMISO_HORARIO 
+                                            , "P_USUARIO_FECHAPASSWORD"   => :P10_USUARIO_FECHAPASSWORD 
+                        );
+                        --
+                        v_msj_act := NULL;
+                        v_cambiopassout := NULL;
+                        --
+                        IF l_md5 != :P10_MD5 OR :P10_PASSWORD_MASK IS NOT NULL THEN
+                            IF l_md5 != :P10_MD5 THEN
+                                -- 
+                                DRM_QUSUARIO.UPD_DRM_TUSUARIO(
+                                     "P_USUARIO_ID"              => :P10_USUARIO_ID
+                                   , "P_USUARIO_TROL"            => :P10_USUARIO_TROL
+                                   , "P_USUARIO_USUARIO"         => :P10_USUARIO_USUARIO
+                                   , "P_USUARIO_SALT"            => :P10_USUARIO_SALT
+                                   , "P_USUARIO_PASSFECEXP"      => TO_DATE(:P10_USUARIO_PASSFECEXP, 'DD/MM/YYYY HH24:MI:SS')
+                                   , "P_USUARIO_NOMBRE"          => :P10_USUARIO_NOMBRE
+                                   , "P_USUARIO_TELEFONO"        => :P10_USUARIO_TELEFONO
+                                   -- , "P_USUARIO_IMAGE"           => v_usuario_image           -- Valor preservado
+                                   , "P_USUARIO_MIMETYPE"        => v_usuario_mimetype        -- Valor preservado
+                                   , "P_USUARIO_FILENAME"        => v_usuario_filename        -- Valor preservado
+                                   , "P_USUARIO_CHARSET"         => v_usuario_charset         -- Valor preservado
+                                --   , "P_USUARIO_LASTUPDATE"      => SYSDATE
+                                   , "P_USUARIO_ACTIVO"          => :P10_USUARIO_ACTIVO
+                                   , "P_CREATED"                 => :P10_CREATED -- TO_DATE(:P10_CREATED, 'DD/MM/YYYY HH24:MI:SS')
+                                   , "P_CREATED_BY"              => :P10_CREATED_BY
+                                   -- , "P_UPDATED"                 => LOCALTIMESTAMP
+                                   , "P_UPDATED_BY"              => :APP_USER
+                                   , "P_USUARIO_PASSCHANGEABLE"  => :P10_USUARIO_PASSCHANGEABLE
+                                   , "P_USUARIO_DEBECAMBIARPASS" => :P10_USUARIO_DEBECAMBIARPASS -- Valor preservado
+                                   , "P_USUARIO_EMAIL"           => :P10_USUARIO_EMAIL           -- Valor preservado
+                                   , "P_USUARIO_PERMISO_HORARIO" => :P10_USUARIO_PERMISO_HORARIO           -- Valor preservado
+                                   , "P_USUARIO_FECHAPASSWORD"   => :P10_USUARIO_FECHAPASSWORD  -- Debe ser actualizado s[olo si se cambia el password]
+                                   , "P_MD5"                     => :P10_MD5                     -- Item hidden con el hash original
+                                );
+                                --
+                                v_msj_act := 'Se actualizaron cambios en datos del usuario.';
+                                --
+                            END IF;
+                            --
+                            IF :P10_PASSWORD_MASK IS NOT NULL THEN
+                                --
+                                DRM_QUSUARIO.Cambiar_Password ( p_usuario_id => :P10_USUARIO_ID
+                                                              , p_password_nuevo => :P10_PASSWORD_MASK
+                                                              , p_resultado => v_cambiopassout
+                                                              , p_debe_cambiar_pass => :P10_USUARIO_DEBECAMBIARPASS
+                                                              ); 
+                                --
+                                v_msj_act := v_msj_act || 
+                                             v_cambiopassout || 
+                                             CASE substr(v_cambiopassout, 1, 11)
+                                                 WHEN 'ADVERTENCIA' THEN NULL
+                                                 ELSE ' Pasword Temporal es ' || :P10_PASSWORD_MASK || ', recomiende cambiarlo.'
+                                             END;
+                                --
+                            ELSE
+                                --
+                                v_msj_act := v_msj_act || ' NO se actualizó el password.';
+                                --
+                            END IF;
+                            --
+                        ELSE
+                            --
+                            v_msj_act := 'Sin cambios a guardar.';
+                            --
+                        END IF;
+                        --
+                        apex_application.g_print_success_message := v_msj_act;
+                        --
+                    -------------------------------------------------------
+                    -- DELETE - Eliminar registro
+                    -------------------------------------------------------
+                    ELSIF :REQUEST = 'DELETE' THEN
+                
+                        DRM_QUSUARIO.DEL_DRM_TUSUARIO(
+                            "P_USUARIO_ID" => :P10_USUARIO_ID
+                        );
+                
+                        apex_application.g_print_success_message := 'Usuario eliminado exitosamente.';
+                
+                        -- Limpiar items relevantes
+                        APEX_UTIL.SET_SESSION_STATE('P10_USUARIO_ID', NULL);
+                        APEX_UTIL.SET_SESSION_STATE('P10_MD5', NULL);
+                    END IF;
+                
+                    --APEX_UTIL.COMMIT_APEX_CHANGES;
+                
+                EXCEPTION
+                   -- WHEN APEX_APPLICATION.E_STOP_PROCESSING THEN
+                   --     RAISE;
+                    WHEN OTHERS THEN
+                       /* APEX_APPLICATION.STOP_PROCESSING_WITH_ERROR(
+                            SQLERRM,
+                            p_optionally_save => 'not_processed',
+                            p_revert_all => TRUE
+                        ); */
+                        apex_application.g_print_success_message := SQLERRM;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 86476842595061131
+        }
+    )
+
+)
+

@@ -1,0 +1,1588 @@
+page 3 (
+    name: Producto
+    alias: TPRODUCTO
+    title: Detalle del Producto
+    pageGroup: @administration
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 960
+        height: 760
+        maxWidth: 1200
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            img {
+               width: 100%; 
+               max-width: 100%; 
+               height: auto;
+            }
+            
+            .imgItem::before { 
+               content: 'DRM'; 
+               position: absolute; 
+               top: 120px; 
+               left: 80px; 
+               color: #000; 
+               opacity: 0.1; 
+               font-size: 6em; 
+               font-weight: 800; 
+               z-index: 10;
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @administration-rights
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region agregar-marca (
+        name: Agregar Marca
+        title: Agregar Nueva Marca del Producto al Inventario
+        type: staticContent
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region detalle-del-producto (
+        name: Detalle del Producto
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select PRODUCTO_ID
+                     , PRODUCTO_TCATEGORIA
+                     , PRODUCTO_TMARCA
+                     , PRODUCTO_PRODUCTO
+                     , PRODUCTO_DESCRI
+                     , PRODUCTO_IMAGE
+                     , PRODUCTO_ACTIVO
+                     , PRODUCTO_MIMETYPE
+                     , PRODUCTO_FILENAME
+                     , PRODUCTO_CHARSET
+                     , PRODUCTO_LASTUPDATE
+                     , CREATED
+                     , CREATED_BY
+                     , UPDATED
+                     , UPDATED_BY
+                  from DRM_TPRODUCTO
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region imagen-de-producto (
+        name: Imagen de Producto
+        title: Imagen de Producto
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            columnSpan: 5
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+            cssClasses: imgItem
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                begin
+                  if :P3_PRODUCTO_ID is not null then
+                    for c1 in (select nvl(dbms_lob.getlength(producto_image),0) A from drm_tproducto where producto_id = :P3_PRODUCTO_ID)
+                    loop
+                       if c1.A > 0 then
+                          return true;
+                       end if;
+                    end loop;
+                  end if;
+                  return false;
+                end;
+                ```
+        }
+    )
+
+    region producto-en-sedes (
+        name: Marcas del Producto
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT i.invent_tsede
+                     , pm.productomarca_id
+                     , pm.productomarca_tproducto
+                     , pm.productomarca_tmarca
+                     , i.invent_id
+                     , i.invent_pcosto
+                     , i.invent_pr1
+                     , SUM(i.INVENT_EXISTENCIA) AS EXISTENCIA
+                     , 'EDITAR' AS accion_label
+                  FROM DRM_TPRODUCTO_MARCA pm
+                  LEFT JOIN drm_tinvent i ON i.invent_tproducto = pm.productomarca_tproducto 
+                                         AND i.invent_tmarca = pm.PRODUCTOMARCA_TMARCA
+                                         AND i.invent_tsede = 1
+                 WHERE PRODUCTOMARCA_TPRODUCTO = :P3_PRODUCTO_ID
+                 GROUP BY i.invent_tsede, productomarca_id, productomarca_tproducto, productomarca_tmarca, i.invent_id, i.invent_pcosto, i.invent_pr1
+                ```
+            pageItemsToSubmit: P3_PRODUCTO_ID
+        }
+        layout {
+            sequence: 10
+            parentRegion: @agregar-marca
+            slot: regionBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P3_PRODUCTO_ID
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+        pagination {
+            type: nextAndPreviousLinks
+        }
+
+        column ACCION_LABEL (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Acción
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: center
+            }
+            link {
+                target: {
+                    page: 18
+                    items: {
+                        P18_INVENT_ID: #INVENT_ID#
+                    }
+                    clearCache: 18
+                }
+                linkText: #ACCION_LABEL#
+            }
+        )
+
+        column EXISTENCIA (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Existencia
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+        )
+
+        column INVENT_ID (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 50
+            }
+        )
+
+        column INVENT_PCOSTO (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Precio Costo
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+        )
+
+        column INVENT_PR1 (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Precio Minorista
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+        )
+
+        column INVENT_TSEDE (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 70
+            }
+        )
+
+        column PRODUCTOMARCA_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column PRODUCTOMARCA_TMARCA (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Marca de Producto
+                alignment: center
+            }
+            lov {
+                type: sharedComponent
+                lov: @drm-tmarca-marca
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+        )
+
+        column PRODUCTOMARCA_TPRODUCTO (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+    )
+
+    pageItem IN_PRODUCTO_ID (
+        type: hidden
+        layout {
+            sequence: 220
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+    )
+
+    pageItem P3_ACCION_ENTER (
+        type: numberField
+        label {
+            label: Accion Enter
+            alignment: left
+        }
+        layout {
+            sequence: 200
+            region: @buttons
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: static
+            staticValue: 0
+        }
+    )
+
+    pageItem P3_CREATED (
+        type: displayOnly
+        label {
+            label: Creado el
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: CREATED
+            dataType: date
+        }
+    )
+
+    pageItem P3_CREATED_BY (
+        type: displayOnly
+        label {
+            label: Creado por
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_IMAGE (
+        type: displayImage
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @imagen-de-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            customAttributes: Style="background: #006bdc;"
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_IMAGE
+            dataType: blob
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                /*
+                select p.producto_id, p.producto_producto, 
+                dbms_lob.getlength(p.producto_image) document
+                from  drm_tproducto p
+                */
+                SELECT  producto_mimetype from drm_tproducto 
+                WHERE producto_id = :P3_PRODUCTO_ID AND producto_mimetype like 'image%'
+                ```
+        }
+    )
+
+    pageItem P3_MARCA (
+        type: selectList
+        label {
+            label: Marca
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                  m.MARCA_MARCA AS d,
+                  m.MARCA_ID     AS r
+                FROM DRM_TMARCA m
+                WHERE NOT EXISTS (
+                        SELECT 1
+                          FROM DRM_TPRODUCTO_MARCA pm
+                         WHERE pm.PRODUCTOMARCA_TMARCA    = m.MARCA_ID
+                           AND pm.PRODUCTOMARCA_TPRODUCTO = :P3_PRODUCTO_ID
+                      )
+                ORDER BY m.MARCA_MARCA;
+                ```
+        }
+        layout {
+            sequence: 30
+            region: @agregar-marca
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P3_PRODUCTO_ID
+        }
+    )
+
+    pageItem P3_PRECIOESPECIAL (
+        type: hidden
+        layout {
+            sequence: 140
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    pageItem P3_PRECIOMAYORISTA (
+        type: hidden
+        layout {
+            sequence: 130
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    pageItem P3_PRECIONORMAL (
+        type: hidden
+        layout {
+            sequence: 120
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    pageItem P3_PRODUCTOMARCA_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @agregar-marca
+            slot: regionBody
+        }
+    )
+
+    pageItem P3_PRODUCTO_ACTIVO (
+        type: selectList
+        label {
+            label: Activo?
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-activo-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 5
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ACTIVO
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+    pageItem P3_PRODUCTO_CHARSET (
+        type: hidden
+        layout {
+            sequence: 100
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_CHARSET
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_PRODUCTO_DESCRI (
+        type: fileUpload
+        label {
+            label: New
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_DESCRI
+            dataType: blob
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    pageItem P3_PRODUCTO_FILENAME (
+        type: hidden
+        layout {
+            sequence: 90
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_FILENAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_PRODUCTO_ID (
+        type: displayOnly
+        label {
+            label: ID de Producto
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999999999
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P3_PRODUCTO_IMAGE (
+        type: fileUpload
+        label {
+            label: Imagen de Producto
+            alignment: left
+        }
+        storage {
+            mimeTypeColumn: PRODUCTO_MIMETYPE
+            filenameColumn: PRODUCTO_FILENAME
+            bobLastUpdatedColumn: PRODUCTO_LASTUPDATE
+        }
+        layout {
+            sequence: 70
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_IMAGE
+            dataType: blob
+        }
+    )
+
+    pageItem P3_PRODUCTO_LASTUPDATE (
+        type: hidden
+        layout {
+            sequence: 110
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_LASTUPDATE
+            dataType: date
+        }
+    )
+
+    pageItem P3_PRODUCTO_MIMETYPE (
+        type: hidden
+        layout {
+            sequence: 80
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_MIMETYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_PRODUCTO_PRODUCTO (
+        type: textField
+        label {
+            label: Descripción del Producto
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 50
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 120
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_PRODUCTO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_PRODUCTO_TCATEGORIA (
+        type: selectList
+        label {
+            label: Categoría del Producto
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-categoria-todos-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_TCATEGORIA
+            dataType: number
+        }
+    )
+
+    pageItem P3_PRODUCTO_TMARCA (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_TMARCA
+            dataType: number
+        }
+    )
+
+    pageItem P3_TEMP_SEDE_ID (
+        type: hidden
+        layout {
+            sequence: 210
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+    )
+
+    pageItem P3_UPDATED (
+        type: displayOnly
+        label {
+            label: Actualizado el
+            alignment: left
+        }
+        layout {
+            sequence: 170
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: UPDATED
+            dataType: date
+        }
+    )
+
+    pageItem P3_UPDATED_BY (
+        type: displayOnly
+        label {
+            label: Actualizado por
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P3_VIENE_DE (
+        type: hidden
+        layout {
+            sequence: 190
+            region: @buttons
+            slot: regionBody
+        }
+    )
+
+    button agregar-marca (
+        buttonName: Agregar_Marca
+        label: Agregar Esta Marca
+        layout {
+            sequence: 40
+            region: @agregar-marca
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-plus-square-o
+        }
+        behavior {
+            action: triggerAction
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Confirme que desea crear una nueva marca asociada al producto.
+        }
+
+        triggerAction native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    -- ============================================================================
+                    -- INSERT_PRODUCTO_MARCA.sql - Oracle / APEX
+                    -- Inserta una fila en DRM_TPRODUCTO_MARCA a partir de los bind variables
+                    -- :P3_PRODUCTO_ID y :P3_MARCA, validando unicidad (producto, marca).
+                    -- Devuelve en :P3_PRODUCTOMARCA_ID el ID resultante (nuevo o existente).
+                    -- ============================================================================
+                    DECLARE
+                      v_exists NUMBER;
+                      v_id     NUMBER;
+                    BEGIN
+                      -- Validar que el producto exista
+                      SELECT COUNT(*) INTO v_exists
+                        FROM DRM_TPRODUCTO
+                       WHERE PRODUCTO_ID = :P3_PRODUCTO_ID;
+                      IF v_exists = 0 THEN
+                        RAISE_APPLICATION_ERROR(-20001, 'El producto indicado no existe.');
+                      END IF;
+                    
+                      -- Validar que la marca exista
+                      SELECT COUNT(*) INTO v_exists
+                        FROM DRM_TMARCA
+                       WHERE MARCA_ID = :P3_MARCA;
+                      IF v_exists = 0 THEN
+                        RAISE_APPLICATION_ERROR(-20002, 'La marca indicada no existe.');
+                      END IF;
+                    
+                      -- Verificar unicidad (producto, marca)
+                      BEGIN
+                        SELECT PRODUCTOMARCA_ID INTO v_id
+                          FROM DRM_TPRODUCTO_MARCA
+                         WHERE PRODUCTOMARCA_TPRODUCTO = :P3_PRODUCTO_ID
+                           AND PRODUCTOMARCA_TMARCA    = :P3_MARCA;
+                      EXCEPTION
+                        WHEN NO_DATA_FOUND THEN
+                          v_id := NULL;
+                      END;
+                    
+                      -- Si no existe, insertar
+                      IF v_id IS NULL THEN
+                        INSERT INTO DRM_TPRODUCTO_MARCA (
+                          PRODUCTOMARCA_TPRODUCTO,
+                          PRODUCTOMARCA_TMARCA,
+                          CREATED, CREATED_BY,
+                          UPDATED, UPDATED_BY
+                        ) VALUES (
+                          :P3_PRODUCTO_ID,
+                          :P3_MARCA,
+                          SYSDATE, NVL(:APP_USER, 'APEX'),
+                          SYSDATE, NVL(:APP_USER, 'APEX')
+                        )
+                        RETURNING PRODUCTOMARCA_ID INTO v_id;
+                      END IF;
+                    
+                      :P3_PRODUCTOMARCA_ID := v_id;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P3_PRODUCTO_ID
+                    P3_MARCA
+                ]
+                itemsToReturn: P3_PRODUCTOMARCA_ID
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        triggerAction native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @producto-en-sedes
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    button btn_crear (
+        buttonName: CREATE
+        label: Crear
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--primary
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Confirme que desea agregar un nuevo item de producto al sistema.
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P3_PRODUCTO_ID
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancelar
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+            ]
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button compra (
+        buttonName: Compra
+        label: Cargar (Compra) y Distribuir Inventarios
+        layout {
+            sequence: 200
+            region: @detalle-del-producto
+            slot: regionBody
+            column: 1
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--primary
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-window-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 33
+                items: {
+                    P33_PRODUCTO_ID: &P3_PRODUCTO_ID.
+                    P33_PRODUCTO_PRODUCTO: &P3_PRODUCTO_PRODUCTO.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item=value
+            item: P3_VIENE_DE
+            value: 901
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Eliminar
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            action: triggerAction
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Este proceso requiere que el producto que se desea eliminar no posea existencia en sedes y además no exista orden de venta del mismo.
+            style: warning
+        }
+        serverSideCondition {
+            type: noRowsReturned
+            sqlQuery:
+                ```sql
+                /*
+                SELECT 1
+                  FROM drm_tinvent i
+                  LEFT JOIN drm_tordeninvent oi ON i.invent_id = oi.ordeninvent_tinvent
+                 WHERE i.invent_tproducto = :P3_PRODUCTO_ID
+                   AND (
+                        (NVL(i.invent_existencia, 0) + 
+                         NVL(i.invent_enventa, 0) + 
+                         NVL(i.invent_consignados, 0) + 
+                         NVL(i.invent_apartado, 0) + 
+                         NVL(i.invent_entraslado, 0)
+                        ) > 0 
+                        OR oi.ordeninvent_id IS NOT NULL
+                       )
+                */
+                SELECT 1
+                  FROM drm_tinvent i
+                 WHERE i.invent_tproducto = :P3_PRODUCTO_ID
+                   AND (
+                        -- Motivo 1: El producto tiene existencias o movimiento activo en inventario
+                        (NVL(i.invent_existencia, 0) + 
+                         NVL(i.invent_enventa, 0) + 
+                         NVL(i.invent_consignados, 0) + 
+                         NVL(i.invent_apartado, 0) + 
+                         NVL(i.invent_entraslado, 0)
+                        ) > 0 
+                        -- Motivo 2: El registro de inventario está referenciado en alguna orden
+                        OR EXISTS (
+                            SELECT 1
+                              FROM drm_tordeninvent oi
+                             WHERE oi.ordeninvent_tinvent = i.invent_id
+                        )
+                       )
+                ```
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+
+        triggerAction native-alert (
+            action: alert
+            settings {
+                message: Producto eliminado exitosamente.
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        triggerAction native-confirm (
+            action: confirm
+            settings {
+                message: ¿Está seguro de que desea eliminar este producto? Esta acción no se puede deshacer.
+                style: warning
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        triggerAction native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 40
+            }
+        )
+
+        triggerAction native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        v_stock_total NUMBER;
+                        v_ventas      NUMBER;
+                    BEGIN
+                        -- 1. Validación de Stock
+                        SELECT SUM(NVL(invent_existencia, 0) + 
+                               NVL(invent_enventa, 0) + 
+                               NVL(invent_consignados, 0) + 
+                               NVL(invent_apartado, 0) + 
+                               NVL(invent_entraslado, 0))
+                          INTO v_stock_total
+                          FROM drm_tinvent
+                         WHERE invent_tproducto = :P3_PRODUCTO_ID;
+                    
+                        IF v_stock_total > 0 THEN
+                            raise_application_error(-20530, 'No se puede eliminar: El producto aún tiene ' || v_stock_total || ' unidades en inventario.');
+                        END IF;
+                    
+                        -- 2. Validación de Ventas
+                        SELECT COUNT(1)
+                          INTO v_ventas
+                          FROM drm_tordeninvent oi
+                          JOIN drm_tinvent i ON oi.ordeninvent_tinvent = i.invent_id
+                         WHERE i.invent_tproducto = :P3_PRODUCTO_ID;
+                    
+                        IF v_ventas > 0 THEN
+                            raise_application_error(-20530, 'No se puede eliminar: Este producto tiene un historial de ' || v_ventas || ' ventas.');
+                        END IF;
+                    
+                        -- 3. Si pasa las validaciones, procedemos al borrado
+                        DELETE FROM drm_tinvent WHERE invent_tproducto = :P3_PRODUCTO_ID;
+                        DELETE FROM drm_tproducto_marca WHERE productomarca_tproducto = :P3_PRODUCTO_ID ;
+                        DELETE FROM drm_tproducto WHERE producto_id = :P3_PRODUCTO_ID;
+                    END;
+                    ```
+                itemsToSubmit: P3_PRODUCTO_ID
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    button delete-image (
+        buttonName: DELETE_IMAGE
+        label: Quitar Imagen
+        layout {
+            sequence: 20
+            region: @imagen-de-producto
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/icon
+            hot: true
+            templateOptions: #DEFAULT#
+            icon: fa-cut
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:apex.confirm('Are you sure you want to delete this image? It will no longer be available for others to see if you continue.','DELETE_IMAGE');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Aplicar Cambios
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P3_PRODUCTO_ID
+        }
+    )
+
+    dynamicAction deshabilitat-crear-marca_1 (
+        name: Deshabilitat_Crear_Marca
+        execution {
+            sequence: 70
+        }
+        when {
+            event: ready
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @agregar-marca
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction edit-report (
+        name: Edit Report
+        execution {
+            sequence: 30
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @detalle-del-producto
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @imagen-de-producto
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh_1 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @detalle-del-producto
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh_1_1 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @producto-en-sedes
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction edit-report_1 (
+        name: Edit Report
+        execution {
+            sequence: 40
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @producto-en-sedes
+        }
+
+        action native-refresh_1_1 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @producto-en-sedes
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction mostarr-boton-crear-marca (
+        name: Mostar_Boton_Crear_Marca
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P3_MARCA
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P3_PRODUCTO_ID
+        }
+
+        action native-enable (
+            name: Enable Crear Marca
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @agregar-marca
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNotNull
+                item: P3_MARCA
+            }
+        )
+
+    )
+
+    dynamicAction mostarr-boton-crear-marca_1 (
+        name: Mostar_Boton_Crear_Marca
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P3_MARCA
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P3_MARCA
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @agregar-marca
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNull
+                item: P3_MARCA
+            }
+        )
+
+    )
+
+    dynamicAction simular-botón-crear (
+        name: Simular Boton Crear
+        execution {
+            sequence: 80
+        }
+        when {
+            event: keydown
+            selectionType: items
+            items: P3_PRODUCTO_PRODUCTO
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: this.browserEvent.key === 'Enter'
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    this.browserEvent.preventDefault();
+                    apex.submit('CREATE');
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: 1
+            }
+            affectedElements {
+                selectionType: items
+                items: P3_ACCION_ENTER
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    computation p3-accion-enter (
+        itemName: P3_ACCION_ENTER
+        execution {
+            sequence: 10
+        }
+        computation {
+            type: staticValue
+            staticValue: 0
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 42236673347769321
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,DELETE
+        }
+    )
+
+    process delete-imahe (
+        name: Delete Imahe
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                update drm_tproducto 
+                set producto_image = null, producto_mimetype = null, producto_filename=null, producto_lastupdate=null
+                where producto_id = :P3_PRODUCTO_ID;
+                ```
+        }
+        execution {
+            sequence: 15
+        }
+        successMessage {
+            successMessage: Imagen de Producto Eliminada
+        }
+        advanced {
+            executionMappingIdentifier: 44013085530123808
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete-image
+        }
+    )
+
+    process initialize-form-tproducto (
+        name: Initialize form Tproducto
+        type: formInitialization
+        formRegion: @detalle-del-producto
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 42235801926769319
+        }
+    )
+
+    process process-form-tproducto (
+        name: Process form Tproducto
+        type: formAutoRowProcessing
+        formRegion: @detalle-del-producto
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 42236201508769320
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE, SAVE
+        }
+    )
+
+    branch (
+        name: Ir a Maestro Productos
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 2
+                items: {
+                    P2_VA_HACIA: 3
+                }
+                clearCache: 2
+            }
+        }
+        serverSideCondition {
+            type: item=value
+            item: P3_ACCION_ENTER
+            value: 0
+        }
+    )
+
+)
+

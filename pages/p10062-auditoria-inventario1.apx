@@ -1,0 +1,520 @@
+page 10062 (
+    name: Auditoria Inventario
+    alias: AUDITORIA-INVENTARIO1
+    title: Auditoria Inventario
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 800
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region auditoria-inventario (
+        name: Auditoria Inventario
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT audit_id
+                     , audit_tusuario
+                     , audit_usuariorol
+                     , DECODE(audit_tabla, 'COLLECTION', 'CESTA', audit_tabla) AS audit_tabla
+                     , audit_idtabla
+                     , audit_tipoper
+                     , audit_modulo
+                     , audit_proceso
+                     , audit_timestamp
+                     , audit_columna
+                     , audit_oldvalue
+                     , audit_newvalue
+                     , audit_log
+                  FROM drm_taudit
+                 WHERE audit_idtabla = :P10062_IDTABLA_IN
+                 UNION ALL
+                 SELECT audit_id
+                     , audit_tusuario
+                     , audit_usuariorol
+                     , DECODE(audit_tabla, 'DRM_TINVENT', 'INVENTARIO', audit_tabla) AS audit_tabla
+                     , audit_idtabla
+                     , audit_tipoper
+                     , audit_modulo
+                     , audit_proceso
+                     , audit_timestamp
+                     , audit_columna
+                     , audit_oldvalue
+                     , audit_newvalue
+                     , audit_log
+                  FROM drm_taudit
+                  JOIN drm_torden ON audit_tabla = 'DRM_TORDEN' AND audit_idtabla = orden_id 
+                  JOIN drm_tordeninvent ON orden_id = ordeninvent_torden AND ordeninvent_tinvent = :P10062_IDTABLA_IN 
+                ORDER BY audit_id desc
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 10063
+                items: {
+                    P10063_AUDIT_ID: \#AUDIT_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+            authorizationScheme: @drm-rol-developer
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            selectColumns: false
+            rowsPerPage: false
+            compute: false
+            aggregate: false
+            chart: false
+            flashback: false
+            saveReport: false
+            help: false
+        }
+        download {
+            formats: [
+                excel
+                pdf
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 115157752950090823
+        }
+
+        column AUDIT_COLUMNA (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Campo Afectado
+                alignment: center
+            }
+            lov {
+                lov: @drm-columna-campo
+            }
+            layout {
+                sequence: 83
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column AUDIT_ID (
+            type: hidden
+            heading {
+                heading: Audit ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column AUDIT_IDTABLA (
+            type: hidden
+            heading {
+                heading: Audit Idtabla
+            }
+            layout {
+                sequence: 23
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column AUDIT_LOG (
+            type: plainText
+            heading {
+                heading: Audit Log
+            }
+            layout {
+                sequence: 113
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column AUDIT_MODULO (
+            type: plainText
+            heading {
+                heading: Módulo
+                alignment: center
+            }
+            layout {
+                sequence: 53
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column AUDIT_NEWVALUE (
+            type: plainText
+            heading {
+                heading: Valor Despues
+                alignment: center
+            }
+            layout {
+                sequence: 103
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column AUDIT_OLDVALUE (
+            type: plainText
+            heading {
+                heading: Valor Antes
+                alignment: center
+            }
+            layout {
+                sequence: 93
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column AUDIT_PROCESO (
+            type: plainText
+            heading {
+                heading: Proceso
+                alignment: center
+            }
+            layout {
+                sequence: 63
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column AUDIT_TABLA (
+            type: plainText
+            heading {
+                heading: Tabla
+                alignment: center
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column AUDIT_TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Fecha Hora
+                alignment: center
+            }
+            layout {
+                sequence: 73
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column AUDIT_TIPOPER (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Operación
+                alignment: center
+            }
+            lov {
+                lov: @dml-espanol
+            }
+            layout {
+                sequence: 43
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column AUDIT_TUSUARIO (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Usuario
+                alignment: end
+            }
+            lov {
+                lov: @drm-tusuario-usuario-usuario
+            }
+            layout {
+                sequence: 33
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column AUDIT_USUARIOROL (
+            type: plainText
+            heading {
+                heading: Usuario (Rol)
+                alignment: center
+            }
+            layout {
+                sequence: 13
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Auditoria Inventario
+        }
+
+        savedReport 1151673 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn AUDIT_COLUMNA (
+                sequence: 7
+            )
+
+            displayColumn AUDIT_LOG (
+                sequence: 10
+            )
+
+            displayColumn AUDIT_MODULO (
+                sequence: 5
+            )
+
+            displayColumn AUDIT_NEWVALUE (
+                sequence: 9
+            )
+
+            displayColumn AUDIT_OLDVALUE (
+                sequence: 8
+            )
+
+            displayColumn AUDIT_PROCESO (
+                sequence: 6
+            )
+
+            displayColumn AUDIT_TABLA (
+                sequence: 4
+            )
+
+            displayColumn AUDIT_TIMESTAMP (
+                sequence: 1
+            )
+
+            displayColumn AUDIT_TIPOPER (
+                sequence: 3
+            )
+
+            displayColumn AUDIT_USUARIOROL (
+                sequence: 2
+            )
+
+            sort (
+                column: AUDIT_TIMESTAMP
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P10062_IDTABLA_IN (
+        type: numberField
+        label {
+            label: Inventario id
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P10062_PRODUCTO_PRODUCTO (
+        type: textField
+        label {
+            label: Producto
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P10062_SEDE_SEDE (
+        type: textField
+        label {
+            label: Sede
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @auditoria-inventario
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @auditoria-inventario
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p10062-producto-producto (
+        itemName: P10062_PRODUCTO_PRODUCTO
+        execution {
+            sequence: 10
+        }
+        computation {
+            type: expression
+            plsqlExpression: DRM_QSYSAPP.get_producto_invent(:P10062_IDTABLA_IN)
+        }
+    )
+
+    computation p10062-sede-sede (
+        itemName: P10062_SEDE_SEDE
+        execution {
+            sequence: 20
+        }
+        computation {
+            type: expression
+            plsqlExpression: DRM_QSYSAPP.get_sede_sede(DRM_QSYSAPP.get_sede_id(:P10062_IDTABLA_IN))
+        }
+    )
+
+)
+

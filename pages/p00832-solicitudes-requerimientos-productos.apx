@@ -1,0 +1,557 @@
+page 832 (
+    name: Solicitudes Requerimientos Productos
+    alias: SOLICITUDES-REQUERIMIENTOS-PRODUCTOS
+    title: Solicitudes Requerimientos Productos
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region solicitudes-requerimientos-productos (
+        name: Solicitudes Requerimientos Productos
+        title: Solicitudes de Productos
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select p.fallainvent_id,
+                       p.tipo_solicitud,
+                       p.producto,
+                       p.fecha_hora_solicitud,
+                       p.sede_solicitante,
+                       p.usuario_solicitante,
+                       p.existencia,
+                       p.existencia_otras_sedes,
+                       ps.salida_hoy,
+                       ps.salida_ultimos_7_dias,
+                       ps.salida_ultimos_15_dias,
+                       ps.salida_ultimos_30_dias,
+                       ps.salida_ultimos_90_dias,
+                       null as accion_eliminar
+                  from drm_vproductos_solicitudes p
+                  left join drm_vsalidaproductos_sedes ps
+                    on ps.invent_id = nvl(p.fallainvent_tinvent, 0)
+                 where p.tipo_solicitud = decode(:p832_tipo_solicitud, 'TODOS', p.tipo_solicitud, :p832_tipo_solicitud)
+                   and (lower(regexp_substr(p.usuario_solicitante, '^[^ ]+')) = lower(:app_user)
+                        or (drm_qsysapp.is_developer(:app_user) or
+                            drm_qsysapp.is_super_administrator(:app_user) or
+                            drm_qsysapp.is_sub_gerente(:app_user))
+                       )
+                ```
+            pageItemsToSubmit: P832_TIPO_SOLICITUD
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        headerAndFooter {
+            headerText: <h3>Solicitudes de Requerimiento de Productos</h3>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 54673800625068252
+        }
+
+        column ACCION_ELIMINAR (
+            type: link
+            heading {
+                heading: Acción
+                alignment: center
+            }
+            layout {
+                sequence: 140
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:void(0);
+                }
+                linkText: <a role="button" title="Eliminar registro" class="t-Button t-Button--noUI t-Button--icon btn-eliminar-registro" data-id="#FALLAINVENT_ID#">   <span class="fa fa-trash-o aria-hidden="true" style="color: #e74c3c;"></span> </a>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column EXISTENCIA (
+            type: plainText
+            heading {
+                heading: Existencia
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column EXISTENCIA_OTRAS_SEDES (
+            type: plainText
+            heading {
+                heading: Existencia Otras Sedes
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column FALLAINVENT_ID (
+            type: hidden
+            heading {
+                heading: Fallainvent Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column FECHA_HORA_SOLICITUD (
+            type: plainText
+            heading {
+                heading: Fecha Hora Solicitud
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column PRODUCTO (
+            type: plainText
+            heading {
+                heading: Producto
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column SALIDA_HOY (
+            type: plainText
+            heading {
+                heading: Salida Hoy
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column SALIDA_ULTIMOS_15_DIAS (
+            type: plainText
+            heading {
+                heading: Salida Ultimos 15 Dias
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column SALIDA_ULTIMOS_30_DIAS (
+            type: plainText
+            heading {
+                heading: Salida Ultimos 30 Dias
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column SALIDA_ULTIMOS_7_DIAS (
+            type: plainText
+            heading {
+                heading: Salida Ultimos 7 Dias
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column SALIDA_ULTIMOS_90_DIAS (
+            type: plainText
+            heading {
+                heading: Salida Ultimos 90 Dias
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column SEDE_SOLICITANTE (
+            type: plainText
+            heading {
+                heading: Sede Solicitante
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column TIPO_SOLICITUD (
+            type: plainText
+            heading {
+                heading: Tipo Solicitud
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column USUARIO_SOLICITANTE (
+            type: plainText
+            heading {
+                heading: Usuario Solicitante
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Solicitudes de Productos
+        }
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCION_ELIMINAR (
+                sequence: 13
+            )
+
+            displayColumn EXISTENCIA (
+                sequence: 6
+            )
+
+            displayColumn EXISTENCIA_OTRAS_SEDES (
+                sequence: 7
+            )
+
+            displayColumn FECHA_HORA_SOLICITUD (
+                sequence: 3
+            )
+
+            displayColumn PRODUCTO (
+                sequence: 2
+            )
+
+            displayColumn SALIDA_HOY (
+                sequence: 8
+            )
+
+            displayColumn SALIDA_ULTIMOS_15_DIAS (
+                sequence: 10
+            )
+
+            displayColumn SALIDA_ULTIMOS_30_DIAS (
+                sequence: 11
+            )
+
+            displayColumn SALIDA_ULTIMOS_7_DIAS (
+                sequence: 9
+            )
+
+            displayColumn SALIDA_ULTIMOS_90_DIAS (
+                sequence: 12
+            )
+
+            displayColumn SEDE_SOLICITANTE (
+                sequence: 4
+            )
+
+            displayColumn TIPO_SOLICITUD (
+                sequence: 1
+            )
+
+            displayColumn USUARIO_SOLICITANTE (
+                sequence: 5
+            )
+
+        )
+
+    )
+
+    pageItem P832_ID_ELIMINAR (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+    )
+
+    pageItem P832_TIPO_SOLICITUD (
+        type: radioGroup
+        label {
+            label: Tipo Solicitud
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Reposición;REPOSICION,Adquisición;ADQUISICION,Todos;TODOS
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @solicitudes-requerimientos-productos
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: TODOS
+        }
+    )
+
+    dynamicAction cambia-tipo-solicitud (
+        name: Cambia Tipo Solicitud
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P832_TIPO_SOLICITUD
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @solicitudes-requerimientos-productos
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction confirmar-eliminacion (
+        name: CONFIRMAR_ELIMINACION
+        execution {
+            sequence: 20
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .btn-eliminar-registro
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // 1. Obtener el ID desde el atributo data-id del elemento cliqueado
+                    var recordId = $(this.triggeringElement).closest('a').data('id');
+                    
+                    // 2. Asignar el valor al ítem oculto de la página
+                    $s('P832_ID_ELIMINAR', recordId);
+                    
+                    // 3. Mostrar diálogo de confirmación nativo de APEX
+                    apex.message.confirm(
+                      '¿Estás seguro de que deseas eliminar este registro?',
+                      function(okPressed) {
+                        if (okPressed) {
+                          // Disparar evento personalizado si confirma
+                          apex.event.trigger(document, 'EJECUTAR_ELIMINACION');
+                        }
+                      }
+                    );
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction ejecutar-eliminacion (
+        name: EJECUTAR_ELIMINACION
+        execution {
+            sequence: 30
+        }
+        when {
+            event: custom
+            customEvent: EJECUTAR_ELIMINACION
+            selectionType: jsExpression
+            javaScriptExpression: document
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DELETE FROM DRM_TFALLAINVENT
+                     WHERE FALLAINVENT_ID = :P832_ID_ELIMINAR;
+                    ```
+                itemsToSubmit: P832_ID_ELIMINAR
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.showPageSuccess('Registro eliminado correctamente.');
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @solicitudes-requerimientos-productos
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

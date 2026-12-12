@@ -1,0 +1,18 @@
+page 962 (
+    name: Confirmacion Pago CASHEA
+    alias: CONFIRMACION-PAGO-CASHEA
+    title: Confirmacion Pago CASHEA
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+)
+

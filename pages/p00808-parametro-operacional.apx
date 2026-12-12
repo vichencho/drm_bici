@@ -1,0 +1,483 @@
+page 808 (
+    name: Parametro Operacional
+    alias: PARAMETRO-OPERACIONAL
+    title: Parámetro Operacional
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 900
+        height: 620
+        maxWidth: 1000
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region parametro-operacional (
+        name: Parametro Operacional
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select PARAMEMPRESA_ID
+                     , (select empresa_empresa from drm_tempresa where empresa_id = paramempresa_tempresa) PARAMEMPRESA_TMPRESA
+                     , PARAMEMPRESA_PARAMEMPRESA
+                     , PARAMEMPRESA_TIPODATO
+                     , PARAMEMPRESA_NUMBER
+                     , PARAMEMPRESA_CHAR
+                    -- , PARAMEMPRESA_DATE
+                     , PARAMEMPRESA_DESCRIPCION
+                     , PARAMEMPRESA_ACTIVO
+                     , CREATED
+                     , CREATED_BY
+                     , UPDATED
+                     , UPDATED_BY
+                  from DRM_TPARAMEMPRESA
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+    )
+
+    pageItem P808_CREATED (
+        type: displayOnly
+        label {
+            label: Creado el
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: CREATED
+            dataType: date
+        }
+    )
+
+    pageItem P808_CREATED_BY (
+        type: displayOnly
+        label {
+            label: Creado por
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P808_PARAMEMPRESA_ACTIVO (
+        type: switch
+        label {
+            label: Activar
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            onValue: S
+            onLabel: "Sí "
+            offValue: N
+            offLabel: No
+        }
+        layout {
+            sequence: 50
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: PARAMEMPRESA_ACTIVO
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: S
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    pageItem P808_PARAMEMPRESA_CHAR (
+        type: textarea
+        label {
+            label: Paramempresa Char
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 5
+        }
+        validation {
+            maxLength: 1600
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: PARAMEMPRESA_CHAR
+            dataType: varchar2
+        }
+        serverSideCondition {
+            type: item=value
+            item: P808_PARAMEMPRESA_TIPODATO
+            value: CHAR
+        }
+    )
+
+    pageItem P808_PARAMEMPRESA_DESCRIPCION (
+        type: textarea
+        label {
+            label: Descripción del Parámetro
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: PARAMEMPRESA_DESCRIPCION
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P808_PARAMEMPRESA_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @parametro-operacional
+            slot: regionBody
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: PARAMEMPRESA_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P808_PARAMEMPRESA_NUMBER (
+        type: numberField
+        label {
+            label: Valor
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+            column: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: PARAMEMPRESA_NUMBER
+            dataType: number
+        }
+        serverSideCondition {
+            type: item=value
+            item: P808_PARAMEMPRESA_TIPODATO
+            value: NUMBER
+        }
+    )
+
+    pageItem P808_PARAMEMPRESA_PARAMEMPRESA (
+        type: displayOnly
+        label {
+            label: Parámetro
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: PARAMEMPRESA_PARAMEMPRESA
+            dataType: varchar2
+        }
+    )
+
+    pageItem P808_PARAMEMPRESA_TIPODATO (
+        type: displayOnly
+        label {
+            label: Tipo Dato
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: PARAMEMPRESA_TIPODATO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P808_PARAMEMPRESA_TMPRESA (
+        type: textarea
+        label {
+            label: Paramempresa Tmpresa
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 5
+        }
+        validation {
+            maxLength: 400
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: PARAMEMPRESA_TMPRESA
+            dataType: varchar2
+            queryOnly: true
+        }
+    )
+
+    pageItem P808_UPDATED (
+        type: displayOnly
+        label {
+            label: Actualizado el
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD/MM/YYYY HH24:MI
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: UPDATED
+            dataType: date
+        }
+    )
+
+    pageItem P808_UPDATED_BY (
+        type: displayOnly
+        label {
+            label: Actualizado por
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @parametro-operacional
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @parametro-operacional
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @parametro-operacional
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 807
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Aplicar Cambios
+        layout {
+            sequence: 30
+            region: @parametro-operacional
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P808_PARAMEMPRESA_ID
+        }
+    )
+
+    process initialize-form-parametro-operacional (
+        name: Initialize form Parametro Operacional
+        type: formInitialization
+        formRegion: @parametro-operacional
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 45031822765567543
+        }
+    )
+
+    process process-form-parametro-operacional (
+        name: Process form Parametro Operacional
+        type: formAutoRowProcessing
+        formRegion: @parametro-operacional
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 45032213893567544
+        }
+    )
+
+    branch (
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 807
+            }
+        }
+    )
+
+)
+

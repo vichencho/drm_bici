@@ -1,0 +1,611 @@
+<div id="req-pendientes-container">
+    <style>
+        /* Todos los estilos ahora apuntan estrictamente al contenedor único */
+        #req-pendientes-container {
+            font-family: Arial, sans-serif;
+            line-height: 1.4;
+            color: #333;
+            font-size: 13px;
+            /* El ancho máximo ahora solo limita a este bloque, no a la página */
+            max-width: 800px; 
+            margin: 0 auto;
+        }
+        #req-pendientes-container .titulo-principal {
+            font-size: 1.15rem;
+            color: #2c3e50;
+            border-bottom: 1.5px solid #2c3e50;
+            padding-bottom: 4px;
+            margin-top: 5px;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+        #req-pendientes-container h2 {
+            font-size: 1rem;
+            color: #2980b9;
+            margin-top: 14px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+        #req-pendientes-container h3 {
+            font-size: 0.9rem;
+            color: #27ae60;
+            margin-top: 2px;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+        #req-pendientes-container ul, 
+        #req-pendientes-container ol {
+            margin-bottom: 10px;
+            padding-left: 20px;
+        }
+        #req-pendientes-container li {
+            margin-bottom: 3px;
+        }
+        #req-pendientes-container hr {
+            border: 0;
+            height: 1px;
+            background: #e5e7eb;
+            margin: 12px 0;
+        }        
+        
+        #req-pendientes-container .request {
+            color: #4d5461;
+            background-color: #f9fafb;
+            padding: 6px 10px;
+            border-left: 3px solid #3b3ee6;
+            margin-top: 8px;
+        }
+        #req-pendientes-container .request h3 {
+            color: #3b3ee6;
+            background-color: #f9fafb;
+            padding: 6px 10px;
+            margin-top: 8px;
+        } 
+
+        #req-pendientes-container .done {
+            color: #6b7280;
+            background-color: #f9fafb;
+            padding: 6px 10px;
+            border-left: 3px solid #27ae60;
+            margin-top: 8px;
+        }
+
+        #req-pendientes-container .nodone {
+            color: #6b7280;
+            background-color: #f9fafb;
+            padding: 6px 10px;
+            border-left: 3px solid #f0ce5d;
+            margin-top: 8px;
+        }
+        #req-pendientes-container .nodone h3 {
+            color: #e9be31;
+            background-color: #f9fafb;
+            padding: 6px 10px;
+            margin-top: 8px;
+        } 
+        
+        #req-pendientes-container .total {
+            color: #6b7280;
+            background-color: #f9fafb;
+            padding: 6px 10px;
+            border-left: 3px solid #d40e0e;
+            margin-top: 8px;
+        }
+        #req-pendientes-container .total h3 {
+            color: #d40e0e;
+            background-color: #f9fafb;
+            padding: 6px 10px;
+            margin-top: 8px;
+        } 
+    </style>
+
+    <div class="titulo-principal">RELACIÓN DE PAGOS COMPROMISO</div>
+    <section class="modulo">
+        <h2><a href="#" target="_blank">Ver aquí</a></h2>
+    </section>
+    <hr>
+    <hr>
+
+    <div class="titulo-principal">REQUERIMIENTOS PENDIENTES/CUMPLIDOS FASE 3</div>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>MÓDULO DE NOTIFICACIONES INVENTARIO EN CALIENTE</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>Alertas de Mínimos (durante el proceso Orden de Venta) y Máximos (bajo o cero salida) de productos en inventario en función de la velocidad de salida en un periodo preestablecido.</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>Diseño e Implementación de estructuras de datos (3).</strong></li>
+                <li><strong>Creación Rol Depositario (2).</strong></li>
+                <li><strong>Implementación de Interfaz para los roles de Gerente, Subgerente y Depositario (8).</strong></li>
+                <li><strong>Implementación de eventos (stock cero) y actualización de paquetes que manejan las notificaciones (2).</strong></li>
+            </ol>
+        </div>
+
+        <div class="nodone">
+            <h3>FALTA:</h3>
+            <ol>
+                <li><strong>Manejo de Stock máximos</strong></li>
+                <li><strong>Configuración de parámetros adaptables</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: 15 | Costo X Hora: 10$</strong><hr>
+            <strong><h3>Total Módulo: 150 $</h3></strong>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>CREACIÓN DE SEDE EL ESPINAL</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>Creación de Nueva Sede y sus Roles</li>
+                <li>Extender comportamiento de procesos.</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>Diseño e Implementación de estructuras de datos (3).</strong></li>
+                <li><strong>Implementación/Actualización de Interfaz (5).</strong></li>
+                <li><strong>Actualización de paquetes (2).</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: 10 | Costo X Hora: 10$</strong><hr>
+            <strong><h3>Total Módulo: 100 $</h3></strong>
+        </div>
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>CREACIÓN TIENDA MULTIMARCAS (Venta de Motos y Repuestos)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+            <li>Integrada como un módulo del sistema</li>
+            <li>Manejo de los descuentos de Venta Motos:
+                <ul>
+                    <li>Un descuento por Vendedor por día (En cada sede)</li>
+                    <li>Descuento especial por defectos en el producto moto</li>
+                    <li>Descuento especial por la compra de dos unidades</li>
+                </ul>
+            </li>
+            <li>Implementar campo de búsqueda por Placa</li>
+            <li>Implementar para vendedores externos</li>
+            <li>Incrementar hasta 3 las imágenes de productos (31/08/2026)</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>Creación de estructura de la Base de Datos MM (2).</strong></li>
+                <li><strong>Creación de estructura de la interfaz de menús para integrar sección 'DR MultiMarca' y sus opciones de módulos asociados (1).</strong></li>
+                <li><strong>Módulo Configuración</strong></li>
+                    <ul>
+                        <li><strong>Configuración de Colores de Unidades (1).</strong></li>
+                    </ul>
+                <li><strong>Creación de Módulo de Mantenimiento de Productos MM (8).</strong></li>
+                <li><strong>Creación de Módulo de Orden de Venta MM venta de motos (7).</strong></li>
+                <li><strong>Creación de Módulo de Orden de Venta MM venta de repuestos (6).</strong></li>
+                <li><strong>Implementación de Tasas en Orden de venta.(Actualmente trabajando con los parámetros del sistema regular) (2)</strong></li>
+            </ol>
+        </div>
+
+        <div class="nodone">
+            <h3>FALTA:</h3>
+            <ol>
+                <li><strong>Visualización automática de ícono de cesta lleno al agregar</strong></li>
+                <li><strong>Visualización de Órdenes MM</strong></li>
+                <li><strong>Estadística/Dashboard</strong></li>
+                <li><strong>Un descuento por Vendedor por día (En cada sede)</strong></li>
+                <li><strong>Configuración de Tasas.</strong></li>00
+                <li><strong>Implementar para vendedores externos.</strong></li>
+                <li><strong>Incrementar hasta 3 las imágenes de productos.</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: 27 | Costo X Hora: 10$</strong><hr>
+            <strong><h3>Total Módulo: 270 $</h3></strong>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo" >
+        <h2>CREACIÓN TIENDA MD HAOJIN (Venta de Motos y Repuestos de la marca MD HAOJIN) (06/09/2026)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+            <li>Integrada como un módulo del sistema</li>
+            <li>Manejo de los descuentos de Venta Motos:
+                <ul>
+                    <li>Un descuento por Vendedor por día (En cada sede)</li>
+                    <li>Descuento especial por defectos en el producto moto</li>
+                    <li>Descuento especial por la compra de dos unidades</li>
+                </ul>
+            </li>
+            <li>Implementar campo de búsqueda por Placa</li>
+            <li>Implementar para vendedores externos</li>
+            <li>Incrementar hasta 3 las imágenes de productos (31/08/2026)</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>Creación de estructura de la Base de Datos HAOJIN (1).</strong></li>
+                <li><strong>Replicación de Módulos e Interfases a partir de lo desarrollado para Multimarcas (8).</strong></li>
+                <li><strong>Se incrementó hasta 3 las imágenes de productos (2).</strong></li>
+                <li><strong>Creación de Módulo de Orden de Venta (2).</strong></li>
+            </ol>
+        </div>
+
+        <div class="nodone">
+            <h3>FALTA:</h3>
+            <ol>
+                <li><strong>Visualización automática de ícono de cesta lleno al agregar</strong></li>
+                <li><strong>Estadística/Dashboard</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: 13 | Costo X Hora: 10$</strong><hr>
+            <strong><h3>Total Módulo: 130 $</h3></strong>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>PERMISOLOGÍA DEL CAJERO SOBRE LOS PRECIOS Y LA EXISTENCIA (20/06/2026)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>El Cajero no puede modificar precios (venta y costo) de los productos.</li>
+                <li>Crear roles de Super Cajero por sede, para asignar y desasignar bajo control del Subgerente/Gerente.</li>
+                <li>Toda modificación realizada por el Super Cajero (Cajero Premium) generará una notificación (Gerente y/o Subgerente).</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>Se crearon 4 nuevos roles de Super Cajero uno para cada sede (4).</strong></li>
+                <li><strong>Se quitaron privilegios de edición de precios y existencias a roles cajero normal (1).</strong></li>
+                <li><strong>Se implementaron privilegios de los nuevos roles (1).</strong></li>
+            </ol>
+        </div>
+
+        <div class="nodone">
+            <h3>FALTA:</h3>
+            <ol>
+                <li><strong>Envío de Notificaciones de los cambios hechos por los Super Cajeros.</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: 6 | Costo X Hora: 10$</strong><hr>
+            <strong><h3>Total Módulo: 60 $</h3></strong>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>IMPLEMENTACIÓN FUNCIONALIDAD CASHEA (20/06/2026)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>Configuración porcentaje aumento CACHEA</li>
+                <li>Configuración activación/desactivación Botón CACHEA</li>
+                <li>Botón para aplicar Porcentaje CACHEA en Orden de Venta</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>Se crearon 5 nuevos parámetros de empresa para configuración de la funcionalidad (2).</strong></li>
+                <li><strong>Se creó un nuevo módulo de manejo de parámetros más limpio (0).</strong></li>
+                <li><strong>Se agregó botón en la Interfaz (activado por defecto) y funcionalidad en orden y procesos internos (10).</strong></li>
+                <li><strong>Se creó página proceso orden de venta (6).</strong></li>
+                <li><strong>Se modificó página vista de orden cierre para manejar las ventas Cashea  (2).</strong></li>
+                <li><strong>Se creó reporte interactivo para consultar órdenes Cashea (3).</strong></li>
+                <li><strong>Se creó página de proceddimiento para actualizar el pago de los saldos pendientes de órdenes Cashea (4).</strong></li>
+                <li><strong>Se creó Región Calendario en Dashboard para manejo de resúmenes de Órdenes de venta (3).</strong></li>
+            </ol>
+        </div>
+
+        <div class="nodone">
+            <h3>FALTA:</h3>
+            <ol>
+                <li><strong>Crear KPI de Órdenes en Dashboard que incluya Cashea</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: 30 | Costo X Hora: 10$</strong><hr>
+            <strong><h3>Total Módulo: 300 $</h3></strong>
+        </div>
+
+        <div class="total">
+            <h3>DUDAS/TRABAS/DEPENDENCIAS:</h3>
+            <ol>
+                <li><strong></strong></li>
+            </ol>
+        </div>
+
+    </section>
+
+    <hr> 
+
+    <section class="modulo">
+        <h2>RESTRICCIÓN HORARIO DE INGRESO PARA ROLES NO GERENCIALES (20/06/2026)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>Limitar el acceso a roles nogerenciales a un horario establecido</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>Se incorporó procedimiento dentro de la autenticación (3).</strong></li>
+                    <ul>
+                        <li><strong>Quedó establecido horario 7:00am a 7:30pm de Lunes a Sábado.</strong></li>
+                        <li><strong>Quedó establecido horario 7:00am a 2:00pm los Domingos.</strong></li>
+                    </ul>
+                <li><strong>Se ajustó uso horario del sistema (0).</strong></li>
+            </ol>
+        </div>
+
+        <div class="nodone">
+            <h3>FALTA:</h3>
+            <ol>
+                <li><strong>Crear módulo para que horario sea configurado por el usuario (Gerencia).</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: 3 | Costo X Hora: 10$</strong><hr>
+            <strong><h3>Total Módulo: 30 $</h3></strong>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>AUDITORÍA PRODUCTO (04/07/2026)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>Conocer los movimientos de inventario y relacionados a un producto</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>Se incorporó botón en mantenimiento de inventario (0).</strong></li>
+                <li><strong>Se creó Interfaz para mostrar auditoría relativa al producto (0).</strong></li>
+            </ol>
+        </div>
+
+        <div class="nodone">
+            <h3>FALTA:</h3>
+            <ol>
+                <li><strong>Refinar y Perdurar los movimientos de inventaario que se realizan en la interfaz de edición.</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: 5 | Costo X Hora: 0 $</strong><hr>
+            <strong><h3>Total Módulo: 0 $</h3></strong>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>APLICACION AUMENTO/DESCUENTO GENERAL PROGRAMADO (18/05/2026)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>Configuración porcentaje aumento/descuento genebral en calendario</li>
+                <li>Aplica sólo el día configurado (Luego incorporar hora)</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>.</strong></li>
+            </ol>
+        </div>
+
+        <div class="nodone">
+            <h3>FALTA:</h3>
+            <ol>
+                <li><strong>.</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas:  | Costo X Hora: 0 $</strong><hr>
+            <strong><h3>Total Módulo: 0 $</h3></strong>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>RESUMEN VALORACIÓN DEL INVENTARIO CON PROYECCIÓN DE GANANCIAS (18/05/2026)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>Crear un Resumen del valor del inventario total por sede basado en el Costo, Venta Bruta y Ganancia</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>Se creó vista en Base de Datos para este fin (1).</strong></li>
+                <li><strong>Se crearon 4 KPIs (cuadros de indicadores) en Dashboard (1).</strong></li>
+                <li><strong>Se creó listado resumen por sede en Dashboard (1).</strong></li>
+            </ol>
+        </div>
+
+        <div class="nodone">
+            <h3>FALTA:</h3>
+            <ol>
+                <li><strong>.</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: 3 | Costo X Hora: 10 $</strong><hr>
+            <strong><h3>Total Módulo: 30 $</h3></strong>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>INCREMENTO DE PRECIOS VENTA EN FUNCIÓN DE ESCASEZ DEL PRODUCTO (20/06/2026)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>Configuración de una tabla de aumento automático de los precios de venta para existencia 1,2,3,4 y 4+</li>
+                <li>Esta funcionalidad no afecta el incremento CACHEA (verificar esto)</li>
+                <li>Esta funcionalidad se sobrepone al sistema de descuentos por rango de ganancia establecido</li>
+            </ul>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>CREACIÓN MÓDULO DE GASTOS (31/05/2026)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>Edición de movimientos de Egresos e Ingresos</li>
+                <li>Creación Rol “Gerente Administrativo” (Mariana)</li>
+                <li>Determinar el registro del tipo de moneda (USD y/o VES)</li>
+                <li>Relación de Ganancias y Pérdidas</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>.</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: * | Costo X Hora: * $</strong><hr>
+            <strong><h3>Total Módulo: * $</h3></strong>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>CREACIÓN PANEL DEUDORES (09/08/2026)</h2>
+
+        <div class="request">
+            <h3>REQUERIMIENTOS:</h3>
+            <ul>
+                <li>(TEXTUAL)Panel de deudores con identificador de cédula
+                     Un panel donde metamos la gente que le debe a la compañía incluyendo trabajadores</li> 
+
+                <li>(TEXTUAL)Panel de productos necesario para evitar el papeleo
+                    Un panel sencillo donde cada usuario agregue los productos (escribiéndolos) que digan los productos faltantes y añandiendo la sede</li>
+            </ul>
+        </div>
+
+        <div class="done">
+            <h3>HECHO:</h3>
+            <ol>
+                <li><strong>.</strong></li>
+            </ol>
+        </div>
+
+        <div class="total">
+            <h3>COSTO:</h3>
+            <strong># Horas: * | Costo X Hora: * $</strong><hr>
+            <strong><h3>Total Módulo: * $</h3></strong>
+        </div>
+
+    </section>
+
+    <hr>
+
+    <section class="modulo">
+        <h2>OTROS (dd/mm/2026)</h2>
+        <ul>
+            <li>Implementar el apartado de productos para el personal
+                <ul>
+                    <li>Se factura al momento del pago del producto</li>
+                    <li>Ver factibilidad de usar la estructura de APARTADO con monto cero (0)</li>
+                </ul>
+            </li>
+            <li>Poder exportar a Excel/PDF la información de los gráficos del Dashboard</li>
+            <li>Refrescar sólo el registro luego de la edición de Inventarios.</li>
+            <li>Manejo de un solo producto con diferentes marcas (Crear un Comentario aparte para este desarrollo)</li>
+        </ul>
+    </section>
+</div>

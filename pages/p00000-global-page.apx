@@ -1,0 +1,83 @@
+page 0 (
+    name: Global Page
+
+    dynamicAction configrar-notificaciones (
+        name: Configrar Notificaciones
+        execution {
+            sequence: 10
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.jQuery(function() {
+                      apex.theme42.util.configAPEXMsgs({
+                        autoDismiss: true,
+                        duration: 5000  // duration is optional (Default is 3000 milliseconds)
+                      });
+                    });
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction verificar-antes-de-salir (
+        name: Verificar Antes de Salir
+        execution {
+            sequence: 20
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .a-Menu-label:contains("Cerrar Sesión")
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Usamos querySelector y manejamos el caso de que el badge no exista (cesta vacía)
+                    //var badgeElement = document.querySelector('#\\34 2209169021769012 .t-Button-badge');
+                    // Buscamos el badge que esté dentro de nuestra clase personalizada
+                    var badgeElement = document.querySelector('.js-shopping-cart-item .t-Button-badge');
+                    var itemCount = badgeElement ? parseInt(badgeElement.innerText) : 0;
+                    
+                    if (itemCount > 0) {
+                        apex.message.confirm("Atención: Tienes " + itemCount + " artículos en la cesta. ¿Elije ACEPTAR para ABORTAR la orden y Cerrar Sesión ?", function(ok) {
+                            if (ok) {
+                                // Llamamos al proceso de limpieza
+                                apex.server.process("EJECUTAR_LIMPIEZA_CESTA", {}, {
+                                    success: function(pData) {
+                                        // Redirigimos al logout después de limpiar
+                                        apex.navigation.redirect("apex_authentication.logout?p_app_id=" + apex.env.APP_ID + "&p_session_id=" + apex.env.APP_SESSION);
+                                    }
+                                });
+                            }
+                        });
+                    } else {
+                        // Si es 0, salimos directo
+                        apex.navigation.redirect("apex_authentication.logout?p_app_id=" + apex.env.APP_ID + "&p_session_id=" + apex.env.APP_SESSION);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

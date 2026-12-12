@@ -1,0 +1,2152 @@
+page 764 (
+    name: Pre Orden MM
+    alias: PRE-ORDEN-MM
+    title: Pre Orden MM
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 940
+        height: 780
+        maxWidth: 1000
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#JavaScript/solo-numeros.js
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            // Define el estilo de resaltado (verde)
+            var highlightStyleVerde = 'border: 3px solid green; color: green; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Azul)
+            var highlightStyleAzul = 'border: 3px solid blue; color: blue; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Rojo)
+            var highlightStyleRojo = 'border: 3px solid red; color: red; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Amarillo)
+            var highlightStyleAmarillo = 'border: 3px solid yellow; color: yellow; font-weight: bold; font-size: 1.2em; text-align: center;';
+            // Define el estilo de resaltado (Marrón)
+            var highlightStyleMarron = 'border: 3px solid brown; color: brown; font-weight: bold; font-size: 1.2em; text-align: center;';
+            // Define el estilo de resaltado (Purpura)
+            var highlightStylePurpura = 'border: 3px solid purple; color: purple; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Naranja)
+            var highlightStyleNaranja = 'border: 3px solid #b46415; color: #b46415; font-weight: bold; font-size: 1.1em; text-align: center;';
+            //
+            // Define el estilo de resaltado tenue (Azul Claro)
+            var highlightStyleAzulTenue = 'border: 2px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.05em; text-align: center;';
+            //
+            // Define el estilo de Observación Resaltado
+            var highlightStyleObs = 'border: 4px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.4em; text-align: left;';
+            //
+            
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleA = 'border: none; font-size: 1em; text-align: center;';
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleB = 'border: none; font-size: 0.9em; text-align: center;';
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleC = 'border: none; font-size: 0.8em; text-align: center;';
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleD = 'border: none; font-size: 1em; text-align: center;';
+            //
+            
+            // Define los items que deseas controlar
+            //
+            var item_FULL_USD = $('#P764_PVP_FULL_USD'); 
+            var item_FULL_VES = $('#P764_PVP_FULL_VES'); 
+            var item_DIV_USD = $('#P764_PVP_DIV_USD'); 
+            // 
+            var item_CANTIDAD = $('#P46_CANTIDAD'); 
+            var item_SUBTOTAL = $('#P764_SUBTOTAL'); 
+            var item_FRACCION_VES = $('#P764_FRACCION_VES'); 
+            var item_FRACCION_USD = $('#P764_FRACCION_USD'); 
+            var item_PRECIO_FINAL = $('#P764_PRECIO_FINAL'); 
+            //
+            var item_OBSERVACION = $('#P764_OBSERVACION'); 
+            //P764_PRECIO_SELECCIONADO
+            //
+            var item_PRECIO_SELECCIONADO = $('#P764_PRECIO_SELECCIONADO'); 
+            // Define los items a poner en solo lectura
+            
+            var readOnlyItems = [
+                  $('#P764_PRODUCTO_ID') 
+                , $('#P764_PRODUCTO_PRODUCTO') 
+                , $('#P764_EXISTENCIA') 
+                , $('#P764_PVP_FULL_USD') 
+                , $('#P764_PVP_FULL_VES') 
+                , $('#P764_PVP_DIV_USD')  
+                , $('#P764_DIVISA_FINAL')  
+                , $('#P764_PRECIO_FINAL')  
+                , $('#P764_SUBTOTAL')  
+                , $('#P764_FRACCION_USD')   
+                //
+                , $('#P764_PRECIO_SELECCIONADO')   
+                , $('#P764_PRECIO_SELECCIONADO_2')   
+                , $('#P764_PRODUCTO_PCOSTO')   
+                , $('#P764_OBSERVACION')   
+             //   , $('#P763_FRACCION_VES_2')   
+                
+            ];
+            readOnlyItems.forEach(function(item) {
+                    // Establecer como solo lectura
+                    item.prop('readonly', true);  
+                    // Opcionalmente, puedes añadir una clase CSS para indicar visualmente el solo lectura
+                    item.addClass('apex-item-readonly');
+            });
+            //
+            
+            
+            
+            
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .highlight-naranja { background-color: #FFF3E0; border: 1px solid #FFCC80; }
+            
+            /* Estado normal del campo */
+            .campo-interactivo {
+                background-color: #f8f9fa !important; /* Un gris muy sutil de fondo base */
+                transition: all 0.3s ease;            /* Hace que el cambio de color sea suave y no brusco */
+                cursor: pointer;                      /* Cambia el cursor a la mano de selección */
+            }
+            
+            /* Estado cuando el mouse pasa por encima (Hover) */
+            .campo-interactivo:hover {
+                background-color: #004085 !important; /* El color de fondo cambia a un azul llamativo */
+                color: #ffffff !important;            /* El texto cambia a blanco para mantener contraste */
+                transform: scale(1.02);               /* Crece un 2% de forma sutil */
+                box-shadow: 0 4px 8px rgba(0,0,0,0.15); /* Añade una pequeña sombra para dar efecto de relieve */
+            }
+            
+            ```
+    }
+    security {
+        authorizationScheme: @drm-rol-vendedor
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region detalles-divisa-pago (
+        name: Detalles Divisa Pago
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                t-Form--slimPadding
+                t-Form--leftLabels
+            ]
+        }
+    )
+
+    region imagen-de-producto (
+        name: Imagen de Producto
+        title: Imagen de Producto
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnSpan: 4
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: imgItem
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                begin
+                  if :P764_PRODUCTO_ID is not null then
+                    for c1 in (select nvl(dbms_lob.getlength(producto_image),0) A from dmm_tproducto where producto_id = :P764_PRODUCTO_ID)
+                    loop
+                       if c1.A > 0 then
+                          return true;
+                       end if;
+                    end loop;
+                  end if;
+                  return false;
+                end;
+                ```
+        }
+    )
+
+    region venta-producto (
+        name: Venta Producto
+        title: <h2>Orden de Venta<h2/>
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+                t-Form--slimPadding
+            ]
+        }
+        accessibility {
+            landmarkLabel: prueba
+        }
+    )
+
+    pageItem P764_ACTION (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: regionBody
+        }
+    )
+
+    pageItem P764_CANTIDAD (
+        type: numberField
+        label {
+            label: Cantidad
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P764_DIVISA_EDIT (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: regionBody
+        }
+    )
+
+    pageItem P764_DIVISA_FINAL (
+        type: textField
+        label {
+            label: Divisa
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 20
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P764_DIVISA_PAGO (
+        type: radioGroup
+        label {
+            label: Qué divisa se usará ?
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 'Pago en Bolívares (VES)' DISPLAY_VALUE 
+                     , 'VES'                     RETURN_VALUE 
+                  FROM DUAL 
+                UNION
+                SELECT 'Pago en Dólares (USD)' DISPLAY_VALUE 
+                    ,  'USD'                   RETURN_VALUE 
+                  FROM DUAL 
+                UNION
+                SELECT 'Pago Fraccionado (USD/VES)' DISPLAY_VALUE 
+                    ,  'USD-VES'                    RETURN_VALUE 
+                  FROM DUAL 
+                ORDER BY 1
+                ; 
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: USD
+        }
+    )
+
+    pageItem P764_EXISTENCIA (
+        type: numberField
+        label {
+            label: Existencia
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P764_FRACCION_USD (
+        type: numberField
+        label {
+            label: Nuevo SubTot/Porción (USD)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 90
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P764_FRACCION_VES (
+        type: numberField
+        label {
+            label: Nuevo SubTot/Porción (VES)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 100
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P764_FRACCION_VES_2 (
+        type: hidden
+        layout {
+            sequence: 110
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P764_IMAGE (
+        type: displayImage
+        label {
+            alignment: left
+        }
+        settings {
+            basedOn: blobColSql
+            sqlQuery:
+                ```sql
+                select producto_image 
+                  from dmm_tproducto 
+                 where producto_id = :P764_PRODUCTO_ID
+                ```
+        }
+        layout {
+            sequence: 20
+            region: @imagen-de-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            customAttributes: Style="background: #006bdc;"
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                SELECT producto_mimetype 
+                  FROM dmm_tproducto 
+                 WHERE producto_id = :P764_PRODUCTO_ID 
+                   AND producto_mimetype like 'image%'
+                ```
+        }
+    )
+
+    pageItem P764_LABEL_TIPOCLI (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 160
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P764_OBSERVACION (
+        type: textField
+        label {
+            label: Observación
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            columnSpan: 10
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P764_PCTDSCT_USER_VES (
+        type: hidden
+        layout {
+            sequence: 150
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P764_PRECIO_FINAL (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 130
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P764_PRECIO_SELECCIONADO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @venta-producto
+            slot: regionBody
+        }
+    )
+
+    pageItem P764_PRECIO_SELECCIONADO_2 (
+        type: numberField
+        label {
+            label: Tipo Precio -> &P764_PRECIO_SELECCIONADO. ($)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 60
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P764_PROCESA (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 110
+            region: @venta-producto
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+    )
+
+    pageItem P764_PRODUCTO_ID (
+        type: numberField
+        label {
+            label: Producto Id
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P764_PRODUCTO_PCOSTO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @venta-producto
+            slot: regionBody
+        }
+    )
+
+    pageItem P764_PRODUCTO_PNORMAL (
+        type: hidden
+        layout {
+            sequence: 90
+            region: @venta-producto
+            slot: regionBody
+        }
+    )
+
+    pageItem P764_PRODUCTO_PRODUCTO (
+        type: textField
+        label {
+            label: P764_PRODUCTO_PRODUCTO
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P764_PVP_DIV_USD (
+        type: numberField
+        label {
+            label: PVP Divisa USD ($)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 50
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P764_PVP_FULL_USD (
+        type: numberField
+        label {
+            label: PVP Full USD / Hablador ($)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 40
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P764_PVP_FULL_VES (
+        type: numberField
+        label {
+            label: PVP Full VES (Bolívares)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 60
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P764_SHOPPING_CART_ITEMS (
+        type: hidden
+        layout {
+            sequence: 60
+            region: @buttons
+            slot: regionBody
+        }
+    )
+
+    pageItem P764_SUBTOTAL (
+        type: numberField
+        label {
+            label: Subtotal
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 80
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P764_TOTAL_PREORDEN (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 110
+            slot: contentBody
+        }
+    )
+
+    pageItem P764_TSEDE (
+        type: selectList
+        label {
+            label: Ubicación Física en Sede
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tsede-sede-por-rol-cerrado
+            displayExtraValues: false
+            nullDisplayValue: -Seleccione Sede -
+            nullReturnValue: 0
+        }
+        layout {
+            sequence: 70
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P764_URL (
+        type: hidden
+        layout {
+            sequence: 140
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    button add (
+        buttonName: Add
+        label: Agregar a Orden
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+                t-Button--iconLeft
+            ]
+            icon: fa-cart-arrow-down
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button add-y-check (
+        buttonName: Add_y_Check
+        label: Agregar y Checkar Orden
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+                t-Button--iconLeft
+            ]
+            icon: fa-missile
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                :P764_INVENT_EXISTENCIA > 0
+                AND manage_orders.product_exists(p_invent => :P764_INVENT_ID
+                                           , p_divisa => :P764_DIVISA_PAGO) < 1
+                ```
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button delete (
+        buttonName: Delete
+        label: Eliminar de la Orden
+        layout {
+            sequence: 70
+            region: @buttons
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--iconLeft
+            ]
+            icon: fa-cart-arrow-up
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                manage_orders.product_exists(p_invent => :P764_INVENT_ID
+                                           , p_divisa => :P764_DIVISA_PAGO) > 0
+                ```
+        }
+        security {
+            authorizationScheme: @drm-rol-vendedor
+        }
+    )
+
+    button edit (
+        buttonName: Edit
+        label: Actualizar Item
+        layout {
+            sequence: 70
+            region: @buttons
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--primary
+                t-Button--iconLeft
+            ]
+            icon: fa-cart-edit
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                manage_orders.product_exists(p_invent => :P764_INVENT_ID
+                                           , p_divisa => :P764_DIVISA_PAGO) > 0
+                ```
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    dynamicAction actualizar-campos-por-cambio-de-sede (
+        name: Actualizar Campos por Cambio de Sede
+        execution {
+            sequence: 220
+        }
+        when {
+            selectionType: items
+            items: P764_TSEDE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    --
+                    :P764_FRACCION_USD := NULL;
+                    :P764_FRACCION_VES := NULL;
+                    
+                    DMM_QPRODUCTO.Calcula_Precios (
+                            p_producto_id      =>  :P764_PRODUCTO_ID            --     IN NUMBER
+                          , p_divisa_pago      =>  :P764_DIVISA_PAGO            -- IN OUT VARCHAR2
+                          , p_tsede            =>  :P764_TSEDE                  --     IN NUMBER
+                          , p_cantidad         =>  :P764_CANTIDAD               --     IN NUMBER
+                          , p_producto_prx_des =>  :P764_PRECIO_SELECCIONADO    --     IN VARCHAR2 DEFAULT NULL
+                          , p_producto_prx     =>  :P764_PRECIO_SELECCIONADO_2  --     IN OUT NUMBER  
+                          , p_producto_pcosto  =>  :P764_PRODUCTO_PCOSTO        --    OUT NUMBER 
+                          , p_pvp_full_usd     =>  :P764_PVP_FULL_USD           --    OUT NUMBER  
+                          , p_pvp_full_ves     =>  :P764_PVP_FULL_VES           --    OUT NUMBER  
+                          , p_pvp_div_usd      =>  :P764_PVP_DIV_USD            --    OUT NUMBER  
+                          , p_subtotal         =>  :P764_SUBTOTAL               --    OUT NUMBER  
+                          , p_fraccion_usd     =>  :P764_FRACCION_USD           --    OUT NUMBER  
+                          , p_fraccion_ves     =>  :P764_FRACCION_VES           --    OUT NUMBER  
+                          , p_divisa_final     =>  :P764_DIVISA_FINAL           --    OUT VARCHAR2  
+                          , p_precio_final     =>  :P764_PRECIO_FINAL           --    OUT NUMBER  
+                          , p_existencia_sede  =>  :P764_EXISTENCIA             --    OUT NUMBER
+                          , p_procesa          =>  :P764_PROCESA                --    OUT VARCHAR2
+                          , p_observacion      =>  :P764_OBSERVACION            --    OUT VARCHAR2 
+                        );
+                    
+                    -- P764_PRODUCTO_ID,P764_DIVISA_PAGO,P764_TSEDE,P764_CANTIDAD,P764_PRECIO_SELECCIONADO,P764_PRECIO_SELECCIONADO_2
+                    -- P764_PRECIO_SELECCIONADO_2,P764_PRODUCTO_PCOSTO,P764_PVP_FULL_USD,P764_PVP_FULL_VES,P764_PVP_DIV_USD,P764_SUBTOTAL,P764_FRACCION_USD,P764_FRACCION_VES,P764_DIVISA_FINAL,P764_PRECIO_FINAL,P764_EXISTENCIA,P764_PROCESA,P764_OBSERVACION 
+                    ```
+                itemsToSubmit: [
+                    P764_PRODUCTO_ID
+                    P764_DIVISA_PAGO
+                    P764_TSEDE
+                    P764_CANTIDAD
+                    P764_PRECIO_SELECCIONADO
+                    P764_PRECIO_SELECCIONADO_2
+                ]
+                itemsToReturn: [
+                    P764_PRECIO_SELECCIONADO_2
+                    P764_PRODUCTO_PCOSTO
+                    P764_PVP_FULL_USD
+                    P764_PVP_FULL_VES
+                    P764_PVP_DIV_USD
+                    P764_SUBTOTAL
+                    P764_FRACCION_USD
+                    P764_FRACCION_VES
+                    P764_DIVISA_FINAL
+                    P764_PRECIO_FINAL
+                    P764_EXISTENCIA
+                    P764_PROCESA
+                    P764_OBSERVACION
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction actualizar-label (
+        name: Actualizar Label
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P764_LABEL_TIPOCLI
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Cambia el label del ítem P18_PC1
+                    var nuevolabel = apex.item("P764_LABEL_TIPOCLI").getValue();
+                    $("label[for='P764_INVENT_PRX']").text(nuevolabel);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction actualizar-por-cambio-cantidad (
+        name: Actualizar por Cambio Cantidad
+        execution {
+            sequence: 210
+        }
+        when {
+            selectionType: items
+            items: P764_CANTIDAD
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    --
+                    :P764_FRACCION_USD := NULL;
+                    :P764_FRACCION_VES := NULL;
+                    
+                    DMM_QPRODUCTO.Calcula_Precios (
+                            p_producto_id      =>  :P764_PRODUCTO_ID            --     IN NUMBER
+                          , p_divisa_pago      =>  :P764_DIVISA_PAGO            -- IN OUT VARCHAR2
+                          , p_tsede            =>  :P764_TSEDE                  --     IN NUMBER
+                          , p_cantidad         =>  :P764_CANTIDAD               --     IN NUMBER
+                          , p_producto_prx_des =>  :P764_PRECIO_SELECCIONADO    --     IN VARCHAR2 DEFAULT NULL
+                          , p_producto_prx     =>  :P764_PRECIO_SELECCIONADO_2  --     IN OUT NUMBER  
+                          , p_producto_pcosto  =>  :P764_PRODUCTO_PCOSTO        --    OUT NUMBER 
+                          , p_pvp_full_usd     =>  :P764_PVP_FULL_USD           --    OUT NUMBER  
+                          , p_pvp_full_ves     =>  :P764_PVP_FULL_VES           --    OUT NUMBER  
+                          , p_pvp_div_usd      =>  :P764_PVP_DIV_USD            --    OUT NUMBER  
+                          , p_subtotal         =>  :P764_SUBTOTAL               --    OUT NUMBER  
+                          , p_fraccion_usd     =>  :P764_FRACCION_USD           --    OUT NUMBER  
+                          , p_fraccion_ves     =>  :P764_FRACCION_VES           --    OUT NUMBER  
+                          , p_divisa_final     =>  :P764_DIVISA_FINAL           --    OUT VARCHAR2  
+                          , p_precio_final     =>  :P764_PRECIO_FINAL           --    OUT NUMBER  
+                          , p_existencia_sede  =>  :P764_EXISTENCIA             --    OUT NUMBER
+                          , p_procesa          =>  :P764_PROCESA                --    OUT VARCHAR2
+                          , p_observacion      =>  :P764_OBSERVACION            --    OUT VARCHAR2 
+                        );
+                    
+                    -- P764_PRODUCTO_ID,P764_DIVISA_PAGO,P764_TSEDE,P764_CANTIDAD,P764_PRECIO_SELECCIONADO,P764_PRECIO_SELECCIONADO_2
+                    -- P764_PRECIO_SELECCIONADO_2,P764_PRODUCTO_PCOSTO,P764_PVP_FULL_USD,P764_PVP_FULL_VES,P764_PVP_DIV_USD,P764_SUBTOTAL,P764_FRACCION_USD,P764_FRACCION_VES,P764_DIVISA_FINAL,P764_PRECIO_FINAL,P764_EXISTENCIA,P764_PROCESA,P764_OBSERVACION 
+                    ```
+                itemsToSubmit: [
+                    P764_PRODUCTO_ID
+                    P764_DIVISA_PAGO
+                    P764_TSEDE
+                    P764_CANTIDAD
+                    P764_PRECIO_SELECCIONADO
+                    P764_PRECIO_SELECCIONADO_2
+                ]
+                itemsToReturn: [
+                    P764_PRECIO_SELECCIONADO_2
+                    P764_PRODUCTO_PCOSTO
+                    P764_PVP_FULL_USD
+                    P764_PVP_FULL_VES
+                    P764_PVP_DIV_USD
+                    P764_SUBTOTAL
+                    P764_FRACCION_USD
+                    P764_FRACCION_VES
+                    P764_DIVISA_FINAL
+                    P764_PRECIO_FINAL
+                    P764_EXISTENCIA
+                    P764_PROCESA
+                    P764_OBSERVACION
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction aparece-o-desaparece-boton-dscto (
+        name: Aparece o Desaparece Boton Dscto
+        execution {
+            sequence: 130
+        }
+        when {
+            selectionType: items
+            items: P764_PCTDSCT_USER
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: items
+                items: APLICAR_DSCT
+            }
+            execution {
+                sequence: 20
+            }
+            clientSideCondition {
+                type: itemIsInList
+                item: P764_PCTDSCT_USER
+                list: [
+                    0
+                    " NULL"
+                ]
+            }
+        )
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: items
+                items: APLICAR_DSCT
+            }
+            execution {
+                sequence: 10
+            }
+            clientSideCondition {
+                type: itemIsNotInList
+                item: P764_PCTDSCT_USER
+                list: [
+                    0
+                    " NULL"
+                ]
+            }
+        )
+
+    )
+
+    dynamicAction calcula-fraccion-ves (
+        name: Calcula Fraccion VES
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P764_FRACCION_USD
+        }
+        clientSideCondition {
+            type: item=value
+            item: P764_DIVISA_PAGO
+            value: USD-VES
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        v_fraccion_ves NUMBER;
+                    BEGIN
+                        v_fraccion_ves := MANAGE_ORDERS.Get_Fraccion_Ves(
+                              TO_NUMBER(:P764_SUBTOTAL, '999G999G990D00') 
+                            , TO_NUMBER(:P764_FRACCION_USD, '999G999G990D00')
+                            );
+                        --
+                        :P764_FRACCION_VES := v_fraccion_ves;
+                        -- 
+                    END;
+                    -- P764_SUBTOTAL, P764_FRACCION_USD
+                    -- P764_FRACCION_VES
+                    ```
+                itemsToSubmit: [
+                    P764_SUBTOTAL
+                    " P764_FRACCION_USD"
+                ]
+                itemsToReturn: P764_FRACCION_VES
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    item_SUBTOTAL.attr('style', normalStyleA);
+                    //
+                    
+                    // Obtener el valor seleccionado de la divisa
+                    var itemFormaDivisa = apex.item("P764_DIVISA_PAGO").getValue();
+                    
+                    // Aplica el estilo de resaltado según el valor del item principal
+                    if (itemFormaDivisa === 'VES') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleNaranja);
+                        //
+                    } else if (itemFormaDivisa === 'USD') {
+                        //
+                        item_FRACCION_USD.attr('style', highlightStyleNaranja);
+                        //
+                    } else if (itemFormaDivisa === 'USD-VES') {
+                        //
+                      //  item_FRACCION_VES.attr('style', highlightStyleNaranja);
+                        item_FRACCION_USD.attr('style', highlightStyleNaranja);
+                        apex.item("P764_FRACCION_USD ").setFocus();
+                    
+                        //
+                    }
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action set-focus-fraccion-ves (
+            name: Set Focus Fraccion VES
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P764_FRACCION_VES
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: item=value
+                item: P764_DIVISA_PAGO
+                value: USD-VES
+            }
+            serverSideCondition {
+                type: itemIsNotNullAndNotZero
+                item: P764_FRACCION_USD
+            }
+        )
+
+    )
+
+    dynamicAction cambia-color (
+        name: Cambia Color
+        execution {
+            sequence: 110
+        }
+        when {
+            event: focusin
+            selectionType: items
+            items: P764_FRACCION_VES
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Obtén el valor del item principal
+                    //var item_FRACCION_VES = $v('P764_FRACCION_VES'); 
+                    //$s("P764_DIVISA_FINAL", $v("P764_DIVISA_PAGO"));
+                    //
+                    //item_FRACCION_USD.value("");
+                    //apex.item('P764_FRACCION_USD').setValue('');
+                    
+                    // Obtener el valor seleccionado de aplica_gananciaespvp
+                    var itemFormaDivisa = apex.item("P764_DIVISA_PAGO").getValue();
+                    
+                    // Reset de estilos de los items a manejar en esta accion dinamica
+                    //
+                    item_FRACCION_VES.attr('style', normalStyleA);
+                    //
+                    // Aplica el estilo de resaltado según el valor del item principal
+                    if (itemFormaDivisa === 'VES') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleNaranja);
+                        //
+                        //$('#P764_FRACCION_USD').prop('readonly', true);  
+                        //
+                    } else if (itemFormaDivisa === 'USD') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleVerde);
+                        //
+                        //$('#P764_FRACCION_USD').prop('readonly', true);  
+                        //
+                    } else if (itemFormaDivisa === 'USD-VES') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleAzul);
+                        //
+                        //$('#P764_FRACCION_USD').prop('readonly', true);  
+                        //
+                    }
+                    //
+                    
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction clicar-para-togle (
+        name: Clicar para Togle
+        execution {
+            sequence: 200
+        }
+        when {
+            event: click
+            selectionType: items
+            items: P764_OTRAS_SEDES
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Forzar la alternancia usando clases nativas de APEX
+                    let reg = apex.jQuery("#REGION_DETALLE");
+                    
+                    if (reg.hasClass("u-hidden")) {
+                        reg.removeClass("u-hidden").show();
+                    } else {
+                        reg.addClass("u-hidden").hide();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction elije-forma-divisa (
+        name: Elije Forma Divisa
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P764_DIVISA_PAGO
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    --
+                    :P764_FRACCION_USD := NULL;
+                    :P764_FRACCION_VES := NULL;
+                    
+                    DMM_QPRODUCTO.Calcula_Precios (
+                            p_producto_id      =>  :P764_PRODUCTO_ID            --     IN NUMBER
+                          , p_divisa_pago      =>  :P764_DIVISA_PAGO            -- IN OUT VARCHAR2
+                          , p_tsede            =>  :P764_TSEDE                  --     IN NUMBER
+                          , p_cantidad         =>  :P764_CANTIDAD               --     IN NUMBER
+                          , p_producto_prx_des =>  :P764_PRECIO_SELECCIONADO    --     IN VARCHAR2 DEFAULT NULL
+                          , p_producto_prx     =>  :P764_PRECIO_SELECCIONADO_2  --     IN OUT NUMBER  
+                          , p_producto_pcosto  =>  :P764_PRODUCTO_PCOSTO        --    OUT NUMBER 
+                          , p_pvp_full_usd     =>  :P764_PVP_FULL_USD           --    OUT NUMBER  
+                          , p_pvp_full_ves     =>  :P764_PVP_FULL_VES           --    OUT NUMBER  
+                          , p_pvp_div_usd      =>  :P764_PVP_DIV_USD            --    OUT NUMBER  
+                          , p_subtotal         =>  :P764_SUBTOTAL               --    OUT NUMBER  
+                          , p_fraccion_usd     =>  :P764_FRACCION_USD           --    OUT NUMBER  
+                          , p_fraccion_ves     =>  :P764_FRACCION_VES           --    OUT NUMBER  
+                          , p_divisa_final     =>  :P764_DIVISA_FINAL           --    OUT VARCHAR2  
+                          , p_precio_final     =>  :P764_PRECIO_FINAL           --    OUT NUMBER  
+                          , p_existencia_sede  =>  :P764_EXISTENCIA             --    OUT NUMBER
+                          , p_procesa          =>  :P764_PROCESA                --    OUT VARCHAR2
+                          , p_observacion      =>  :P764_OBSERVACION            --    OUT VARCHAR2 
+                        );
+                    
+                    -- P764_PRODUCTO_ID,P764_DIVISA_PAGO,P764_TSEDE,P764_CANTIDAD,P764_PRECIO_SELECCIONADO,P764_PRECIO_SELECCIONADO_2
+                    -- P764_PRECIO_SELECCIONADO_2,P764_PRODUCTO_PCOSTO,P764_PVP_FULL_USD,P764_PVP_FULL_VES,P764_PVP_DIV_USD,P764_SUBTOTAL,P764_FRACCION_USD,P764_FRACCION_VES,P764_DIVISA_FINAL,P764_PRECIO_FINAL,P764_EXISTENCIA,P764_PROCESA,P764_OBSERVACION   
+                    ```
+                itemsToSubmit: [
+                    P764_PRODUCTO_ID
+                    P764_DIVISA_PAGO
+                    P764_TSEDE
+                    P764_CANTIDAD
+                    P764_PRECIO_SELECCIONADO
+                    P764_PRECIO_SELECCIONADO_2
+                ]
+                itemsToReturn: [
+                    P764_PRECIO_SELECCIONADO_2
+                    P764_PRODUCTO_PCOSTO
+                    P764_PVP_FULL_USD
+                    P764_PVP_FULL_VES
+                    P764_PVP_DIV_USD
+                    P764_SUBTOTAL
+                    P764_FRACCION_USD
+                    P764_FRACCION_VES
+                    P764_DIVISA_FINAL
+                    P764_PRECIO_FINAL
+                    P764_EXISTENCIA
+                    P764_PROCESA
+                    P764_OBSERVACION
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Limpiar errores previos del ítem P764_FRACCION_USD
+                    var item = apex.item("P764_FRACCION_USD");
+                    apex.message.clearErrors(item.id);
+                    
+                    // Obtener el valor seleccionado de la divisa
+                    var divisa = apex.item("P764_DIVISA_PAGO").getValue();
+                    
+                    // Ocultar todos inicialmente
+                    apex.item("P764_FRACCION_USD").hide();
+                    apex.item("P764_FRACCION_VES").hide();
+                    
+                    // Mostrar según la selección
+                    if (divisa === 'USD') {
+                        // VES: mostrar solo USD
+                        apex.item("P764_FRACCION_USD").hide();
+                        apex.item("P764_FRACCION_VES").hide();
+                    } else if (divisa === 'VES') {
+                        // VES: mostrar solo VES
+                        apex.item("P764_FRACCION_USD").hide();
+                        apex.item("P764_FRACCION_VES").hide();
+                        apex.item("P764_FRACCION_VES").setValue(apex.item("P764_SUBTOTAL").getValue());
+                    } else if (divisa === 'USD-VES') {
+                        // USD-VES: mostrar ambos
+                        apex.item("P764_FRACCION_USD").show();
+                        apex.item("P764_FRACCION_VES").show();
+                    }
+                    //
+                    apex.item("P764_DIVISA_FINAL").setValue(divisa);
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action resaltar-forma-divisa-pago (
+            name: Resaltar Forma Divisa Pago
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Obtén el valor del item principal
+                    var itemFormaDivisa = $v('P764_DIVISA_PAGO'); 
+                    $s("P764_DIVISA_FINAL", $v("P764_DIVISA_PAGO"));
+                    //
+                    //item_FRACCION_USD.value("");
+                    //apex.item('P764_FRACCION_USD').setValue(''); -- 20260417
+                    // 
+                    // Reset de estilos de los items a manejar en esta accion dinamica
+                    item_FULL_USD.attr('style', normalStyleA);    // por si se incorpora este flujo de pago
+                    item_FULL_VES.attr('style', normalStyleA);
+                    item_DIV_USD.attr('style', normalStyleA);
+                    //
+                    item_FRACCION_VES.attr('style', normalStyleA);
+                    item_FRACCION_USD.attr('style', normalStyleA);
+                    //
+                    item_SUBTOTAL.attr('style', normalStyleA);
+                    //
+                    // Aplica el estilo de resaltado según el valor del item principal
+                    if (itemFormaDivisa === 'VES') {
+                        //
+                        $s("P764_PRECIO_FINAL", $v("P764_PVP_FULL_VES"));
+                        item_FULL_USD.attr('style', highlightStyleAzulTenue);
+                        item_FULL_VES.attr('style', highlightStyleAzul);
+                        item_SUBTOTAL.attr('style', highlightStyleNaranja);
+                        //
+                        $('#P764_FRACCION_USD').prop('readonly', true);  
+                        $('#P764_FRACCION_VES').prop('readonly', false);
+                        //
+                    } else if (itemFormaDivisa === 'USD') {
+                        //
+                        $s("P764_PRECIO_FINAL", $v("P764_PVP_DIV_USD"));
+                        item_DIV_USD.attr('style', highlightStyleAzul);
+                        item_SUBTOTAL.attr('style', highlightStyleRojo);
+                        //
+                        $('#P764_FRACCION_USD').prop('readonly', true);
+                       // $('#P764_FRACCION_VES').prop('readonly', false);
+                        //
+                    } else if (itemFormaDivisa === 'USD-VES') {
+                        //
+                        $s("P764_PRECIO_FINAL", $v("P764_PVP_DIV_USD"));
+                        item_FULL_VES.attr('style', highlightStyleAzul);
+                        item_DIV_USD.attr('style', highlightStyleAzul);
+                        item_SUBTOTAL.attr('style', highlightStylePurpura);
+                        //
+                        //item_FRACCION_USD.prop('readonly', false);
+                        $('#P764_FRACCION_USD').prop('readonly', false);
+                        $('#P764_FRACCION_VES').prop('readonly', false);
+                        //
+                    }
+                    //
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action set-focus-fraccion-usd (
+            name: Set Focus Fraccion USD
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P764_FRACCION_USD
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: item=value
+                item: P764_DIVISA_PAGO
+                value: USD-VES
+            }
+        )
+
+    )
+
+    dynamicAction inicia-botones (
+        name: Inicia Botones
+        execution {
+            sequence: 140
+        }
+        when {
+            event: ready
+        }
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-enable-2 (
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @add-y-check
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction setea-boton-procesar (
+        name: Setea Boton Procesar
+        execution {
+            sequence: 230
+        }
+        when {
+            selectionType: items
+            items: P764_PROCESA
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 20
+            }
+            clientSideCondition {
+                type: item=value
+                item: P764_PROCESA
+                value: N
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 10
+            }
+            clientSideCondition {
+                type: item=value
+                item: P764_PROCESA
+                value: S
+            }
+        )
+
+    )
+
+    dynamicAction valida-solo-numeros (
+        name: Valida Solo Numeros
+        execution {
+            sequence: 240
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P764_CANTIDAD
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Permitir solo dígitos 0-9
+                    var valor = $v('P764_CANTIDAD');
+                    var valorLimpio = valor.replace(/[^0-9]/g, '');
+                    
+                    if (valor !== valorLimpio) {
+                        apex.item('P764_CANTIDAD').setValue(valorLimpio);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction validar-fraccion-usd-no-nulo-cero (
+        name: Validar Fraccion USD No Nulo/Cero
+        execution {
+            sequence: 10
+        }
+        when {
+            event: focusout
+            selectionType: items
+            items: P764_FRACCION_USD
+        }
+        clientSideCondition {
+            type: item=value
+            item: P764_DIVISA_PAGO
+            value: USD-VES
+        }
+        serverSideCondition {
+            type: itemIsNullOrZero
+            item: P764_FRACCION_USD
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var item = apex.item("P764_FRACCION_USD");
+                    var valor = item.getValue();
+                    
+                    // Limpiar errores previos del ítem
+                    apex.message.clearErrors(item.id);
+                    
+                    // Ejemplo de validación: El valor no puede ser cero o nulo
+                    if (parseFloat(valor) == 0 || valor === "") {
+                        apex.message.showErrors([
+                            {
+                                type:       "error",
+                                location:   ["inline"],
+                                pageItem:   item.id,
+                                message:    "La fracción USD no puede ser nula o cero.",
+                                unsafe:     false
+                            }
+                        ]);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p764-divisa-edit (
+        itemName: P764_DIVISA_EDIT
+        execution {
+            sequence: 10
+        }
+        computation {
+            type: item
+            itemName: P764_DIVISA_PAGO
+        }
+    )
+
+    computation p764-tsede (
+        itemName: P764_TSEDE
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        computation {
+            type: expression
+            plsqlExpression: DRM_QSYSAPP.get_sede_id_sede (:SEDE_USUARIO)
+        }
+    )
+
+    process add-product (
+        name: Add product
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    --
+                BEGIN
+                    --
+                    -- Llamada al procedimiento del paquete por cada registro del reporte
+                    --
+                    DMM_QORDERS.add_product (
+                          p_producto   => :P764_PRODUCTO_ID         -- IN NUMBER
+                        , p_sede       => :P764_TSEDE               -- IN NUMBER
+                        , p_cantidad   => TO_CHAR(:P764_CANTIDAD)   -- IN VARCHAR2
+                        , p_placa      => NULL                      -- IN VARCHAR2
+                        , p_color      => NULL                      -- IN NUMBER
+                        , p_condicion  => NULL                      -- IN NUMBER
+                        , p_dcondicion => NULL                      -- IN VARCHAR2
+                        , p_divisa     => :P764_DIVISA_PAGO         -- IN VARCHAR2
+                        , p_pcosto     => TO_NUMBER(NVL(:P764_PRODUCTO_PCOSTO, '0'), '999G999G999G990D00')       -- IN NUMBER
+                        , p_punitario  => TO_NUMBER(NVL(:P764_PRECIO_SELECCIONADO_2, '0'), '999G999G999G990D00') -- IN NUMBER
+                        , p_tipopventa => :P764_PRECIO_SELECCIONADO                                                               -- IN VARCHAR2
+                        , p_pventa     => TO_NUMBER(NVL(:P764_SUBTOTAL, '0'), '999G999G999G990D00')              -- IN NUMBER
+                        , p_pdualusd   => TO_NUMBER(NVL(:P764_FRACCION_USD, '0'), '999G999G999G990D00')          -- IN NUMBER
+                        , p_pdualves   => TO_NUMBER(NVL(:P764_FRACCION_VES, '0'), '999G999G999G990D00')          -- IN NUMBER
+                    );
+                    --
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 112520418695179990
+        }
+        serverSideCondition {
+            whenButtonPressed: @add
+        }
+    )
+
+    process add-product-y-check (
+        name: Add product y Check
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    v_existencia_final number;
+                    v_complemento varchar2;
+                begin
+                    /* TO_NUMBER(:P764_CANTIDAD) <= TO_NUMBER(:P764_INVENT_EXISTENCIA) -
+                                           (
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P764_PRODUCT_STATE, 'VES:([0-9]{1,10})', 1, 1, 'i', 1)), 0) +
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P764_PRODUCT_STATE, 'USD:([0-9]{1,10})', 1, 1, 'i', 1)), 0) +
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P764_PRODUCT_STATE, 'USD-VES:([0-9]{1,10})', 1, 1, 'i', 1)), 0)
+                                           ) */
+                    --
+                /*    if :P764_GANANCIAESPVP = 'S' then
+                        v_existencia_final := :p764_invent_consignados;
+                        v_complemento := 'en consignados';
+                    else
+                        v_existencia_final := :p764_invent_existencia;
+                        v_complemento := 'en inventario';
+                    end if;
+                    --
+                    if (:p764_cantidad > v_existencia_final) then
+                        -- use raise_application_error to stop execution and display an error message
+                        raise_application_error(-20046, 'La Cantidad <' || :p764_cantidad || '> no puede ser mayor a la disponibilidad ' 
+                                                      || v_complemento || ' <' ||  v_existencia_final ||'>, corrija');
+                        
+                    end if;
+                    --
+                    if manage_orders.product_exists(p_invent => :p764_invent_id
+                                                  , p_divisa => trim(:p764_divisa_pago)
+                                                   ) = 0
+                    then
+                        --
+                        manage_orders.add_product (
+                              p_invent      => :p764_invent_id
+                            , p_cantidad    => :p764_cantidad -- assuming p_cantidad expects a number, avoid unnecessary to_char
+                            , p_tipocliente => to_number(:p764_tipos_clientes) -- safer without restrictive '9' format mask
+                            , p_divisa      => trim(:p764_divisa_pago)
+                            , p_pcosto      => to_number(:p764_invent_pcosto, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS for safety, adjust based on actual input
+                            , p_punitario   => case when (nvl(to_number(:p764_precio_final, '999g999g999g999d00', 'nls_numeric_characters = '',.'''), 0) != 0) -- specify NLS
+                                                then to_number(:p764_precio_final, '999g999g999g999d00', 'nls_numeric_characters = '',.''')
+                                                else 0
+                                               end
+                            , p_pdualusd    => case :p764_divisa_pago
+                                                when 'USD'
+                                                    then to_number(:p764_fraccion_usd, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                when 'USD-VES'
+                                                    then to_number(:p764_fraccion_usd, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                else null
+                                               end
+                            , p_pdualves    => case :p764_divisa_pago
+                                                when 'VES'
+                                                    then to_number(:p764_fraccion_ves, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                when 'USD-VES'
+                                                    then to_number(:p764_fraccion_ves, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                else null
+                                               end
+                            , p_ganespvp    => :p764_gananciaespvp
+                            );
+                        --
+                    end if;
+                    --
+                    :p764_action := 'ADD';
+                    --
+                */
+                NULL;
+                end;
+                
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 112522482801179995
+        }
+        serverSideCondition {
+            whenButtonPressed: @add-y-check
+        }
+    )
+
+    process calculate-shopping-cart-items (
+        name: Calculate Shopping Cart Items
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    :P764_SHOPPING_CART_ITEMS := DMM_QORDERS.get_quantity;
+                    :SHOPPING_CART_ITEMS_MM := DMM_QORDERS.get_quantity;
+                    --
+                    DRM_QAUDIT.log_info( p_modulo    => 'DEBUG'                                                                     --IN VARCHAR2  
+                                       , p_proceso   => 'CESTA'                                                                     --IN VARCHAR2 
+                                       , p_mensaje   => 'Valor de SHOPPING_CART_ITEMS_MM es:' || :SHOPPING_CART_ITEMS_MM          --IN VARCHAR2  
+                                       , p_id_tabla  => ''             --IN NUMBER DEFAULT NULL  
+                                       , p_usuario   => 1             --IN NUMBER DEFAULT NULL  
+                                       );
+                    --
+                END;
+                ```
+        }
+        execution {
+            sequence: 50
+        }
+        successMessage {
+            successMessage: El valor de P764_SHOPPING_CART_ITEMS es &P764_SHOPPING_CART_ITEMS.
+        }
+        advanced {
+            executionMappingIdentifier: 112521644536179994
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            itemsToReturn: [
+                P764_SHOPPING_CART_ITEMS
+                P764_DIVISA_PAGO
+                P764_ACTION
+                P764_CANTIDAD
+            ]
+        }
+        execution {
+            sequence: 60
+        }
+        successMessage {
+            successMessage: Proceso "Calculate Shopping Cart Items" : El valor de P763_SHOPPING_CART_ITEMS es &P763_SHOPPING_CART_ITEMS.
+        }
+        advanced {
+            executionMappingIdentifier: 112522005972179994
+        }
+        serverSideCondition {
+            whenButtonPressed: @add
+        }
+    )
+
+    process delete-product (
+        name: Delete product
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    --
+                    IF manage_orders.product_exists( p_invent => :P764_INVENT_ID
+                                                   , p_divisa => TRIM(:P764_DIVISA_PAGO)
+                                                   ) > 0 
+                    THEN
+                    
+                        manage_orders.remove_product( p_invent => :P764_INVENT_ID
+                                                    , p_divisa => TRIM(:P764_DIVISA_PAGO)
+                                                    );
+                    END IF;
+                    --
+                    :P764_ACTION := 'DELETE';
+                    --
+                END;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 112521234425179993
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+    )
+
+    process edit-product (
+        name: Edit product
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_fraccion_usd NUMBER;
+                    v_fraccion_ves NUMBER;
+                BEGIN
+                    --
+                /*    CASE 
+                        WHEN :P764_DIVISA_FINAL != :P764_DIVISA_EDIT 
+                        THEN
+                            manage_orders.remove_product( p_invent => :P764_INVENT_ID
+                                                        , p_divisa => TRIM(:P764_DIVISA_EDIT)
+                                                        );
+                        ELSE 
+                            manage_orders.remove_product( p_invent => :P764_INVENT_ID
+                                                        , p_divisa => TRIM(:P764_DIVISA_PAGO)
+                                                        );
+                    END CASE;
+                    --
+                    manage_orders.add_product ( 
+                          p_invent      => :P764_INVENT_ID
+                        , p_cantidad    => TO_CHAR(:P764_CANTIDAD,'9999999999')
+                        , p_tipocliente => TO_NUMBER(:P764_TIPOS_CLIENTES, '9')
+                        , p_divisa      => TRIM(:P764_DIVISA_PAGO)
+                        , p_pcosto      => TO_NUMBER(:P764_INVENT_PCOSTO, '999G999G999G990D00')
+                        , p_punitario   => CASE WHEN (NVL(TO_NUMBER(:P764_PRECIO_FINAL, '999G999G999G999D00'), 0) != 0) 
+                                            THEN TO_NUMBER(:P764_PRECIO_FINAL, '999G999G999G999D00')
+                                            ELSE 0 -- NVL(:P764_PRECIO_FINAL, 0)
+                                           END 
+                        , p_pdualusd    => CASE :P764_DIVISA_PAGO
+                                            WHEN 'USD'
+                                                THEN TO_NUMBER(:P764_FRACCION_USD, '999G999G999G990D00')
+                                            WHEN 'USD-VES'
+                                                THEN TO_NUMBER(:P764_FRACCION_USD, '999G999G999G990D00')
+                                            ELSE NULL
+                                           END 
+                        , p_pdualves    => CASE :P764_DIVISA_PAGO
+                                            WHEN 'VES' 
+                                                THEN TO_NUMBER(:P764_FRACCION_VES, '999G999G999G990D00')
+                                            WHEN 'USD-VES'
+                                                THEN TO_NUMBER(:P764_FRACCION_VES, '999G999G999G990D00')
+                                            ELSE NULL
+                                           END
+                        , p_ganespvp    => :P764_GANANCIAESPVP
+                        );   
+                    -- 
+                    :P764_ACTION := 'EDIT';
+                */
+                NULL;
+                END;
+                
+                
+                
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 112520890204179992
+        }
+        serverSideCondition {
+            whenButtonPressed: @edit
+        }
+    )
+
+    process inicializar-items (
+        name: Inicializar Items
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    --
+                    :P764_CANTIDAD := 1;
+                    :P764_DIVISA_PAGO := 'VES';
+                    --
+                    --
+                    DMM_QPRODUCTO.Calcula_Precios (
+                        p_producto_id      =>  :P764_PRODUCTO_ID            --     IN NUMBER
+                      , p_divisa_pago      =>  :P764_DIVISA_PAGO            -- IN OUT VARCHAR2
+                      , p_tsede            =>  :P764_TSEDE                  --     IN NUMBER
+                      , p_cantidad         =>  :P764_CANTIDAD               --     IN NUMBER
+                      , p_producto_prx_des =>  :P764_PRECIO_SELECCIONADO    --     IN VARCHAR2 DEFAULT NULL
+                      , p_producto_prx     =>  :P764_PRECIO_SELECCIONADO_2  --     IN OUT NUMBER  
+                      , p_producto_pcosto  =>  :P764_PRODUCTO_PCOSTO        --    OUT NUMBER  
+                      , p_pvp_full_usd     =>  :P764_PVP_FULL_USD           --    OUT NUMBER  
+                      , p_pvp_full_ves     =>  :P764_PVP_FULL_VES           --    OUT NUMBER  
+                      , p_pvp_div_usd      =>  :P764_PVP_DIV_USD            --    OUT NUMBER  
+                      , p_subtotal         =>  :P764_SUBTOTAL               --    OUT NUMBER  
+                      , p_fraccion_usd     =>  :P764_FRACCION_USD           --    OUT NUMBER  
+                      , p_fraccion_ves     =>  :P764_FRACCION_VES           --    OUT NUMBER  
+                      , p_divisa_final     =>  :P764_DIVISA_FINAL           --    OUT VARCHAR2  
+                      , p_precio_final     =>  :P764_PRECIO_FINAL           --    OUT NUMBER  
+                      , p_existencia_sede  =>  :P764_EXISTENCIA             --    OUT NUMBER
+                      , p_procesa          =>  :P764_PROCESA                --    OUT VARCHAR2
+                      , p_observacion      =>  :P764_OBSERVACION            --    OUT VARCHAR2      
+                    );
+                    --
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 112520027622179989
+        }
+    )
+
+    branch (
+        name: Checkear Enseguida
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 765
+                clearCache: 764
+                request: 765
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @add-y-check
+        }
+    )
+
+    branch (
+        name: Eliminar y Checkear Enseguida
+        execution {
+            sequence: 20
+        }
+        behavior {
+            target: {
+                page: 764
+                clearCache: 764
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+            type: expression
+            plsqlExpression: :SHOPPING_CART_ITEMS > 0
+        }
+    )
+
+    branch (
+        name: Editar y Checkear Enseguida
+        execution {
+            sequence: 30
+        }
+        behavior {
+            target: {
+                page: 764
+                clearCache: 764
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @edit
+            type: expression
+            plsqlExpression: :SHOPPING_CART_ITEMS > 0
+        }
+    )
+
+)
+

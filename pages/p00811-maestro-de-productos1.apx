@@ -1,0 +1,1056 @@
+page 811 (
+    name: Mantenimiento de Inventarios
+    alias: MAESTRO-DE-PRODUCTOS1
+    title: Mantenimiento de Inventario
+    pageGroup: @administration
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            
+            
+            ```
+    }
+    security {
+        authorizationScheme: @drm-rol-sedeadmin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    help {
+        helpText:
+            ```html
+            <p>Para buscar datos, ingresa un término de búsqueda en el cuadro de diálogo de búsqueda o haz clic en los encabezados de las columnas para limitar los registros devueltos.</p>
+            
+            <p>Puedes realizar numerosas funciones haciendo clic en el botón de Acciones. Esto incluye seleccionar las columnas que se muestran/ocultan y su secuencia de visualización, además de numerosas funciones de datos y formato. También puedes definir vistas adicionales de los datos usando las opciones de gráfico, agrupar por y tabla dinámica.</p>
+            
+            <p>Si deseas guardar tus personalizaciones, selecciona informe, o haz clic en descargar para descargar los datos. Ingresa tu dirección de correo electrónico y el marco de tiempo en suscripción para que los datos te sean enviados regularmente.<p>
+            
+            <p>Para obtener información adicional, haz clic en Ayuda en la parte inferior del menú de Acciones.</p>
+            
+            <p>Haz clic en el botón de Reiniciar para restaurar el informe interactivo a la configuración predeterminada.</p>
+            ```
+    }
+
+    region mantenimiento-de-inventarios (
+        name: Mantenimiento de Inventarios
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT i.invent_id
+                     , i.invent_tsede
+                     , i.invent_tproducto producto_id
+                     , i.invent_pcosto precio_costo
+                     , i.invent_existencia existencia
+                     , i.invent_enventa
+                     , i.invent_apartado
+                     , i.invent_entraslado
+                     , i.invent_consignados
+                     , i.invent_pr1 REFERENCIA1
+                     , i.invent_pr2 REFERENCIA2
+                     , i.invent_pr3 REFERENCIA3
+                     , p.producto_producto
+                     , (select marca_marca from drm_tmarca where marca_id = p.producto_tmarca) producto_marca
+                     , sys.dbms_lob.getlength("PRODUCTO_DESCRI") producto_descri
+                     , (select categoria_categoria from drm_tcategoria where categoria_id = p.producto_tcategoria) producto_categoria
+                    -- , p.producto_activo producto_activo
+                     , i.invent_aplica_dctoven_ves
+                     , i.invent_aplica_dctoven_usd
+                     , i.invent_aplica_gananciaespvp
+                     , p.producto_id AS img
+                      -- Genera un enlace APEX para ver los detalles del producto.
+                     , APEX_UTIL.PREPARE_URL( p_url => 'f?p='
+                                                    || :APP_ID
+                                                    || ':3:'
+                                                    || :APP_SESSION
+                                                    || '::::P3_PRODUCTO_ID:'
+                                                    || p.producto_id
+                       ) AS icon_link
+                      -- Genera una etiqueta <img> con estilo para la imagen del producto si existe.
+                     , DECODE(NVL(DBMS_LOB.GETLENGTH(p.producto_image), 0), 0, NULL,
+                         '<img alt="' || p.producto_producto || '" ' ||
+                         'title="' || p.producto_producto || '" ' ||
+                         'style="border: 4px solid #CCC; -moz-border-radius: 4px; -webkit-border-radius: 4px;" ' ||
+                         'src="' || APEX_UTIL.GET_BLOB_FILE_SRC('P3_PRODUCTO_IMAGE', p.producto_id) || '" ' ||
+                         'height="75" width="75" />'
+                       ) AS detail_img
+                     -- Obtiene la URL de la imagen del producto sin estilos.
+                     , DECODE(NVL(DBMS_LOB.GETLENGTH(p.producto_image), 0), 0, NULL,
+                         APEX_UTIL.GET_BLOB_FILE_SRC('P3_PRODUCTO_IMAGE', p.producto_id)
+                       ) AS detail_img_no_style
+                     , invent_promocion
+                  FROM drm_tproducto p
+                     , drm_tinvent i
+                 WHERE p.producto_id = i.invent_tproducto
+                  -- AND i.invent_tsede = DECODE(drm_qsysapp.is_super_administrator(:APP_USER),TRUE,i.invent_tsede, drm_qsysapp.user_sede(:APP_USER))
+                   AND i.invent_tsede = DECODE(drm_qsysapp.is_super_administrator(:APP_USER),TRUE,i.invent_tsede, 
+                                               DECODE(drm_qsysapp.is_sub_gerente(:APP_USER),TRUE, i.invent_tsede, 
+                                                      DECODE(drm_qsysapp.is_developer(:APP_USER),TRUE, i.invent_tsede, drm_qsysapp.user_sede(:APP_USER))))
+                 ;
+                
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: IR_MAN_INV
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No se encontraron datos.
+            whenMoreDataFound: El número máximo de registros de este reporte es #MAX_ROW_COUNT# rows.  Por favor aplique un filtro para reducir el número de registros.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+            chart: false
+            flashback: false
+            savePublicReport: true
+        }
+        download {
+            formats: [
+                csv
+                excel
+                pdf
+            ]
+        }
+        iconView {
+            show: true
+            columnsPerRow: 5
+            linkColumn: ICON_LINK
+            imageSourceColumn: DETAIL_IMG_NO_STYLE
+            labelColumn: PRODUCTO_PRODUCTO
+            imageAttributes: width="300"; height="300"
+        }
+        detailView {
+            show: true
+            beforeRows:
+                ```html
+                <style>
+                    table.apexir_WORKSHEET_CUSTOM { 
+                       border: none !important; 
+                       box-shadow: none; 
+                       -moz-box-shadow: none; 
+                       -webkit-box-shadow: none;}
+                
+                    .apexir_WORKSHEET_DATA td {
+                     border-bottom: none !important;}
+                
+                    table.reportDetail td {
+                       padding: 2px 4px !important;
+                       border: none !important;
+                       font: 11px/16px Arial, sans-serif;}
+                
+                    table.reportDetail td.separator {
+                       background: #F0F0F0 !important;
+                       padding: 0 !important;
+                       height: 1px !important;
+                       padding: 0;
+                       line-height: 2px !important;
+                       overflow: hidden;}
+                
+                    table.reportDetail td h1 {margin: 0 !important}
+                
+                    table.reportDetail td img {
+                       margin-top: 8px; 
+                       border: 4px solid #CCC; 
+                       -moz-border-radius: 4px; 
+                       -webkit-border-radius: 4px;}
+                </style>
+                <table class="reportDetail">
+                ```
+            forEachRow:
+                ```html
+                <tr>
+                   <td rowspan="5" valign="top"><img width="75" height="75" src="#DETAIL_IMG_NO_STYLE#"></td>
+                   <td colspan="6"><h1><a href="#ICON_LINK#"><strong>#PRODUCTO_PRODUCTO#</strong></a></h1></td>
+                </tr>
+                <tr>
+                   <td><strong>#PRODUCTO_CATEGORIA_LABEL#:</strong></td><td>#PRODUCTO_CATEGORIA#</td>
+                   <td><strong>#PRODUCTO_ACTIVO_LABEL#:</strong></td><td>#PRODUCTO_ACTIVO#</td>
+                   <td><strong>#VENDIDO_ULTIMA_VEZ_LABEL#:</strong></td><td>#VENDIDO_ULTIMA_VEZ#</td>
+                </tr>
+                <tr>
+                   <td align="left"><strong>#PRODUCTO_DESCRI_LABEL#:</strong></td>
+                   <td colspan="5">#PRODUCTO_DESCRI#</td>
+                </tr>
+                <tr>
+                   <td style="padding-bottom: 0px;"><strong>#LIST_PRICE_LABEL#</strong></td>
+                   <td style="padding-bottom: 0px;"><strong>#UNITS_LABEL#</strong></td>
+                   <td style="padding-bottom: 0px;"><strong>#SALES_LABEL#</strong></td>
+                   <td style="padding-bottom: 0px;"><strong>#CUSTOMERS_LABEL#</strong></td>
+                </tr>
+                <tr>
+                   <td style="padding-top: 0px;">#LIST_PRICE#</td>
+                   <td style="padding-top: 0px;">#UNITS#</td>
+                   <td style="padding-top: 0px;">#SALES#</td>
+                   <td style="padding-top: 0px;">#CUSTOMERS#</td>
+                </tr>
+                <tr>
+                   <td colspan="7" class="separator"></td>
+                </tr>
+                ```
+            afterRows: </table>
+        }
+        advanced {
+            savedReportMappingIdentifier: 87723633827839475
+        }
+
+        column DETAIL_IMG (
+            type: plainText
+            heading {
+                heading: Detail Img
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column DETAIL_IMG_NO_STYLE (
+            type: hidden
+            heading {
+                heading: Detail Img No Style
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column EXISTENCIA (
+            type: plainText
+            heading {
+                heading: Existencia
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AM
+            }
+        )
+
+        column ICON_LINK (
+            type: hidden
+            heading {
+                heading: Icon Link
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column IMG (
+            type: hidden
+            heading {
+                heading: Img
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column INVENT_APARTADO (
+            type: plainText
+            heading {
+                heading: Apartado
+                alignment: center
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AV
+            }
+        )
+
+        column INVENT_APLICA_DCTOVEN_USD (
+            type: plainText
+            heading {
+                heading: Aplica Descuento Usd
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AZ
+            }
+        )
+
+        column INVENT_APLICA_DCTOVEN_VES (
+            type: plainText
+            heading {
+                heading: Aplica Descuento Ves
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AY
+            }
+        )
+
+        column INVENT_APLICA_GANANCIAESPVP (
+            type: plainText
+            heading {
+                heading: Aplica Ganancia como PVP
+            }
+            layout {
+                sequence: 240
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BA
+            }
+        )
+
+        column INVENT_CONSIGNADOS (
+            type: plainText
+            heading {
+                heading: Consignados
+                alignment: center
+            }
+            layout {
+                sequence: 210
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BB
+            }
+        )
+
+        column INVENT_ENTRASLADO (
+            type: plainText
+            heading {
+                heading: En Traslado
+                alignment: center
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AW
+            }
+        )
+
+        column INVENT_ENVENTA (
+            type: plainText
+            heading {
+                heading: En Venta
+                alignment: center
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AU
+            }
+        )
+
+        column INVENT_ID (
+            type: hidden
+            heading {
+                heading: Invent Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AK
+            }
+        )
+
+        column INVENT_PROMOCION (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Promoción ?
+                alignment: center
+            }
+            lov {
+                lov: @drm-activo-lov
+            }
+            layout {
+                sequence: 170
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AS
+            }
+        )
+
+        column INVENT_TSEDE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Sede
+                alignment: end
+            }
+            lov {
+                lov: @drm-tsede-sede-sede
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AL
+            }
+        )
+
+        column PRECIO_COSTO (
+            type: plainText
+            heading {
+                heading: Precio Costo
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BG
+            }
+        )
+
+        column PRODUCTO_CATEGORIA (
+            type: plainText
+            heading {
+                heading: Categoria
+                alternativeLabel: Categoría
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column PRODUCTO_DESCRI (
+            type: hidden
+            heading {
+                heading: Producto Descri
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        column PRODUCTO_ID (
+            type: plainText
+            heading {
+                heading: Producto ID
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column PRODUCTO_MARCA (
+            type: plainText
+            heading {
+                heading: Marca
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AR
+            }
+        )
+
+        column PRODUCTO_PRODUCTO (
+            type: link
+            heading {
+                heading: Descripción Producto
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            link {
+                target: {
+                    page: 18
+                    items: {
+                        P18_INVENT_ID: #INVENT_ID#
+                        P18_INVENT_TPRODUCTO: #PRODUCTO_ID#
+                    }
+                    clearCache: 18
+                }
+                linkText: #PRODUCTO_PRODUCTO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column REFERENCIA1 (
+            type: plainText
+            heading {
+                heading: Precio<br>Normal ($)
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AN
+            }
+            security {
+                authorizationScheme: @drm-rol-sedeadmin
+            }
+        )
+
+        column REFERENCIA2 (
+            type: plainText
+            heading {
+                heading: Precio<br>Mayorista ($)
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AO
+            }
+            security {
+                authorizationScheme: @drm-rol-sedeadmin
+            }
+        )
+
+        column REFERENCIA3 (
+            type: plainText
+            heading {
+                heading: Precio<br>Especial/Promoción ($)
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AP
+            }
+            security {
+                authorizationScheme: @drm-rol-sedeadmin
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Mantenimiento de Inventarios
+        }
+
+        savedReport 424928 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DETAIL_IMG (
+                sequence: 12
+            )
+
+            displayColumn EXISTENCIA (
+                sequence: 7
+            )
+
+            displayColumn INVENT_APARTADO (
+                sequence: 10
+            )
+
+            displayColumn INVENT_CONSIGNADOS (
+                sequence: 8
+            )
+
+            displayColumn INVENT_ENTRASLADO (
+                sequence: 11
+            )
+
+            displayColumn INVENT_ENVENTA (
+                sequence: 9
+            )
+
+            displayColumn INVENT_PROMOCION (
+                sequence: 13
+            )
+
+            displayColumn INVENT_TSEDE (
+                sequence: 1
+            )
+
+            displayColumn PRODUCTO_CATEGORIA (
+                sequence: 2
+            )
+
+            displayColumn PRODUCTO_ID (
+                sequence: 3
+            )
+
+            displayColumn PRODUCTO_MARCA (
+                sequence: 5
+            )
+
+            displayColumn PRODUCTO_PRODUCTO (
+                sequence: 4
+            )
+
+            displayColumn REFERENCIA1 (
+                sequence: 6
+            )
+
+            sort (
+                column: PRODUCTO_PRODUCTO
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: PRODUCTO_TCATEGORIA
+                sort {
+                    sequence: 2
+                }
+            )
+
+            controlBreak (
+                column: INVENT_TSEDE
+                layout {
+                    sequence: 1
+                }
+            )
+
+            highlight ir-condition (
+                name: Existencia Cero
+                condition {
+                    column: EXISTENCIA
+                    value: 0
+                }
+                colors {
+                    background: #fac9d0
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+            highlight ir-condition-2 (
+                name: Producto está en Promoción
+                condition {
+                    column: INVENT_PROMOCION
+                    value: SI
+                }
+                highlight {
+                    type: cell
+                }
+                colors {
+                    background: #fee695
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+        )
+
+        savedReport productos-bloqueados-en-venta (
+            visibility: alternativeDefault
+            name: Productos Bloqueados en Venta
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DETAIL_IMG (
+                sequence: 12
+            )
+
+            displayColumn EXISTENCIA (
+                sequence: 7
+            )
+
+            displayColumn INVENT_APARTADO (
+                sequence: 10
+            )
+
+            displayColumn INVENT_CONSIGNADOS (
+                sequence: 8
+            )
+
+            displayColumn INVENT_ENTRASLADO (
+                sequence: 11
+            )
+
+            displayColumn INVENT_ENVENTA (
+                sequence: 9
+            )
+
+            displayColumn INVENT_PROMOCION (
+                sequence: 13
+            )
+
+            displayColumn INVENT_TSEDE (
+                sequence: 1
+            )
+
+            displayColumn PRODUCTO_CATEGORIA (
+                sequence: 2
+            )
+
+            displayColumn PRODUCTO_ID (
+                sequence: 3
+            )
+
+            displayColumn PRODUCTO_MARCA (
+                sequence: 5
+            )
+
+            displayColumn PRODUCTO_PRODUCTO (
+                sequence: 4
+            )
+
+            displayColumn REFERENCIA1 (
+                sequence: 6
+            )
+
+            sort (
+                column: PRODUCTO_PRODUCTO
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: PRODUCTO_TCATEGORIA
+                sort {
+                    sequence: 2
+                }
+            )
+
+            filter ir-condition-3 (
+                column: INVENT_ENVENTA
+                operator: >=
+                value: 0
+            )
+
+            controlBreak (
+                column: INVENT_TSEDE
+                layout {
+                    sequence: 1
+                }
+            )
+
+            highlight ir-condition (
+                name: Existencia Cero
+                condition {
+                    column: EXISTENCIA
+                    value: 0
+                }
+                colors {
+                    background: #fac9d0
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+            highlight ir-condition-2 (
+                name: Producto está en Promoción
+                condition {
+                    column: INVENT_PROMOCION
+                    value: SI
+                }
+                highlight {
+                    type: cell
+                }
+                colors {
+                    background: #fee695
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+        )
+
+    )
+
+    button mantenimiento-ligero (
+        buttonName: Mantenimiento_Ligero
+        label: Mantenimiento Ligero
+        layout {
+            sequence: 10
+            region: @mantenimiento-de-inventarios
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--primary
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 8111
+                clearCache: 8111
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    button monitor-inventario (
+        buttonName: Monitor_Inventario
+        label: Monitor Inventario
+        layout {
+            sequence: 20
+            region: @mantenimiento-de-inventarios
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--primary
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 8112
+                clearCache: 8112
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    button refrescar (
+        buttonName: Refrescar
+        label: Refrescar
+        layout {
+            sequence: 10
+            region: @mantenimiento-de-inventarios
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @mantenimiento-de-inventarios
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 60
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @mantenimiento-de-inventarios
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @mantenimiento-de-inventarios
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-busqueda (
+        name: Refrescar Busqueda
+        execution {
+            sequence: 20
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P811_BUSCAR
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @mantenimiento-de-inventarios
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,17 @@
+/* Estilo para la fila de totales del Interactive Report */
+.a-GV-aggregate--SUM{
+    /* Hacer el texto negrita */
+     font-weight: bold; 
+    /* Cambiar el color de la fuente */
+    color: #688261;
+}
+/* .a-IRR-aggregate { */
+.is-grandTotal{
+    /* Cambiar el color de fondo a un azul claro */
+    /* background-color: #e00d1e; */
+    /* Hacer el texto negrita */
+    font-weight: bold;
+    /* Cambiar el color de la fuente */
+    color: #1c29b8;
+}
+/* a-GV-row is-aggregate a-GV-aggregate--SUM is-grandTotal */

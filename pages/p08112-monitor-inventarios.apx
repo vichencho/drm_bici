@@ -1,0 +1,794 @@
+page 8112 (
+    name: Monitor Inventarios
+    alias: MONITOR-INVENTARIOS
+    title: Monitor Inventarios
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region monitor-inventarios (
+        name: Monitor Inventarios
+        title: Monitor Inventarios
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select PRODUCTO_ID
+                     , ip.PRODUCTO_PRODUCTO
+                     , (select marca_marca 
+                          from drm_tmarca m
+                             , drm_tproducto p
+                         where p.producto_id = ip.producto_id
+                           and p.producto_tmarca = m.marca_id
+                       ) as marca
+                     , NVL(TO_CHAR(INVENT_ID_VR), 'No Existe') INVENT_ID_VR
+                     , INVENT_PCOSTO_VR
+                     , INVENT_PR1_VR
+                     , INVENT_EXISTENCIA_VR
+                     , CONTEO_VENTAS_VR
+                     , NVL(TO_CHAR(INVENT_ID_LA), 'No Existe') INVENT_ID_LA
+                     , INVENT_PCOSTO_LA
+                     , INVENT_PR1_LA
+                     , INVENT_EXISTENCIA_LA
+                     , CONTEO_VENTAS_LA
+                     , NVL(TO_CHAR(INVENT_ID_LV), 'No Existe') INVENT_ID_LV
+                     , INVENT_PCOSTO_LV
+                     , INVENT_PR1_LV
+                     , INVENT_EXISTENCIA_LV
+                     , CONTEO_VENTAS_LV
+                     , NVL(TO_CHAR(INVENT_ID_LV), 'No Existe') INVENT_ID_EE
+                     , INVENT_PCOSTO_EE
+                     , INVENT_PR1_EE
+                     , INVENT_EXISTENCIA_EE
+                     , CONTEO_VENTAS_EE  
+                  from drm_vinvent_monitor_pivot ip
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+            savePublicReport: true
+        }
+        advanced {
+            savedReportMappingIdentifier: 94048778312641534
+        }
+
+        column CONTEO_VENTAS_EE (
+            type: plainText
+            heading {
+                heading: Conteo Ventas EE
+                alignment: end
+            }
+            layout {
+                sequence: 212
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column CONTEO_VENTAS_LA (
+            type: plainText
+            heading {
+                heading: Conteo Ventas LA
+                alignment: center
+            }
+            layout {
+                sequence: 112
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column CONTEO_VENTAS_LV (
+            type: plainText
+            heading {
+                heading: Conteo Ventas LV
+                alignment: center
+            }
+            layout {
+                sequence: 162
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column CONTEO_VENTAS_VR (
+            type: plainText
+            heading {
+                heading: Conteo Ventas VR
+                alignment: end
+            }
+            layout {
+                sequence: 52
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column INVENT_EXISTENCIA_EE (
+            type: plainText
+            heading {
+                heading: Existencia EE
+                alignment: end
+            }
+            layout {
+                sequence: 202
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column INVENT_EXISTENCIA_LA (
+            type: link
+            heading {
+                heading: Existencia LA
+                alignment: center
+            }
+            layout {
+                sequence: 102
+                columnAlignment: end
+            }
+            link {
+                target: {
+                    page: 18
+                    items: {
+                        P18_INVENT_ID: #INVENT_ID_LA#
+                    }
+                    clearCache: 18
+                }
+                linkText: #INVENT_EXISTENCIA_LA#
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column INVENT_EXISTENCIA_LV (
+            type: link
+            heading {
+                heading: Existencia LV
+                alignment: center
+            }
+            layout {
+                sequence: 152
+                columnAlignment: end
+            }
+            link {
+                target: {
+                    page: 18
+                    items: {
+                        P18_INVENT_ID: #INVENT_ID_LV#
+                    }
+                    clearCache: 18
+                }
+                linkText: #INVENT_EXISTENCIA_LV#
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column INVENT_EXISTENCIA_VR (
+            type: link
+            heading {
+                heading: Existencia VR
+                alignment: center
+            }
+            layout {
+                sequence: 42
+                columnAlignment: end
+            }
+            link {
+                target: {
+                    page: 18
+                    items: {
+                        P18_INVENT_ID: #INVENT_ID_VR#
+                    }
+                    clearCache: 18
+                }
+                linkText: #INVENT_EXISTENCIA_VR#
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column INVENT_ID_EE (
+            type: plainText
+            heading {
+                heading: Invent Id LE
+            }
+            layout {
+                sequence: 172
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column INVENT_ID_LA (
+            type: plainText
+            heading {
+                heading: Invent Id LA
+                alignment: center
+            }
+            layout {
+                sequence: 72
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column INVENT_ID_LV (
+            type: plainText
+            heading {
+                heading: Invent Id LV
+                alignment: center
+            }
+            layout {
+                sequence: 122
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column INVENT_ID_VR (
+            type: plainText
+            heading {
+                heading: Invent Id VR
+                alignment: center
+            }
+            layout {
+                sequence: 62
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column INVENT_PCOSTO_EE (
+            type: plainText
+            heading {
+                heading: Precio Costo EE
+                alignment: end
+            }
+            layout {
+                sequence: 182
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column INVENT_PCOSTO_LA (
+            type: plainText
+            heading {
+                heading: Precio Costo LA
+                alignment: center
+            }
+            layout {
+                sequence: 82
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column INVENT_PCOSTO_LV (
+            type: plainText
+            heading {
+                heading: Precio Costo LV
+                alignment: center
+            }
+            layout {
+                sequence: 132
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column INVENT_PCOSTO_VR (
+            type: plainText
+            heading {
+                heading: Precio Costo VR
+                alignment: center
+            }
+            layout {
+                sequence: 22
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column INVENT_PR1_EE (
+            type: plainText
+            heading {
+                heading: PVP USD EE
+                alignment: end
+            }
+            layout {
+                sequence: 192
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column INVENT_PR1_LA (
+            type: plainText
+            heading {
+                heading: PVP USD LA
+                alignment: center
+            }
+            layout {
+                sequence: 92
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column INVENT_PR1_LV (
+            type: plainText
+            heading {
+                heading: PVP USD LV
+                alignment: center
+            }
+            layout {
+                sequence: 142
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column INVENT_PR1_VR (
+            type: plainText
+            heading {
+                heading: PVP USD VR
+                alignment: center
+            }
+            layout {
+                sequence: 32
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column MARCA (
+            type: plainText
+            heading {
+                heading: Marca
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column PRODUCTO_ID (
+            type: link
+            heading {
+                heading: Producto ID
+                alignment: center
+            }
+            layout {
+                sequence: 1
+                columnAlignment: end
+            }
+            link {
+                target: {
+                    page: 3
+                    items: {
+                        P3_PRODUCTO_ID: #PRODUCTO_ID#
+                    }
+                    clearCache: 3
+                }
+                linkText: #PRODUCTO_ID#
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column PRODUCTO_PRODUCTO (
+            type: plainText
+            heading {
+                heading: Producto
+                alignment: center
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Monitor Inventarios
+        }
+
+        savedReport 940564 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CONTEO_VENTAS_EE (
+                sequence: 23
+            )
+
+            displayColumn CONTEO_VENTAS_LA (
+                sequence: 13
+            )
+
+            displayColumn CONTEO_VENTAS_LV (
+                sequence: 18
+            )
+
+            displayColumn CONTEO_VENTAS_VR (
+                sequence: 8
+            )
+
+            displayColumn INVENT_EXISTENCIA_EE (
+                sequence: 22
+            )
+
+            displayColumn INVENT_EXISTENCIA_LA (
+                sequence: 12
+            )
+
+            displayColumn INVENT_EXISTENCIA_LV (
+                sequence: 17
+            )
+
+            displayColumn INVENT_EXISTENCIA_VR (
+                sequence: 7
+            )
+
+            displayColumn INVENT_ID_EE (
+                sequence: 19
+            )
+
+            displayColumn INVENT_ID_LA (
+                sequence: 9
+            )
+
+            displayColumn INVENT_ID_LV (
+                sequence: 14
+            )
+
+            displayColumn INVENT_ID_VR (
+                sequence: 4
+            )
+
+            displayColumn INVENT_PCOSTO_EE (
+                sequence: 20
+            )
+
+            displayColumn INVENT_PCOSTO_LA (
+                sequence: 10
+            )
+
+            displayColumn INVENT_PCOSTO_LV (
+                sequence: 15
+            )
+
+            displayColumn INVENT_PCOSTO_VR (
+                sequence: 5
+            )
+
+            displayColumn INVENT_PR1_EE (
+                sequence: 21
+            )
+
+            displayColumn INVENT_PR1_LA (
+                sequence: 11
+            )
+
+            displayColumn INVENT_PR1_LV (
+                sequence: 16
+            )
+
+            displayColumn INVENT_PR1_VR (
+                sequence: 6
+            )
+
+            displayColumn MARCA (
+                sequence: 3
+            )
+
+            displayColumn PRODUCTO_ID (
+                sequence: 1
+            )
+
+            displayColumn PRODUCTO_PRODUCTO (
+                sequence: 2
+            )
+
+            sort (
+                column: CONTEO_VENTAS_VR
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+        )
+
+        savedReport 942369 (
+            visibility: alternativeDefault
+            name: No Existen en Sedes
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CONTEO_VENTAS_LA (
+                sequence: 13
+            )
+
+            displayColumn CONTEO_VENTAS_LV (
+                sequence: 18
+            )
+
+            displayColumn CONTEO_VENTAS_VR (
+                sequence: 8
+            )
+
+            displayColumn INVENT_EXISTENCIA_LA (
+                sequence: 12
+            )
+
+            displayColumn INVENT_EXISTENCIA_LV (
+                sequence: 17
+            )
+
+            displayColumn INVENT_EXISTENCIA_VR (
+                sequence: 7
+            )
+
+            displayColumn INVENT_ID_LA (
+                sequence: 9
+            )
+
+            displayColumn INVENT_ID_LV (
+                sequence: 14
+            )
+
+            displayColumn INVENT_ID_VR (
+                sequence: 4
+            )
+
+            displayColumn INVENT_PCOSTO_LA (
+                sequence: 10
+            )
+
+            displayColumn INVENT_PCOSTO_LV (
+                sequence: 15
+            )
+
+            displayColumn INVENT_PCOSTO_VR (
+                sequence: 5
+            )
+
+            displayColumn INVENT_PR1_LA (
+                sequence: 11
+            )
+
+            displayColumn INVENT_PR1_LV (
+                sequence: 16
+            )
+
+            displayColumn INVENT_PR1_VR (
+                sequence: 6
+            )
+
+            displayColumn MARCA (
+                sequence: 3
+            )
+
+            displayColumn PRODUCTO_ID (
+                sequence: 1
+            )
+
+            displayColumn PRODUCTO_PRODUCTO (
+                sequence: 2
+            )
+
+            filter ir-condition (
+                column: INVENT_ID_LA
+                operator: like
+                value: No Existe
+            )
+
+            filter ir-condition-2 (
+                column: INVENT_ID_LV
+                operator: like
+                value: No Existe
+            )
+
+            filter ir-condition-3 (
+                column: INVENT_ID_VR
+                operator: like
+                value: No Existe
+            )
+
+        )
+
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @monitor-inventarios
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @monitor-inventarios
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

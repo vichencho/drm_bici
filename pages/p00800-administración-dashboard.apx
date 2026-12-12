@@ -1,0 +1,2272 @@
+page 800 (
+    name: Administración (Dashboard)
+    alias: ADMINISTRACIÓN-DASHBOARD
+    title: Administración (Dashboard)
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        executeWhenPageLoads:
+            ```javascript-browser
+            // Mejorar la visualización del calendario de ventas
+            function customizeCalendarDisplay() {
+                // Esperar a que el calendario se renderice
+                setTimeout(function() {
+                    // Buscar todos los eventos del calendario
+                    apex.jQuery('.fc-event').each(function() {
+                        var $event = apex.jQuery(this);
+                        var title = $event.find('.fc-title').text();
+                        var description = $event.attr('data-description') || '';
+                        
+                        // Restructurar el contenido
+                        $event.html(
+                            '<div class="calendar-day-sales" title="' + description.replace(/"/g, '&quot;') + '">' +
+                                '<span class="sales-count">' + title + '</span>' +
+                                '<span class="sales-label">productos</span>' +
+                            '</div>'
+                        );
+                    });
+                    
+                    // Agregar tooltips mejorados
+                    initCustomTooltips();
+                    
+                }, 500);
+            }
+            ```
+    }
+    css {
+        inline:
+            ```css
+            /* Estilos para el calendario de ventas */
+            .calendar-day-sales {
+                padding: 8px;
+                text-align: left;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                min-height: 60px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            
+            .calendar-day-sales:hover {
+                transform: scale(1.05);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            }
+            
+            .sales-count {
+                font-size: 14px;
+                display: block;
+                margin-bottom: 4px;
+            }
+            
+            .sales-label {
+                font-size: 11px;
+                opacity: 0.9;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            
+            /* Colores según volumen */
+            .color-high .calendar-day-sales {
+                background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            }
+            
+            .color-medium .calendar-day-sales {
+                background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            }
+            
+            .color-low .calendar-day-sales {
+                background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            }
+            
+            /* Mejorar tooltip nativo */
+            .calendar-day-sales[title]:hover::after {
+                content: attr(title);
+                position: absolute;
+                bottom: 100%;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0,0,0,0.9);
+                color: white;
+                padding: 12px 16px;
+                border-radius: 6px;
+                white-space: pre-line;
+                font-size: 13px;
+                z-index: 1000;
+                min-width: 250px;
+                max-width: 400px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                line-height: 1.4;
+            }
+            
+            /* Días sin ventas */
+            .t-Region-body .fc-day:not(:has(.calendar-day-sales)) {
+                background-color: #f8f9fa;
+                opacity: 0.6;
+            }
+            
+            /* Responsive */
+            @media (max-width: 768px) {
+                .sales-count {
+                    font-size: 18px;
+                }
+                
+                .calendar-day-sales {
+                    min-height: 50px;
+                    padding: 6px;
+                }
+            }
+            
+            /* ////////////////////////////////////////// */
+            
+            /* Paleta de Azules Equilibrados y Suaves para KPI Cards */
+            
+            
+            /* Card 2: Azul Pizarra / Slate (Costo Total) */
+            .kpi-card-1 {
+                background-color: #f1f5f9 !important;
+                border-left: 5px solid #475569 !important;
+            }
+            .kpi-card-1 .a-CardView-icon {
+                color: #475569 !important;
+                background-color: #e2e8f0 !important;
+            }
+            
+            /* Card 1: Azul Cobalto Suave (Venta Total) */
+            .kpi-card-2 {
+                background-color: #e6ebf0 !important;
+                border-left: 5px solid #2b6cb0 !important;
+            }
+            .kpi-card-2 .a-CardView-icon {
+                color: #2b6099 !important;
+                background-color: #e2e8f0 !important;
+            }
+            
+            /* Card 3: Azul Océano / Teal (Ganancia Proyectada) */
+            .kpi-card-3 {
+                background-color: #f0fdfa !important;
+                border-left: 5px solid #0d9488 !important;
+            }
+            .kpi-card-3 .a-CardView-icon {
+                color: #0d9488 !important;
+                background-color: #ccfbf1 !important;
+            }
+            
+            /* Card 4: Azul Acero / Sky (Margen Promedio) */
+            .kpi-card-4 {
+                background-color: #f0f9ff !important;
+                border-left: 5px solid #0284c7 !important;
+            }
+            .kpi-card-4 .a-CardView-icon {
+                color: #0284c7 !important;
+                background-color: #e0f2fe !important;
+            }
+            
+            /* Estilo unificado para los títulos y números */
+            .a-CardView-title {
+                color: #1e293b !important;
+                font-weight: 600 !important;
+            }
+            
+            /* ////////////////////////////////////////// */
+            
+            /* Elevación y bordes redondeados para KPI Cards */
+            .a-CardView-item {
+                border-radius: 12px !important;
+                overflow: hidden;
+                transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+            }
+            
+            /* Efecto Hover (al pasar el cursor) */
+            .a-CardView-item:hover {
+                transform: translateY(-3px) !important;
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04) !important;
+            }
+            
+            /* Estilo para el contenedor del ícono dentro de la card */
+            .a-CardView-icon {
+                border-radius: 8px !important;
+                padding: 8px !important;
+            }
+            
+            /* ////////////////////////////////////////// */
+            
+            /* Centrado y alineación general del cuerpo de las tarjetas */
+            .a-CardView-mainContent,
+            .a-CardView-value {
+                text-align: center !important;
+                justify-content: center !important;
+                display: flex !important;
+                align-items: center !important;
+                font-size: 1.20rem !important;
+                font-weight: 800 !important;
+                margin: 8px 0 !important;
+                color: #536f8f !important;
+            }
+            
+            
+            /* Centrar también los subtítulos para mantener la simetría */
+            .a-CardView-subTitle {
+                text-align: center !important;
+                display: block !important;
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @drm-rol-superadmin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region calendario-de-ventas (
+        name: Calendario de Ventas Productos
+        type: calendar
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                    fecha_grupo,
+                    total_productos || ' Artículos en ' || total_ordenes || ' Órdenes' AS titulo_celda,
+                    -- Generamos una lista con etiquetas HTML para salto de línea <br>
+                    /*'<b>Detalle de Productos:</b><br>' || 
+                    LISTAGG('• ' || resumen_formateado, '<br>') WITHIN GROUP (ORDER BY producto_desc) AS tooltip_detalle */
+                    '<b>Redirecciones:</b><br>' || 
+                    'Click sobre el titulo de Celda a Vista detalle reducida<br>' ||
+                    'Click fuera del titulo de Celda a Vista detalle expandida por sede<br>'
+                    AS tooltip_detalle
+                FROM (
+                    -- Nivel 2: Agrupamos estrictamente por descripción para consolidar cantidades
+                    SELECT 
+                        fecha_grupo,
+                        total_ordenes,
+                        total_productos,
+                        PRODUCTO_PRODUCTO AS producto_desc,
+                        SUM(cantidad_linea) || ' ' || PRODUCTO_PRODUCTO AS resumen_formateado
+                    FROM (
+                        -- Nivel 1: Datos base y totales analíticos por día
+                        SELECT 
+                            TO_DATE(TO_CHAR(TRUNC(ORDEN_FECHA), 'DD/MM/YYYY'), 'DD/MM/YYYY')  AS FECHA_GRUPO,
+                            --TRUNC(ORDEN_FECHA) AS fecha_grupo,
+                            ORDENINVENT_TORDEN,
+                            PRODUCTO_PRODUCTO,
+                            CANTIDAD AS cantidad_linea,
+                            COUNT(DISTINCT ORDENINVENT_TORDEN) OVER(PARTITION BY TRUNC(ORDEN_FECHA)) AS total_ordenes,
+                            SUM(CANTIDAD) OVER(PARTITION BY TRUNC(ORDEN_FECHA)) AS total_productos
+                        FROM DRM_VORDEN_INVENT_DETALLE
+                       WHERE sede_id = DECODE(:P800_SEDE_10, 999, sede_id, :P800_SEDE_10) 
+                    )
+                    GROUP BY 
+                        fecha_grupo, 
+                        total_ordenes, 
+                        total_productos, 
+                        PRODUCTO_PRODUCTO
+                )
+                GROUP BY 
+                    fecha_grupo, 
+                    total_productos, 
+                    total_ordenes;    
+                ```
+            pageItemsToSubmit: P800_SEDE_10
+        }
+        layout {
+            sequence: 150
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        settings {
+            displayColumn: TITULO_CELDA
+            startDateColumn: FECHA_GRUPO
+            endDateColumn: FECHA_GRUPO
+            pkColumn: FECHA_GRUPO
+            supplementalInfo:
+                ```html
+                <div class="calendar-day-sales" title="#TOOLTIP_TEXT#">
+                    <div class="sales-count">&TOOLTIP_DETALLE!RAW.</div>
+                </div>
+                ```
+            additionalCalendarViews: [
+                list
+                navigation
+            ]
+            createLink: {
+                page: 881
+                items: {
+                    P881_FECHA_START: &APEX$NEW_START_DATE.
+                    P881_FECHA_END: &APEX$NEW_END_DATE.
+                    P881_SEDE: &P800_SEDE_10.
+                }
+                clearCache: 881
+                action: resetRegions
+            }
+            viewEditLink: {
+                page: 880
+                items: {
+                    P880_FECHA: &FECHA_GRUPO.
+                    P880_SEDE: &P800_SEDE_10.
+                }
+                clearCache: 880
+                action: resetRegions
+            }
+        }
+    )
+
+    region calendario-de-ventas_1 (
+        name: Calendario de Ventas Ordenes
+        type: calendar
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                    fecha_grupo,
+                    total_ordenes || ' Órdenes conteniendo ' || total_productos || ' Artículos' AS titulo_celda,
+                    -- Generamos una lista con etiquetas HTML para salto de línea <br>
+                    /*'<b>Detalle de Productos:</b><br>' || 
+                    LISTAGG('• ' || resumen_formateado, '<br>') WITHIN GROUP (ORDER BY producto_desc) AS tooltip_detalle */
+                    '<b>Redirecciones:</b><br>' || 
+                    'Click sobre el titulo de Celda a Resumen 1 de Órdenes<br>' ||
+                    'Click fuera del titulo de Celda a Resumen 2 de Órdenes<br>'
+                    AS tooltip_detalle
+                FROM (
+                    -- Nivel 2: Agrupamos estrictamente por descripción para consolidar cantidades
+                    SELECT 
+                        fecha_grupo,
+                        total_ordenes,
+                        total_productos,
+                        PRODUCTO_PRODUCTO AS producto_desc,
+                        SUM(cantidad_linea) || ' ' || PRODUCTO_PRODUCTO AS resumen_formateado
+                    FROM (
+                        -- Nivel 1: Datos base y totales analíticos por día
+                        SELECT 
+                            TO_DATE(TO_CHAR(TRUNC(ORDEN_FECHA), 'DD/MM/YYYY'), 'DD/MM/YYYY')  AS FECHA_GRUPO,
+                            --TRUNC(ORDEN_FECHA) AS fecha_grupo,
+                            ORDENINVENT_TORDEN,
+                            PRODUCTO_PRODUCTO,
+                            CANTIDAD AS cantidad_linea,
+                            COUNT(DISTINCT ORDENINVENT_TORDEN) OVER(PARTITION BY TRUNC(ORDEN_FECHA)) AS total_ordenes,
+                            SUM(CANTIDAD) OVER(PARTITION BY TRUNC(ORDEN_FECHA)) AS total_productos
+                        FROM DRM_VORDEN_INVENT_DETALLE
+                       WHERE sede_id = DECODE(:P800_SEDE_11, 999, sede_id, :P800_SEDE_11) 
+                    )
+                    GROUP BY 
+                        fecha_grupo, 
+                        total_ordenes, 
+                        total_productos, 
+                        PRODUCTO_PRODUCTO
+                )
+                GROUP BY 
+                    fecha_grupo, 
+                    total_productos, 
+                    total_ordenes    
+                ;
+                ```
+            pageItemsToSubmit: P800_SEDE_11
+        }
+        layout {
+            sequence: 160
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        settings {
+            displayColumn: TITULO_CELDA
+            startDateColumn: FECHA_GRUPO
+            endDateColumn: FECHA_GRUPO
+            pkColumn: FECHA_GRUPO
+            supplementalInfo:
+                ```html
+                <div class="calendar-day-sales" title="#TOOLTIP_TEXT#">
+                    <div class="sales-count">&TOOLTIP_DETALLE!RAW.</div>
+                </div>
+                ```
+            additionalCalendarViews: [
+                list
+                navigation
+            ]
+            createLink: {
+                page: 891
+                items: {
+                    P891_FECHA: &APEX$NEW_END_DATE.
+                    P891_SEDE: &P800_SEDE_11.
+                }
+                clearCache: 891
+                action: resetRegions
+            }
+            viewEditLink: {
+                page: 892
+                items: {
+                    P892_FECHA: &FECHA_GRUPO.
+                    P892_SEDE: &P800_SEDE_11.
+                }
+                clearCache: 892
+            }
+        }
+    )
+
+    region comparativa-ves-vs-usd-barras-apiladas (
+        name: Comparativa VES vs USD (Barras Apiladas)
+        title: Comparativa VES (equiv. $) vs USD por Día
+        type: chart
+        layout {
+            sequence: 80
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chartAppearance {
+            stack: true
+            stackLabel: true
+            fontStyle: italic
+            fontSize: 10
+            fontColor: #6a2c36
+        }
+        chartLayout {
+            height: 410
+        }
+        settings {
+            zoomAndScroll: delayed
+        }
+        legend {
+            fontColor: #000000
+        }
+
+        series ventas-totales-ves (
+            name: Ventas Totales VES
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT TO_CHAR(orden_fecha_corta, 'DD/MM/YY') AS label
+                         , 'Ventas en Bs (equiv. USD)' AS series
+                         , SUM(ves_equivale_usd) AS value
+                         , '#4a75c0' AS CUSTOM_COLOR
+                    FROM (
+                            SELECT TRUNC(orden_fecha) AS orden_fecha_corta
+                                 , NVL(ves_equivale_usd, 0) AS ves_equivale_usd
+                              FROM drm_vordenes_consolidada
+                             WHERE sede_id = DECODE(:P800_SEDE_5, 999, sede_id, :P800_SEDE_5)
+                               AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                               AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                           )
+                    GROUP BY orden_fecha_corta
+                    UNION ALL
+                    SELECT TO_CHAR(orden_fecha_corta, 'DD/MM/YY')
+                         , 'Ventas en USD'
+                         , SUM(monto_total_usd)
+                         , '#1c8000' AS CUSTOM_COLOR
+                    FROM (
+                            SELECT TRUNC(orden_fecha) AS orden_fecha_corta
+                                 , NVL(monto_total_usd, 0) AS monto_total_usd
+                              FROM drm_vordenes_consolidada
+                             WHERE sede_id = DECODE(:P800_SEDE_5, 999, sede_id, :P800_SEDE_5)
+                               AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                               AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                           )
+                    GROUP BY orden_fecha_corta
+                    ORDER BY label;
+                    ```
+                pageItemsToSubmit: [
+                    P800_SEDE_5
+                    P800_FECHA_INICIAL
+                    P800_FECHA_FINAL
+                ]
+            }
+            columnMapping {
+                seriesName: SERIES
+                label: LABEL
+                value: VALUE
+            }
+            appearance {
+                color: &CUSTOM_COLOR.
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 366
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: currency
+                decimalPlaces: 2
+                currency: $
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y-1 (
+            name: y2
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region métodos-de-pago-usd-pie-chart (
+        name: Métodos de Pago USD (Pie Chart)
+        title: Formas Pago Venta en Dólares
+        type: chart
+        layout {
+            sequence: 90
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: pie
+        }
+        chartLayout {
+            height: 400
+        }
+        value {
+            format: currency
+            decimalPlaces: 2
+            currency: $
+            formatScaling: none
+        }
+
+        series ventas-totales-usd (
+            name: Ventas Totales USD
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT 'Efectivo USD' AS label, SUM(efectivo_usd) AS value 
+                      FROM drm_vordenes_consolidada 
+                     WHERE sede_id = DECODE(:P800_SEDE_3, 999, sede_id, :P800_SEDE_3) 
+                       AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                       AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                    UNION ALL
+                    SELECT 'Zelle', SUM(zelle) 
+                      FROM drm_vordenes_consolidada 
+                     WHERE sede_id = DECODE(:P800_SEDE_3, 999, sede_id, :P800_SEDE_3) 
+                       AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                       AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                    UNION ALL
+                    SELECT 'Crypto', SUM(crypto_moneda) 
+                      FROM drm_vordenes_consolidada 
+                     WHERE sede_id = DECODE(:P800_SEDE_3, 999, sede_id, :P800_SEDE_3) 
+                       AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                       AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                    ORDER BY value DESC;
+                    ```
+                pageItemsToSubmit: [
+                    P800_SEDE_3
+                    P800_FECHA_INICIAL
+                    P800_FECHA_FINAL
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 10
+            }
+        )
+
+    )
+
+    region métodos-de-pago-ves-pie-chart (
+        name: Métodos de Pago VES (Pie Chart)
+        title: Formas Pago Venta en Bolívares
+        type: chart
+        layout {
+            sequence: 100
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: pie
+        }
+        chartLayout {
+            height: 400
+        }
+        value {
+            format: currency
+            decimalPlaces: 2
+            currency: Bs.
+            formatScaling: none
+        }
+
+        series ventas-totales-ves (
+            name: Ventas Totales VES
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT 'Punto de Venta' AS label, SUM(punto_de_venta) AS value 
+                      FROM drm_vordenes_consolidada 
+                     WHERE sede_id = DECODE(:P800_SEDE_4, 999, sede_id, :P800_SEDE_4) 
+                       AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                       AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                    UNION ALL
+                    SELECT 'Pago Móvil', SUM(pago_movil) 
+                      FROM drm_vordenes_consolidada 
+                     WHERE sede_id = DECODE(:P800_SEDE_4, 999, sede_id, :P800_SEDE_4) 
+                       AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                       AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                    UNION ALL
+                    SELECT 'Biopago', SUM(biopago) 
+                      FROM drm_vordenes_consolidada 
+                     WHERE sede_id = DECODE(:P800_SEDE_4, 999, sede_id, :P800_SEDE_4) 
+                       AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                       AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                    UNION ALL
+                    SELECT 'Efectivo VES', SUM(efectivo_ves) 
+                      FROM drm_vordenes_consolidada 
+                     WHERE sede_id = DECODE(:P800_SEDE_4, 999, sede_id, :P800_SEDE_4) 
+                       AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                       AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                    ORDER BY value DESC;
+                    ```
+                pageItemsToSubmit: [
+                    P800_SEDE_4
+                    P800_FECHA_INICIAL
+                    P800_FECHA_FINAL
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 10
+            }
+        )
+
+    )
+
+    region parametros (
+        name: PARAMETROS
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region top-n-productos-h-bar (
+        name: Top N Productos (H. Bar 1)
+        title: Top N Productos (Conteo)
+        type: chart
+        layout {
+            sequence: 130
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chartAppearance {
+            orientation: horizontal
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series conteo-cantidades (
+            name: Conteo Cantidades
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT p.producto_producto || ' ' || m.marca_marca AS label,
+                           SUM(oi.ordeninvent_cantidad) AS value
+                      FROM drm_torden o
+                     INNER JOIN drm_tordeninvent oi ON o.orden_id = oi.ordeninvent_torden
+                     INNER JOIN drm_tinvent i       ON oi.ordeninvent_tinvent = i.invent_id
+                     INNER JOIN drm_tproducto p     ON i.invent_tproducto = p.producto_id
+                      LEFT JOIN drm_tmarca m        ON p.producto_tmarca = m.marca_id 
+                                                   AND m.marca_id != 1 -- Unimos con la tabla de marcas
+                     WHERE o.orden_tsede = DECODE(:P800_SEDE_8, 999, o.orden_tsede, :P800_SEDE_8)
+                       AND o.orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                       AND o.orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                     GROUP BY p.producto_producto, m.marca_marca
+                     ORDER BY 2 DESC, 1
+                     FETCH FIRST NVL(:P800_ENE_8, 1) ROWS ONLY;
+                    ```
+                pageItemsToSubmit: [
+                    P800_SEDE_8
+                    P800_FECHA_INICIAL
+                    P800_FECHA_FINAL
+                    " P800_ENE_8"
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 50
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region top-n-productos-h-bar-2 (
+        name: Top N Productos (H. Bar 2)
+        title: Top N Productos (Monto)
+        type: chart
+        layout {
+            sequence: 140
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chartAppearance {
+            orientation: horizontal
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series monto-ventas (
+            name: Monto Ventas
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT producto_producto AS label,
+                           ROUND(SUM(NVL(subtotal_usd, 0) + NVL(equivalencia_usd, 0)), 2) AS value
+                    FROM DRM_VORDEN_INVENT_DETALLE
+                    WHERE sede_id = DECODE(:P800_SEDE_9, 999, sede_id, :P800_SEDE_9)
+                      AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                      AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                    GROUP BY producto_producto
+                    ORDER BY 2 DESC, 1 -- Ordenamos por la segunda columna (value)
+                     FETCH FIRST NVL(:P800_ENE_9, 1) ROWS ONLY;
+                    ```
+                pageItemsToSubmit: [
+                    P800_SEDE_9
+                    P800_FECHA_INICIAL
+                    P800_FECHA_FINAL
+                    " P800_ENE_9"
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 30
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: currency
+                decimalPlaces: 2
+                currency: $
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region ventas-diarias-línea (
+        name: Ventas Diarias (Línea)
+        title: Ventas Totales por Día (USD)
+        type: chart
+        layout {
+            sequence: 70
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: (*) Incluye Egresos por Devoluciones
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: line
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series ventas-totales-usd (
+            name: Ventas Totales USD
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT TO_CHAR(orden_fecha_corta, 'DD/MM/YYYY') AS label, -- Etiqueta limpia
+                           SUM(totales_usd) AS value,
+                           orden_fecha_corta AS orden_real                -- Para el Order By
+                      FROM (
+                            SELECT TRUNC(orden_fecha) AS orden_fecha_corta
+                                 , NVL(ves_equivale_usd, 0) + NVL(monto_total_usd, 0) AS totales_usd
+                              FROM drm_vordenes_consolidada
+                             WHERE sede_id = DECODE(:P800_SEDE_2, 999, sede_id, :P800_SEDE_2)
+                               AND orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                               AND orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                            UNION ALL
+                            SELECT TRUNC(notacre_fecha) AS orden_fecha_corta
+                                 , NVL(ves_equivale_usd, 0)*-1 + NVL(monto_total_usd, 0)*-1 AS totales_usd
+                              FROM drm_vnotacre_consolidada
+                             WHERE sede_id = DECODE(:P800_SEDE_2, 999, sede_id, :P800_SEDE_2)
+                               AND notacre_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                               AND notacre_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                           ) -- Este paréntesis cierra el FROM (SELECT ...)
+                    GROUP BY orden_fecha_corta
+                    ORDER BY orden_fecha_corta;
+                    ```
+                pageItemsToSubmit: [
+                    P800_SEDE_2
+                    P800_FECHA_INICIAL
+                    P800_FECHA_FINAL
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            performance {
+                maxRowsToProcess: 366
+            }
+        )
+
+        axis x (
+            name: x
+            title: Fechas Ordenes Venta
+            title {
+                fontColor: #0322be
+            }
+            majorTicks {
+                show: auto
+            }
+        )
+
+        axis y (
+            name: y
+            title: Total Dólares
+            title {
+                fontColor: #175333
+            }
+            value {
+                format: currency
+                decimalPlaces: 2
+                currency: $
+            }
+            majorTicks {
+                show: auto
+            }
+        )
+
+    )
+
+    region ventas-por-sede-barras (
+        name: Ventas por Sede (Barras)
+        title: Ingresos Netos Ventas por Sede (USD) *
+        type: chart
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: (*) Incluye Egresos por Devoluciones
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series ventas-totales-usd (
+            name: Ventas Totales USD
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    /*
+                    SELECT tord.sede_sede AS label,
+                           SUM(NVL(tord.ves_equivale_usd, 0) + NVL(tord.monto_total_usd, 0) -
+                               NVL(tcre.ves_equivale_usd, 0) - NVL(tcre.monto_total_usd, 0)    
+                              ) AS value
+                      FROM drm_vordenes_consolidada tord
+                    LEFT JOIN drm_vnotacre_consolidada tcre ON (tcre.notacre_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                                                            AND tcre.notacre_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999)
+                     WHERE tord.orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                       AND tord.orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                    GROUP BY tord.sede_sede
+                    --ORDER BY SUM(NVL(ves_equivale_usd, 0) + NVL(monto_total_usd, 0)) DESC;
+                    ORDER BY 2 DESC;
+                    */
+                    SELECT tt.sede_sede AS label
+                         , SUM(tt.monto) AS value
+                      FROM (select sede_sede
+                                 , SUM(NVL(ves_equivale_usd, 0) + NVL(monto_total_usd, 0)) as monto
+                              from drm_vordenes_consolidada
+                             where orden_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                               and orden_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                            group by sede_sede
+                            UNION ALL
+                            select sede_sede
+                                 , SUM((NVL(ves_equivale_usd, 0) * -1) + (NVL(monto_total_usd, 0) * -1)) as monto
+                              from drm_vnotacre_consolidada
+                             where notacre_fecha >= TO_DATE(:P800_FECHA_INICIAL, 'DD/MM/YYYY')
+                               and notacre_fecha <= TO_DATE(:P800_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                            group by sede_sede
+                           ) tt  
+                    GROUP BY sede_sede
+                    --ORDER BY SUM(NVL(ves_equivale_usd, 0) + NVL(monto_total_usd, 0)) DESC;
+                    ORDER BY 2 DESC;
+                    ```
+                pageItemsToSubmit: [
+                    P800_FECHA_INICIAL
+                    P800_FECHA_FINAL
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            title: Sedes
+            title {
+                fontColor: #0322be
+            }
+            majorTicks {
+                show: auto
+            }
+        )
+
+        axis y (
+            name: y
+            title: Total Dólares
+            title {
+                fontColor: #175333
+            }
+            value {
+                format: currency
+                decimalPlaces: 2
+                currency: $
+            }
+            majorTicks {
+                show: auto
+            }
+        )
+
+    )
+
+    pageItem P800_ENE_8 (
+        type: selectList
+        label {
+            label: N
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:1;1,3;3,5;5,10;10,15;15,20;20,30;30,50;50
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @top-n-productos-h-bar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 9999
+            height: 1
+        }
+        default {
+            type: static
+            staticValue: 3
+        }
+    )
+
+    pageItem P800_ENE_9 (
+        type: selectList
+        label {
+            label: N
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:1;1,3;3,5;5,10;10,15;15,20;20,25;25,30;30
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @top-n-productos-h-bar-2
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 9999
+            height: 1
+        }
+        default {
+            type: static
+            staticValue: 3
+        }
+    )
+
+    pageItem P800_FECHA_DIA (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @calendario-de-ventas
+            slot: regionBody
+        }
+    )
+
+    pageItem P800_FECHA_DIA_ORD (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @calendario-de-ventas_1
+            slot: regionBody
+        }
+    )
+
+    pageItem P800_FECHA_FINAL (
+        type: datePicker
+        label {
+            label: Fecha Final
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @parametros
+            slot: edit
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P800_FECHA_INICIAL (
+        type: datePicker
+        label {
+            label: Fecha Inicial
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @parametros
+            slot: edit
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P800_SEDE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @parametros
+            slot: edit
+        }
+        default {
+            type: static
+            staticValue: 999
+        }
+    )
+
+    pageItem P800_SEDE_10 (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @calendario-de-ventas
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P800_SEDE_11 (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @calendario-de-ventas_1
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P800_SEDE_2 (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @ventas-diarias-línea
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P800_SEDE_3 (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @métodos-de-pago-usd-pie-chart
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P800_SEDE_4 (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @métodos-de-pago-ves-pie-chart
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P800_SEDE_5 (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @comparativa-ves-vs-usd-barras-apiladas
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P800_SEDE_8 (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @top-n-productos-h-bar
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P800_SEDE_9 (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @top-n-productos-h-bar-2
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    button desarrollo (
+        buttonName: Desarrollo
+        label: Desarrollo DRM
+        layout {
+            sequence: 10
+            slot: footer
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 20090
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    button imprimir (
+        buttonName: Imprimir
+        label: Imprimir
+        layout {
+            sequence: 10
+            region: @comparativa-ves-vs-usd-barras-apiladas
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: window.print()
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction actualiar-fecha-seleccionada (
+        name: Actualiar Fecha Seleccionada
+        execution {
+            sequence: 220
+        }
+        when {
+            selectionType: items
+            items: &APEX$NEW_END_DATE.
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: :APEX$NEW_END_DATE
+            }
+            affectedElements {
+                selectionType: items
+                items: P800_FECHA_DIA_ORD
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction cambia-sede (
+        name: Cambia Sede
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE_2
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_2
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas-diarias-línea
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambiar-ene (
+        name: Cambiar Ene 8
+        execution {
+            sequence: 180
+            eventScope: dynamic
+        }
+        when {
+            selectionType: items
+            items: P800_ENE_8
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @top-n-productos-h-bar
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction cambiar-ene-2 (
+        name: Cambiar Ene 9
+        execution {
+            sequence: 190
+        }
+        when {
+            selectionType: items
+            items: P800_ENE_9
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @top-n-productos-h-bar-2
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction cambiar-sede (
+        name: Cambiar Sede 3
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE_3
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_3
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @métodos-de-pago-usd-pie-chart
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambiar-sede-11_1 (
+        name: Cambiar Sede 11
+        execution {
+            sequence: 240
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE_11
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @calendario-de-ventas_1
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambiar-sede-2 (
+        name: Cambiar Sede 4
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE_4
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_4
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @métodos-de-pago-ves-pie-chart
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambiar-sede-3 (
+        name: Cambiar Sede 5
+        execution {
+            sequence: 120
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE_5
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_5
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @comparativa-ves-vs-usd-barras-apiladas
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambiar-sede-4 (
+        name: Cambiar Sede 6
+        execution {
+            sequence: 130
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE_6
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_6
+        }
+    )
+
+    dynamicAction cambiar-sede-5 (
+        name: Cambiar Sede 7
+        execution {
+            sequence: 140
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE_7
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_7
+        }
+    )
+
+    dynamicAction cambiar-sede-6 (
+        name: Cambiar Sede 8
+        execution {
+            sequence: 150
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE_8
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @top-n-productos-h-bar
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambiar-sede-7 (
+        name: Cambiar Sede 9
+        execution {
+            sequence: 170
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE_9
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @top-n-productos-h-bar-2
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambiar-sede-8 (
+        name: Cambiar Sede 10
+        execution {
+            sequence: 200
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE_10
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @calendario-de-ventas
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-fecha-final (
+        name: Refrescar Fecha Final
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P800_FECHA_FINAL
+        }
+
+        action native-alert (
+            action: alert
+            settings {
+                message: Fecha final debe ser mayor o igual a la fecha inicial, corrija.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression:
+                    ```javascript-browser
+                    apex.date.parse(apex.item("P800_FECHA_FINAL").getValue(), "DD/MM/YYYY") < 
+                    apex.date.parse(apex.item("P800_FECHA_INICIAL").getValue(), "DD/MM/YYYY")
+                    ```
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas-por-sede-barras
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas-diarias-línea
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-3 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @métodos-de-pago-usd-pie-chart
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-4 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @métodos-de-pago-ves-pie-chart
+            }
+            execution {
+                sequence: 70
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-5 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @comparativa-ves-vs-usd-barras-apiladas
+            }
+            execution {
+                sequence: 80
+                fireOnInit: false
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P800_FECHA_FINAL
+            }
+            execution {
+                sequence: 20
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression: apex.item("P800_FECHA_FINAL").getValue() < apex.item("P800_FECHA_INICIAL").getValue()
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-fecha-final-2 (
+        name: Refrescar Fecha Final 2
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P800_FECHA_FINAL_2
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_2
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas-diarias-línea
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-fecha-final-3 (
+        name: Refrescar Fecha Final 3
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P800_FECHA_FINAL_3
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_3
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @métodos-de-pago-usd-pie-chart
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-fecha-final-4 (
+        name: Refrescar Fecha Final 4
+        execution {
+            sequence: 110
+        }
+        when {
+            selectionType: items
+            items: P800_FECHA_FINAL_4
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @métodos-de-pago-ves-pie-chart
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-fecha-inicial (
+        name: Refrescar Fecha Inicial 2
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P800_FECHA_INICIAL_2
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_2
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas-diarias-línea
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-fecha-inicial-2 (
+        name: Refrescar Fecha Inicial
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P800_FECHA_INICIAL
+        }
+
+        action native-alert (
+            action: alert
+            settings {
+                message: Fecha inicial debe ser menor o igual a la fecha final, corrija.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression:
+                    ```javascript-browser
+                    apex.date.parse(apex.item("P800_FECHA_FINAL").getValue(), "DD/MM/YYYY") < 
+                    apex.date.parse(apex.item("P800_FECHA_INICIAL").getValue(), "DD/MM/YYYY")
+                    ```
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P800_FECHA_INICIAL
+            }
+            execution {
+                sequence: 20
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression: apex.item("P800_FECHA_FINAL").getValue() < apex.item("P800_FECHA_INICIAL").getValue()
+            }
+        )
+
+        action refresh (
+            name: Refresh 1
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas-por-sede-barras
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action refresh-2 (
+            name: Refresh 2
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ventas-diarias-línea
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action refresh-3 (
+            name: Refresh 3
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @métodos-de-pago-usd-pie-chart
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+        action refresh-4 (
+            name: Refresh 4
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @métodos-de-pago-ves-pie-chart
+            }
+            execution {
+                sequence: 70
+                fireOnInit: false
+            }
+        )
+
+        action refresh-5 (
+            name: Refresh 5
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @comparativa-ves-vs-usd-barras-apiladas
+            }
+            execution {
+                sequence: 80
+                fireOnInit: false
+            }
+        )
+
+        action refresh-8 (
+            name: Refresh 8
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @top-n-productos-h-bar
+            }
+            execution {
+                sequence: 110
+                fireOnInit: false
+            }
+        )
+
+        action refresh-9 (
+            name: Refresh 9
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @top-n-productos-h-bar-2
+            }
+            execution {
+                sequence: 120
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-fecha-inicial-3 (
+        name: Refrescar Fecha Inicial 3
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P800_FECHA_INICIAL_3
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_3
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @métodos-de-pago-usd-pie-chart
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-fecha-inicial-4 (
+        name: Refrescar Fecha Inicial 4
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P800_FECHA_INICIAL_4
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE_4
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @métodos-de-pago-ves-pie-chart
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-sede (
+        name: Refrescar Sede
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P800_SEDE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P800_SEDE
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: :P800_SEDE
+                itemsToSubmit: P800_SEDE
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P800_SEDE_2
+                    P800_SEDE_3
+                    P800_SEDE_4
+                    P800_SEDE_5
+                    P800_SEDE_8
+                    P800_SEDE_9
+                    P800_SEDE_10
+                    P800_SEDE_11
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    validation mayor-o-igual-a-inicial (
+        name: Mayor o Igual a Inicial
+        execution {
+            sequence: 20
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                TO_DATE(:P800_FECHA_FINAL, 'YYYY/MM/DD') >= 
+                TO_DATE(:P800_FECHA_INICIAL, 'YYYY/MM/DD')
+                ```
+        }
+        error {
+            errorMessage: Fecha final debe ser mayor o igual a la fecha inicial, corrija.
+            associatedItem: @P800_FECHA_INICIAL
+        }
+    )
+
+    validation menor-o-igual-a-final (
+        name: Menor o Igual a Final
+        execution {
+            sequence: 10
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                TO_DATE(:P800_FECHA_INICIAL, 'YYYYMMDD') <= 
+                NVL(TO_DATE(:P800_FECHA_FINAL, 'YYYYMMDD'), 
+                    TO_DATE(:P800_FECHA_INICIAL, 'YYYYMMDD')
+                )
+                ```
+        }
+        error {
+            errorMessage: Fecha inicial debe ser menor o igual a la fecha final, corrija.
+            associatedItem: @P800_FECHA_FINAL
+        }
+    )
+
+    computation p800-ene (
+        itemName: P800_ENE_8
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        computation {
+            type: staticValue
+            staticValue: 3
+        }
+    )
+
+    computation p800-ene-2 (
+        itemName: P800_ENE_9
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        computation {
+            type: staticValue
+            staticValue: 3
+        }
+    )
+
+    computation p800-fecha-final (
+        itemName: P800_FECHA_FINAL
+        execution {
+            sequence: 40
+            point: beforeHeader
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_DATE(:FECHA_FORMAT, 'DD/MM/YYYY')
+        }
+    )
+
+    computation p800-fecha-inicial (
+        itemName: P800_FECHA_INICIAL
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        computation {
+            type: expression
+            plsqlExpression: "TO_DATE('01'||SUBSTR(:FECHA_FORMAT,3), 'DD/MM/YYYY') "
+        }
+    )
+
+)
+

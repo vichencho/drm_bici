@@ -1,0 +1,420 @@
+page 11040 (
+    name: Comentarios
+    alias: COMENTARIOS
+    title: Comentarios
+    pageGroup: @administration
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 480
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .feedback-positive, .feedback-negative, .feedback-neutral { padding: 8px; border-radius: 100%; background-color: white; margin: 4px; }
+            .feedback-positive { color: var(--ut-feedback-positive-text-color, var(--ut-palette-success)); }
+            .feedback-neutral { color: var(--ut-feedback-neutral-text-color, var(--ut-palette-warning)); }
+            .feedback-negative { color: var(--ut-feedback-negative-text-color, var(--ut-palette-danger)); }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    config {
+        buildOption: @feature-feedback
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region form-on-feedback (
+        name: Form on Feedback
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                t-Form--stretchInputs
+            ]
+        }
+    )
+
+    pageItem P11040_APPLICATION_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @form-on-feedback
+            slot: regionBody
+        }
+        source {
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P11040_FEEDBACK (
+        type: textarea
+        label {
+            label: Comentario
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @form-on-feedback
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 64
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+    )
+
+    pageItem P11040_PAGE_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @form-on-feedback
+            slot: regionBody
+        }
+        source {
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P11040_RATING (
+        type: radioGroup
+        label {
+            label: Experiencia
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sharedComponent
+            lov: @feedback-emoji
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 50
+            region: @form-on-feedback
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--radioButtonGroup
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+    )
+
+    pageItem P11040_SEDE (
+        type: selectList
+        label {
+            label: Sede
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tsede-sede-por-rol
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 40
+            region: @form-on-feedback
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        default {
+            type: expression
+            plsqlExpression: DRM_QSYSAPP.user_sede(:APP_USER)
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+    pageItem P11040_USER_AGENT (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @form-on-feedback
+            slot: regionBody
+        }
+        source {
+            type: sqlQuerySingleValue
+            sqlQuery:
+                ```sql
+                select sys.owa_util.get_cgi_env('user-agent') x
+                from dual
+                ```
+            used: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancelar
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+            executeValidations: false
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button submit (
+        buttonName: SUBMIT
+        label: Enviar Comentario
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--gapLeft
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction dialog-closed (
+        name: Dialog Closed
+        execution {
+            sequence: 40
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: jsExpression
+            javaScriptExpression: window
+        }
+
+        action native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction lmpiar-registro-inicial (
+        name: Lmpiar Registro Inicial
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P11040_FEEDBACK
+                    P11040_RATING
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P11040_FEEDBACK
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    validation comentario-no-nulo (
+        name: Comentario No Nulo
+        execution {
+            sequence: 20
+        }
+        validation {
+            plsqlExpression: :P11040_FEEDBACK IS NOT NULL
+        }
+        error {
+            errorMessage: Por favor, debe ingresar un comentario.
+            associatedItem: @P11040_FEEDBACK
+        }
+    )
+
+    validation rating-no-nulo (
+        name: Rating No Nulo
+        execution {
+            sequence: 10
+        }
+        validation {
+            plsqlExpression: :P11040_RATING IS NOT NULL
+        }
+        error {
+            errorMessage: Por favor, debe seleccionar el tipo de experiencia haciendo click en el ícono. Positiva, Neutral o Negativa.
+            displayLocation: inlineInNotification
+            associatedItem: @P11040_RATING
+        }
+    )
+
+    computation p11040-sede (
+        itemName: P11040_SEDE
+        execution {
+            sequence: 10
+        }
+        computation {
+            type: expression
+            plsqlExpression: DRM_QSYSAPP.user_sede(:APP_USER)
+        }
+    )
+
+    process submit-feedback (
+        name: Submit Feedback
+        type: invokeApi
+        invoke {
+            package: DRM_QSYSAPP
+            procedureOrFunction: SUBMIT_COMENTARIO
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Feedback Submitted
+        }
+        advanced {
+            executionMappingIdentifier: 86217510427323294
+        }
+        serverSideCondition {
+            whenButtonPressed: @submit
+        }
+
+        parameter p_emoji (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: item
+                item: P11040_RATING
+            }
+            advanced {
+                displaySequence: 20
+            }
+        )
+
+        parameter p_nota (
+            value {
+                type: item
+                item: P11040_FEEDBACK
+            }
+            advanced {
+                displaySequence: 30
+            }
+        )
+
+        parameter p_sede_id (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: item
+                item: P11040_SEDE
+            }
+            advanced {
+                displaySequence: 10
+            }
+        )
+
+    )
+
+    branch (
+        name: Go To Page 10041
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 70
+                clearCache: 70
+                action: clearRegions
+            }
+        }
+    )
+
+)
+

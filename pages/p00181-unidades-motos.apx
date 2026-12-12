@@ -1,0 +1,526 @@
+page 181 (
+    name: Unidades Motos
+    alias: UNIDADES-MOTOS
+    title: Unidades Motos
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region unidades-motos (
+        name: Unidades Motos
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select UNIDADMOTO_ID,
+                       UNIDADMOTO_TINVENT,
+                       UNIDADMOTO_PLACA,
+                       UNIDADMOTO_SERIAL,
+                       UNIDADMOTO_COLOR,
+                       UNIDADMOTO_TIPODETALLE,
+                       UNIDADMOTO_DETALLE,
+                       UNIDADMOTO_PCT_DSCTO,
+                       UNIDADMOTO_ESTATUS,
+                       CREATED,
+                       CREATED_BY,
+                       UPDATED,
+                       UPDATED_BY
+                  from DRM_TUNIDADESMOTO
+                 where UNIDADMOTO_TINVENT = :P181_INVENT_ID_LOAD
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+            addRowIfEmpty: false
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                pdf
+                excel
+            ]
+        }
+        heading {
+            fixedTo: region
+            fixedReportHeight: 300
+        }
+        advanced {
+            savedReportMappingIdentifier: 105501614641137752
+        }
+
+        savedReport 1055021 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 0
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_ID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_TINVENT
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_PLACA
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_SERIAL
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_COLOR
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_TIPODETALLE
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_DETALLE
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_ESTATUS
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @CREATED
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED_BY
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_PCT_DSCTO
+                layout {
+                    sequence: 13
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CREATED (
+            type: hidden
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: CREATED
+                dataType: timestampWithLocalTimeZone
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column UNIDADMOTO_COLOR (
+            type: textField
+            heading {
+                heading: Color
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                maxLength: 20
+            }
+            source {
+                databaseColumn: UNIDADMOTO_COLOR
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column UNIDADMOTO_DETALLE (
+            type: textarea
+            heading {
+                heading: Descripción de Detalle
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                maxLength: 1400
+            }
+            source {
+                databaseColumn: UNIDADMOTO_DETALLE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column UNIDADMOTO_ESTATUS (
+            type: textField
+            heading {
+                heading: Estatus
+                alignment: center
+            }
+            layout {
+                sequence: 110
+            }
+            validation {
+                maxLength: 20
+            }
+            source {
+                databaseColumn: UNIDADMOTO_ESTATUS
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column UNIDADMOTO_ID (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: UNIDADMOTO_ID
+                dataType: number
+                queryOnly: true
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column UNIDADMOTO_PCT_DSCTO (
+            type: numberField
+            heading {
+                heading: % DSCTO
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: UNIDADMOTO_PCT_DSCTO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column UNIDADMOTO_PLACA (
+            type: textField
+            heading {
+                heading: Placa
+                alignment: center
+            }
+            settings {
+                textCase: upper
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                maxLength: 12
+            }
+            source {
+                databaseColumn: UNIDADMOTO_PLACA
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column UNIDADMOTO_SERIAL (
+            type: textField
+            heading {
+                heading: Serial
+                alignment: center
+            }
+            settings {
+                textCase: upper
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 30
+            }
+            source {
+                databaseColumn: UNIDADMOTO_SERIAL
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column UNIDADMOTO_TINVENT (
+            type: hidden
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: UNIDADMOTO_TINVENT
+                dataType: number
+            }
+            default {
+                type: item
+                item: P181_INVENT_ID_LOAD
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column UNIDADMOTO_TIPODETALLE (
+            type: textField
+            heading {
+                heading: Tipo Detalle
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                maxLength: 30
+            }
+            source {
+                databaseColumn: UNIDADMOTO_TIPODETALLE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column UPDATED (
+            type: hidden
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: UPDATED
+                dataType: timestampWithLocalTimeZone
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column UPDATED_BY (
+            type: hidden
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: UPDATED_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Unidades Motos
+        }
+    )
+
+    pageItem P181_INVENT_ID_LOAD (
+        type: numberField
+        label {
+            label: Invent Id Load
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    process unidades-motos-save-interactive-grid-data (
+        name: Unidades Motos - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @unidades-motos
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 105516768416137665
+        }
+    )
+
+)
+

@@ -1,0 +1,24 @@
+genAIService DOSRM (
+    name: Mi_IA_Generativa
+    provider: ociGenAI
+    endpointUrl {
+        url: https://inference.generativeai.us-ashburn-1.oci.oraclecloud.com
+    }
+    authentication {
+        credentials: @credentials_for_mi_ia_generativa
+    }
+    additionalData {
+        attributes:
+            ```
+            {
+              "compartmentId" : "ocid1.tenancy.oc1..aaaaaaaapafa3olesn2v55g7o7odke3onrxfbobuwfbw7i5by6eizveh4u3q",
+              "servingMode" :
+              {
+                "servingType" : "ON_DEMAND",
+                "modelId" : "xai.grok-4.3"
+              }
+            }
+            ```
+    }
+)
+

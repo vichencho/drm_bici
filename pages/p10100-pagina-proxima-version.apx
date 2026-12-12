@@ -1,0 +1,145 @@
+page 10100 (
+    name: Pagina Proxima Version
+    alias: PAGINA-PROXIMA-VERSION
+    title: Pagina Proxima Version
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* Variables CSS para facilitar la gestión de colores */
+            :root {
+                --primary-color: #3498db; /* Azul vibrante */
+                --background-color: #f4f7f6; /* Fondo gris claro */
+                --card-background: #ffffff; /* Fondo de la tarjeta blanco */
+                --text-color: #333333; /* Color de texto oscuro */
+                --warning-color: #f39c12; /* Color de advertencia: Naranja */
+                --link-color: #2980b9; /* Azul más oscuro para enlaces */
+            }
+            
+            
+            
+            /* Contenedor principal para la tarjeta */
+            .container {
+                background-color: var(--card-background);
+                padding: 40px 50px;
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); /* Sombra suave */
+                max-width: 800px;
+                width: 90%;
+                transition: transform 0.3s ease;
+            }
+            
+            /* Efecto hover sutil en la tarjeta */
+            .container:hover {
+                transform: translateY(-5px);
+            }
+            
+            /* Icono de advertencia */
+            .warning-icon {
+                font-size: 60px;
+                color: var(--warning-color);
+                margin-bottom: 20px;
+                animation: bounce 1s infinite alternate; /* Animación sutil */
+            }
+            
+            /* Estilo para el título principal */
+            h1 {
+                font-size: 28px;
+                color: var(--text-color);
+                margin-bottom: 15px;
+                font-weight: 700;
+            }
+            
+            /* Estilo para el mensaje de detalle */
+            .message {
+                font-size: 18px;
+                line-height: 1.6;
+                margin-bottom: 25px;
+                padding: 0 10px;
+            }
+            
+            .message strong {
+                color: var(--warning-color); /* Resalta la palabra 'versión' */
+            }
+            
+            /* Estilo para el texto pequeño opcional */
+            .small-text {
+                font-size: 14px;
+                color: #888888;
+                margin-bottom: 30px;
+            }
+            
+            /* Estilo para el enlace de volver */
+            .back-link {
+                display: inline-block;
+                color: var(--link-color);
+                text-decoration: none;
+                font-weight: 600;
+                padding: 8px 15px;
+                border: 2px solid var(--link-color);
+                border-radius: 5px;
+                transition: all 0.3s ease;
+            }
+            
+            .back-link:hover {
+                background-color: var(--link-color);
+                color: var(--card-background);
+            }
+            
+            /* Keyframes para la animación de rebote */
+            @keyframes bounce {
+                from {
+                    transform: translateY(0);
+                }
+                to {
+                    transform: translateY(-5px);
+                }
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region aviso (
+        name: Aviso
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <body>
+                    <div class="container">
+                        
+                        <h1>Módulo No Disponible</h1>
+                        
+                        <p class="message">
+                            Este módulo está proyectado para una siguiente **versión**.
+                        </p>
+                                
+                        <a href="#" class="back-link" onclick="history.back(); return false;">&larr; Volver a la página anterior</a>
+                    </div>
+                </body>
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+)
+

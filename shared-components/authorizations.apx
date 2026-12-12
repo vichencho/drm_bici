@@ -1,0 +1,321 @@
+authorization administration-rights (
+    name: Administration Rights
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return true;
+    }
+    error {
+        errorMessage: Insufficient privileges, user is not an Administrator
+    }
+)
+
+authorization drm-menu-gestion-admin (
+    name: drm_menu_gestion_admin
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               v_user_role_id   NUMBER;
+            BEGIN
+               SELECT usuario_trol
+               INTO   v_user_role_id 
+               FROM   drm_tusuario
+               WHERE UPPER(usuario_usuario) = UPPER(:APP_USER);
+               IF v_user_role_id IN ( 1,  2,  3       -- Developer, Gerente y Sub-Gerente
+                               --    ,  3,  4,  5, 10   -- Cajeros/Gestores de Sede
+                               --    , 14, 15, 16, 17   -- Super Cajeros de Sede
+                               --    , 12               -- Depósitario
+                                    ) THEN
+                  RETURN TRUE;
+               ELSE
+                  RETURN FALSE;
+               END IF;
+            EXCEPTION
+               WHEN NO_DATA_FOUND THEN
+                  RETURN FALSE;
+               WHEN OTHERS THEN
+                  RETURN FALSE;
+            END;
+            ```
+    }
+    error {
+        errorMessage: Usted debe tener un mínimo de privilegio de Administración para acceder a este módulo de gestión.
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+
+authorization drm-notificaciones (
+    name: drm_notificaciones
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               v_user_role_id   NUMBER;
+            BEGIN
+               SELECT usuario_trol
+               INTO   v_user_role_id 
+               FROM   drm_tusuario
+               WHERE UPPER(usuario_usuario) = UPPER(:APP_USER);
+               IF v_user_role_id IN (1, 2, 9, 12) THEN
+                  RETURN TRUE;
+               ELSE
+                  RETURN FALSE;
+               END IF;
+            EXCEPTION
+               WHEN NO_DATA_FOUND THEN
+                  RETURN FALSE;
+               WHEN OTHERS THEN
+                  RETURN FALSE;
+            END;
+            ```
+    }
+    error {
+        errorMessage: Usted debe tener permisos como mínimos de Gerente o Depositario para acceder a este recurso
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+
+authorization drm-rol-depositario (
+    name: drm_rol_depositario
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               v_user_role_id   NUMBER;
+            BEGIN
+               SELECT usuario_trol
+               INTO   v_user_role_id 
+               FROM   drm_tusuario
+               WHERE UPPER(usuario_usuario) = UPPER(:APP_USER);
+               IF v_user_role_id IN (1, 2, 9, 12) THEN
+                  RETURN TRUE;
+               ELSE
+                  RETURN FALSE;
+               END IF;
+            EXCEPTION
+               WHEN NO_DATA_FOUND THEN
+                  RETURN FALSE;
+               WHEN OTHERS THEN
+                  RETURN FALSE;
+            END;
+            ```
+    }
+    error {
+        errorMessage: Usted debe tener permisos como mínimos de Gerente o Depositario para acceder a este recurso
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+
+authorization drm-rol-developer (
+    name: drm_rol_developer
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               v_user_role_id   NUMBER;
+            BEGIN
+               SELECT usuario_trol
+               INTO   v_user_role_id 
+               FROM   drm_tusuario
+               WHERE UPPER(usuario_usuario) = UPPER(:APP_USER);
+               IF v_user_role_id = 1 THEN
+                  RETURN TRUE;
+               ELSE
+                  RETURN FALSE;
+               END IF;
+            EXCEPTION
+               WHEN NO_DATA_FOUND THEN
+                  RETURN FALSE;
+               WHEN OTHERS THEN
+                  RETURN FALSE;
+            END;
+            ```
+    }
+    error {
+        errorMessage: Usted debe tener privilegios de Developer para acceder a este recurso
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+
+authorization drm-rol-inventario-admin (
+    name: drm_rol_inventario_admin
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               v_user_role_id   NUMBER;
+            BEGIN
+               SELECT usuario_trol
+               INTO   v_user_role_id 
+               FROM   drm_tusuario
+               WHERE UPPER(usuario_usuario) = UPPER(:APP_USER);
+               IF v_user_role_id IN (1, 2, 3, 4, 5, 9, 10, 14, 15, 16, 17, 12) THEN
+                  RETURN TRUE;
+               ELSE
+                  RETURN FALSE;
+               END IF;
+            EXCEPTION
+               WHEN NO_DATA_FOUND THEN
+                  RETURN FALSE;
+               WHEN OTHERS THEN
+                  RETURN FALSE;
+            END;
+            ```
+    }
+    error {
+        errorMessage: Usted debe tener un mínimo de privilegio de Administrador de la Sede para acceder a este módulo de gestión.
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+
+authorization drm-rol-sedeadmin (
+    name: drm_rol_sedeadmin
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               v_user_role_id   NUMBER;
+            BEGIN
+               SELECT usuario_trol
+               INTO   v_user_role_id 
+               FROM   drm_tusuario
+               WHERE UPPER(usuario_usuario) = UPPER(:APP_USER);
+               IF v_user_role_id IN (1, 2, 3, 4, 5, 9, 10, 14, 15, 16, 17) THEN
+                  RETURN TRUE;
+               ELSE
+                  RETURN FALSE;
+               END IF;
+            EXCEPTION
+               WHEN NO_DATA_FOUND THEN
+                  RETURN FALSE;
+               WHEN OTHERS THEN
+                  RETURN FALSE;
+            END;
+            ```
+    }
+    error {
+        errorMessage: Usted debe tener un mínimo de privilegio de Administrador de la Sede para acceder a este módulo de gestión.
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+
+authorization drm-rol-subgerente (
+    name: drm_rol_subgerente
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               v_user_role_id   NUMBER;
+            BEGIN
+               SELECT usuario_trol
+               INTO   v_user_role_id 
+               FROM   drm_tusuario
+               WHERE UPPER(usuario_usuario) = UPPER(:APP_USER);
+               IF v_user_role_id IN (1, 2, 9) THEN
+                  RETURN TRUE;
+               ELSE
+                  RETURN FALSE;
+               END IF;
+            EXCEPTION
+               WHEN NO_DATA_FOUND THEN
+                  RETURN FALSE;
+               WHEN OTHERS THEN
+                  RETURN FALSE;
+            END;
+            ```
+    }
+    error {
+        errorMessage: Usted debe tener permisos como mínimos de Sub Gerente para acceder a este recurso
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+
+authorization drm-rol-superadmin (
+    name: drm_rol_superadmin
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               v_user_role_id   NUMBER;
+            BEGIN
+               SELECT usuario_trol
+               INTO   v_user_role_id 
+               FROM   drm_tusuario
+               WHERE UPPER(usuario_usuario) = UPPER(:APP_USER);
+               IF v_user_role_id IN (1, 2) THEN
+                  RETURN TRUE;
+               ELSE
+                  RETURN FALSE;
+               END IF;
+            EXCEPTION
+               WHEN NO_DATA_FOUND THEN
+                  RETURN FALSE;
+               WHEN OTHERS THEN
+                  RETURN FALSE;
+            END;
+            ```
+    }
+    error {
+        errorMessage: Usted debe tener permisos como Gerente para acceder a este recurso.
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+
+authorization drm-rol-vendedor (
+    name: drm_rol_vendedor
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            DECLARE
+               v_user_role_id   NUMBER;
+            BEGIN
+               SELECT usuario_trol
+               INTO   v_user_role_id 
+               FROM   drm_tusuario
+               WHERE UPPER(usuario_usuario) = UPPER(:APP_USER);
+               IF v_user_role_id IN (1, 2, 3, 4, 5, 6, 7, 8, 9, 10) THEN
+                  RETURN TRUE;
+               ELSE
+                  RETURN FALSE;
+               END IF;
+            EXCEPTION
+               WHEN NO_DATA_FOUND THEN
+                  RETURN FALSE;
+               WHEN OTHERS THEN
+                  RETURN FALSE;
+            END;
+            ```
+    }
+    error {
+        errorMessage: Usted NO tiene privilegios de para acceder a este módulo de gestión.
+    }
+    advanced {
+        evaluationType: perSession
+    }
+)
+

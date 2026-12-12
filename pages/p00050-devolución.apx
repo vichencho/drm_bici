@@ -1,0 +1,2320 @@
+page 50 (
+    name: Devolución
+    alias: DEVOLUCIÓN
+    title: Devolución
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            // Define el estilo de resaltado (verde)
+            var highlightStyleVerde = 'border: 3px solid green; color: green; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Azul)
+            var highlightStyleAzul = 'border: 3px solid blue; color: blue; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Rojo)
+            var highlightStyleRojo = 'border: 3px solid red; color: red; font-weight: bold; font-size: 1.2em; text-align: center;';
+            // Define el estilo de resaltado (Naranja)
+            var highlightStyleNaranja = 'border: 3px solid #b46415; color: #b46415; font-weight: bold; font-size: 1.2em; text-align: center;';
+            //
+            // Define el estilo de resaltado tenue (Azul Claro)
+            var highlightStyleAzulTenue = 'border: 2px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.05em; text-align: center;';
+            //
+            // Define el estilo de Observación Resaltado
+            var highlightStyleObs = 'border: 4px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.4em; text-align: left;';
+            //
+            
+            // Define el estilo normal A
+            var normalStyleA = 'border: none; font-size: 1em; text-align: center;';
+            // Define el estilo normal B
+            var normalStyleB = 'border: none; font-size: 0.9em; text-align: center;';
+            // Define el estilo normal C
+            var normalStyleC = 'border: none; font-size: 0.8em; text-align: center;';
+            // Define el estilo normal D
+            var normalStyleD = 'border: none; font-size: 1em; text-align: center;';
+            //
+            
+            // Define los items que deseas controlar sus estilos
+            var item_MONTO_TOTAL_VES = $('#P50_MONTO_TOTAL_VES'); 
+            var item_MONTO_TOTAL_USD = $('#P50_MONTO_TOTAL_USD'); 
+            
+            //
+            var item_TOTAL_UNIDADES_VES = $('#P50_TOTAL_UNIDADES_VES'); 
+            var item_TOTAL_MONTO_VES = $('#P50_TOTAL_MONTO_VES'); 
+            var item_TOTAL_UNIDADES_USD = $('#P50_TOTAL_UNIDADES_USD'); 
+            var item_TOTAL_MONTO_USD = $('#P50_TOTAL_MONTO_USD'); 
+            //
+            var btn_VALIDAR = $('#VALIDAR'); 
+            //
+            var readOnlyItems = [
+                  $('#P50_MONTO_TOTAL_VES')  
+                , $('#P50_MONTO_TOTAL_USD')  
+                , $('#P50_TOTAL_UNIDADES_VES')  
+                , $('#P50_TOTAL_MONTO_VES') 
+                , $('#P50_TOTAL_UNIDADES_USD') 
+                , $('#P50_TOTAL_MONTO_USD')   
+                , $('#P50_ORDEN_ID')   
+                , $('#P50_FECHA')   
+                , $('#P50_SEDE_SEDE')   
+                , $('#P50_USUARIO')   
+                , $('#P50_TASABCV')   
+                , $('#P50_TASAPARALELA')   
+                , $('#P50_VALIDADO') 
+            ];
+            readOnlyItems.forEach(function(item) {
+                    // Establecer como solo lectura
+                    item.prop('readonly', true);  
+                    // Opcionalmente, puedes añadir una clase CSS para indicar visualmente el solo lectura
+                    item.addClass('apex-item-readonly');
+            });
+            //
+            // Este código se ejecutará una vez que el DOM esté completamente cargado.
+            apex.jQuery(document).ready(function() {
+                // Reemplaza 'BOTON_VALIDAR' con el Static ID real de tu botón 'Validar'.
+                apex.jQuery('#BOTON_VALIDAR').prop('disabled', true);
+            });
+            
+            //
+            
+            function procesarDevolucion() {
+                var model = apex.region("IG_PRODUCTOS_ORDEN").call("getViews", "grid").model;
+                var sumaVes = 0;
+                var sumaUsd = 0;
+                var subtotalVes = 0;
+                var subtotalUsd = 0;
+                var errores = [];
+                var registros = [];
+                // Limpiar todos los errores anteriores
+                apex.message.clearErrors(); 
+                model.forEach(function(r) {
+                    // Obtener valores como string primero
+                    var montovesStr = model.getValue(r, "MONTO_TOTAL_VES") || "0";
+                    var montousdStr = model.getValue(r, "MONTO_TOTAL_USD") || "0";
+                    var devolverStr = model.getValue(r, "DEVOLVER") || "0";
+                    var cantidadStr = model.getValue(r, "CANTIDAD") || "0";
+                    var precioStr = model.getValue(r, "PRECIO_UNITARIO") || "0";
+                    var divisaStr = model.getValue(r, "DIVISA") || "";
+                    //
+                    var totaldualvesStr = model.getValue(r, "MONTO_TOTAL_VES") || "";
+            
+                    // Reemplazar coma por punto para conversión correcta
+                    var montoves = parseFloat(String(montovesStr).replace(',', '.')) || 0;
+                    var montousd = parseFloat(String(montousdStr).replace(',', '.')) || 0;
+                    var devolver = parseFloat(String(devolverStr).replace(',', '.')) || 0;
+                    var cantidad = parseFloat(String(cantidadStr).replace(',', '.')) || 0;
+                    var preciouni = parseFloat(String(precioStr).replace(',', '.')) || 0;
+                    //
+                    var totaldualves = parseFloat(String(totaldualvesStr).replace(',', '.')) || 0;
+            
+                    // Capturamos ID de Producto para mostrar en caso de error
+                    var producto = model.getValue(r, "INVENT_TPRODUCTO");      
+                    // Separar según divisa - 
+                    if (divisaStr === 'VES') {
+                        sumaVes += devolver;
+                       // subtotalVes += devolver * preciouni;
+                        subtotalVes += montoves * (devolver / cantidad);
+                    } else if (divisaStr === 'USD') {
+                        sumaUsd += devolver;
+                        // subtotalUsd += devolver * preciouni; 
+                        subtotalUsd += montousd * (devolver / cantidad); 
+                    } else if (divisaStr === 'USD-VES') {
+                        sumaVes += devolver;
+                        //subtotalVes += totaldualves / (cantidad - devolver + 1);
+                        subtotalVes += montoves * (devolver / cantidad);
+                        //
+                        sumaUsd += devolver;
+                        //subtotalUsd += devolver * preciouni;
+                        subtotalUsd += montousd * (devolver / cantidad); 
+                    }    
+                    if (devolver > cantidad) {
+                        errores.push("Producto: " + producto + " - Devolver: " + devolver + " excede Cantidad: " + cantidad);
+                    } else if (devolver > 0) {
+                        registros.push({
+                            ordeninvent_id: model.getValue(r, "ORDENINVENT_ID")
+                          , invent_id: model.getValue(r, "ORDENINVENT_TINVENT")
+                          , cantidad: devolver
+                            //precio: parseFloat(String(model.getValue(r, "PRECIO_UNITARIO")).replace(',', '.')) || 0,
+                            //divisa: model.getValue(r, "DIVISA")
+                        });
+                    }
+                });
+                if (sumaVes + sumaUsd === 0) {
+                    errores.push("No se está devolviendo ningún artículo");
+                }
+                if (errores.length > 0) {
+                    apex.item("P50_VALIDADO").setValue('N');
+                    apex.item("BTN_PROCESAR").disable();
+                    apex.message.showErrors([{
+                        type: "error",
+                        location: "page",
+                        message: "Cantidades inválidas detectadas:<br>" + errores.join("<br>"),
+                        unsafe: false
+                    }]);
+                    //
+                    // Da estilos normales a items
+                    item_TOTAL_UNIDADES_VES.attr('style', normalStyleA);
+                    item_TOTAL_MONTO_VES.attr('style', normalStyleA);
+                    item_TOTAL_UNIDADES_USD.attr('style', normalStyleA);
+                    item_TOTAL_MONTO_USD.attr('style', normalStyleA);
+                    // Limpiar items
+                    $s("P50_TOTAL_UNIDADES_VES",'');
+                    $s("P50_TOTAL_MONTO_VES",'');
+                    $s("P50_TOTAL_UNIDADES_USD",'');
+                    $s("P50_TOTAL_MONTO_USD",'');
+                } else {
+                    apex.item("P50_VALIDADO").setValue('S');
+                    // Formatear con separadores de miles y decimales regional
+                    var sumaVesFormateada = sumaVes.toLocaleString('es-CO', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    });
+                    var sumaUsdFormateada = sumaUsd.toLocaleString('es-CO', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    });
+                    var subtotalVesFormateado = subtotalVes.toLocaleString('es-CO', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                    var subtotalUsdFormateado = subtotalUsd.toLocaleString('es-CO', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                    //
+                    apex.item("P50_TOTAL_UNIDADES_VES").setValue(sumaVesFormateada);
+                    apex.item("P50_TOTAL_UNIDADES_USD").setValue(sumaUsdFormateada);
+                    apex.item("P50_TOTAL_MONTO_VES").setValue(subtotalVesFormateado);
+                    apex.item("P50_TOTAL_MONTO_USD").setValue(subtotalUsdFormateado);
+                    //
+                    // Da estilos normales a items
+                    item_TOTAL_UNIDADES_VES.attr('style', normalStyleA);
+                    item_TOTAL_MONTO_VES.attr('style', normalStyleA);
+                    item_TOTAL_UNIDADES_USD.attr('style', normalStyleA);
+                    item_TOTAL_MONTO_USD.attr('style', normalStyleA);
+                    // Da estilos resaltados condicionalmente a items
+                    if ($v("P50_TOTAL_UNIDADES_VES") !== '0') {
+                        item_TOTAL_UNIDADES_VES.attr('style', highlightStyleNaranja);
+                        item_TOTAL_MONTO_VES.attr('style', highlightStyleNaranja);
+                    } 
+                    if ($v("P50_TOTAL_UNIDADES_USD") !== '0') {
+                        item_TOTAL_UNIDADES_USD.attr('style', highlightStyleRojo);
+                        item_TOTAL_MONTO_USD.attr('style', highlightStyleRojo);
+                    }
+                    //
+                    // Enviar todos los registros de una vez
+                    apex.server.process(
+                        'PROCESS_NOTACRE_BATCH',
+                        {
+                            x01: JSON.stringify(registros)
+                        },
+                        {
+                            success: function(data) {
+                                if (data.success) {
+                                    apex.message.showPageSuccess('Se validaron y prepararon ' + data.total_registros + ' items para devolución<br>con un total de  ' 
+                                                                                              + data.total_cantidad + ' unidades, por favor continúe con "Procesar"');
+                                } else {
+                                    apex.message.showErrors([{
+                                        type: "error",
+                                        location: "page",
+                                        message: data.message
+                                    }]);
+                                }
+                            },
+                            error: function(jqXHR, textStatus, errorThrown) {
+                                apex.message.showErrors([{
+                                    type: "error",
+                                    location: "page",
+                                    message: "Error al procesar: " + textStatus
+                                }]);
+                            }
+                        }
+                    );
+                    //
+                    apex.item("BTN_PROCESAR").enable();
+                    //
+                }
+            }
+            //
+            
+            function handleCancelOrder() {
+                const observacion = apex.item('P50_OBSERVACION').getValue();
+                const ordenId = apex.item('P50_ORDEN_ID').getValue();
+            
+                apex.message.clearErrors('P50_OBSERVACION');
+            
+                if (!observacion || observacion.trim() === '') {
+                    apex.message.showErrors([{
+                        type: "error",
+                        location: "page",
+                        message: "El campo Observación no puede estar vacío.",
+                        unsafe: false
+                    }]);
+                    //        
+                    apex.item("P50_VALIDADO").setValue('N');
+                    apex.item('P50_OBSERVACION').setFocus();
+                    return false; // <-- Importante: Devuelve false para detener el DA
+                }
+            
+                const words = observacion.trim().split(/\s+/).filter(word => word.length > 0);
+                if (words.length < 3) {
+                    apex.message.showErrors([{
+                        type: "error",
+                        location: "page",
+                        message: "El campo Observación debe contener al menos 3 palabras.",
+                        unsafe: false
+                    }]);
+                    //        
+                    apex.item("P50_VALIDADO").setValue('N');
+                    apex.item('P50_OBSERVACION').setFocus();
+                    return false; // <-- Importante: Devuelve false para detener el DA
+                }
+            
+                // ... (el resto de tu lógica de confirmación y AJAX)
+                // Si llegamos aquí, significa que las validaciones pasaron,
+                // así que puedes considerar que la función eventualmente devuelve true
+                // o maneja la siguiente lógica (como la confirmación)
+                // y no bloquea el DA si no hay errores inmediatos.
+                // Si la confirmación no procede, no es necesario que el DA se detenga
+                // a menos que quieras bloquear otras acciones True del DA.
+                const confirmMessage = `Este procedimiento eliminará los datos de la orden ${ordenId} de manera definitiva y registrará un rastro auditable de la operación. Sí está seguro de proseguir haga click en 'Aceptar' y posteriormente al botón 'Procesar'.`;
+            
+                apex.message.confirm(confirmMessage, function(okPressed) {
+                if (okPressed) {
+                    // Asegúrate de que 'observacionText' esté definido y contenga el valor deseado
+                    // Por ejemplo, si viene de un item de página: var observacionText = $v('P1_OBSERVACION');
+                    // O si es un valor fijo: var observacionText = 'Anulación desde la aplicación';
+                    // Para este ejemplo, usaré un placeholder:
+                    var observacionText = $v('P50_OBSERVACION'); 
+            
+                    //        
+                    apex.item("P50_VALIDADO").setValue('S');
+                    //
+                    //
+                    apex.item("BTN_PROCESAR").enable();
+                    //
+                /*    apex.util.showSpinner();
+                    apex.server.process('ANULAR_ORDEN_CALLBACK', {
+                        x01: ordenId, // Se mapea a p_orden_id en tu proceso PL/SQL
+                        x02: observacionText, // Se mapea a p_observacion en tu proceso PL/SQL
+                        x03: alinventario // Se mapea a p_alinventario (inventario) proceso PL/SQL
+                    }, {
+                        success: function(pData) {
+                            apex.util.hideSpinner();
+                            if (pData && pData.success === 'true') {
+                                apex.message.showPageSuccess(pData.message || 'La orden fue anulada exitosamente.');
+                                // Considera aquí qué hacer después del éxito, como un refresh o submit.
+                                // apex.region('static_id_del_reporte_o_region').refresh();
+                                // apex.submit('ANULACION_EXITOSA');
+                            } else {
+                                apex.message.alert('Error al anular la orden: ' + (pData ? pData.message : 'Error desconocido del servidor.'));
+                            }
+                        },
+                        error: function(jqXHR, textStatus, errorThrown) {
+                            apex.util.hideSpinner();
+                            apex.message.alert('Error en la comunicación con el servidor: ' + textStatus + ' - ' + errorThrown);
+                        },
+                        dataType: "json"
+                    });  */
+                } else {
+                    apex.message.alert('Operación de anulación abortada por el usuario.');
+                    //
+                    apex.item("BTN_PROCESAR").disable();
+                    //
+                }
+            });
+                return true; // Si llegamos aquí, la validación inicial pasó, se procede con la confirmación.
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @drm-rol-sedeadmin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region orden-de-venta (
+        name: Orden de Venta
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region productos-orden (
+        name: Productos Orden
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ORDENINVENT_TORDEN
+                     , ORDENINVENT_ID
+                     , ORDENINVENT_TINVENT
+                     , INVENT_TPRODUCTO
+                     , PRODUCTO_PRODUCTO
+                     , EXISTENCIA_ACTUAL
+                     , ORDENINVENT_TIPOCLIENTE
+                     , TIPO_CLIENTE
+                     , CANTIDAD
+                     , DIVISA
+                     , PRECIO_UNITARIO
+                     , SUBTOTAL
+                     , TASA_PARALELA
+                     , EQUIVALENCIA_USD
+                     , 0 DEVOLVER
+                     , MONTO_TOTAL_VES
+                     , MONTO_TOTAL_USD
+                  from DRM_VORDEN_INVENT_DETALLE
+                     , drm_vordenes_consolidada
+                 where ORDENINVENT_TORDEN = ORDEN_ID
+                   and ORDENINVENT_TORDEN = :P50_ORDEN_ID
+                ```
+            pageItemsToSubmit: P50_ORDEN_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        advanced {
+            htmlDomId: IG_PRODUCTOS_ORDEN
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+        toolbar {
+            show: false
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+            download: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 55997394742779428
+        }
+
+        savedReport 562348 (
+            visibility: primary
+            view {
+                default: grid
+                settingsAreaExpanded: false
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @APEX$ROW_SELECTOR
+                layout {
+                    show: false
+                    sequence: 16
+                }
+            )
+
+            displayColumn (
+                column: @ORDENINVENT_TORDEN
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @ORDENINVENT_ID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @ORDENINVENT_TINVENT
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_TPRODUCTO
+                layout {
+                    width: 108
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @PRODUCTO_PRODUCTO
+                layout {
+                    width: 463
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @ORDENINVENT_TIPOCLIENTE
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @TIPO_CLIENTE
+                layout {
+                    width: 117
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @CANTIDAD
+                layout {
+                    width: 77
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @DIVISA
+                layout {
+                    width: 84
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @SUBTOTAL
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @TASA_PARALELA
+                layout {
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @EQUIVALENCIA_USD
+                layout {
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @DEVOLVER
+                layout {
+                    sequence: 17
+                }
+            )
+
+            displayColumn (
+                column: @EXISTENCIA_ACTUAL
+                layout {
+                    sequence: 15
+                }
+            )
+
+            displayColumn (
+                column: @MONTO_TOTAL_VES
+                layout {
+                    sequence: 18
+                }
+            )
+
+            displayColumn (
+                column: @MONTO_TOTAL_USD
+                layout {
+                    sequence: 19
+                }
+            )
+
+            displayColumn (
+                column: @PRECIO_UNITARIO
+                layout {
+                    sequence: 20
+                }
+            )
+
+            highlight devolver (
+                name: Devolver
+                condition {
+                    column: @DEVOLVER
+                    operator: greaterThanOrEquals
+                    value: 0
+                }
+                highlight {
+                    type: cell
+                    column: @DEVOLVER
+                }
+                colors {
+                    background: #f2b9c1
+                }
+                execution {
+                    sequence: 5
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: hidden
+            layout {
+                sequence: 20
+            }
+            source {
+                type: none
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: hidden
+            layout {
+                sequence: 10
+            }
+            source {
+                type: none
+            }
+        )
+
+        column CANTIDAD (
+            type: numberField
+            heading {
+                heading: Cantidad
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: CANTIDAD
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column DEVOLVER (
+            type: numberField
+            heading {
+                heading: Devolver
+                alignment: end
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: DEVOLVER
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            advanced {
+                htmlDomId: CANTIDAD_DEVOLVER
+            }
+        )
+
+        column DIVISA (
+            type: textField
+            heading {
+                heading: Divisa
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+                maxLength: 3
+            }
+            source {
+                databaseColumn: DIVISA
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            advanced {
+                htmlDomId: DIVISA
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column EQUIVALENCIA_USD (
+            type: hidden
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: EQUIVALENCIA_USD
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column EXISTENCIA_ACTUAL (
+            type: numberField
+            heading {
+                heading: Existencia<br>Actual
+                alignment: center
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: EXISTENCIA_ACTUAL
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column INVENT_TPRODUCTO (
+            type: numberField
+            heading {
+                heading: ID de Producto
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: INVENT_TPRODUCTO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column MONTO_TOTAL_USD (
+            type: numberField
+            heading {
+                heading: Monto<br>Total Usd
+                alignment: end
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: MONTO_TOTAL_USD
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column MONTO_TOTAL_VES (
+            type: numberField
+            heading {
+                heading: Monto<br>Total Ves
+                alignment: end
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: MONTO_TOTAL_VES
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column ORDENINVENT_ID (
+            type: hidden
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: ORDENINVENT_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDENINVENT_TINVENT (
+            type: hidden
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: ORDENINVENT_TINVENT
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDENINVENT_TIPOCLIENTE (
+            type: hidden
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: ORDENINVENT_TIPOCLIENTE
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDENINVENT_TORDEN (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: ORDENINVENT_TORDEN
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column PRECIO_UNITARIO (
+            type: numberField
+            heading {
+                heading: Precio<br>Unitario
+                alignment: end
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: PRECIO_UNITARIO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column PRODUCTO_PRODUCTO (
+            type: textField
+            heading {
+                heading: Producto
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+                maxLength: 120
+            }
+            source {
+                databaseColumn: PRODUCTO_PRODUCTO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column SUBTOTAL (
+            type: numberField
+            heading {
+                heading: Sub Total
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: SUBTOTAL
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column TASA_PARALELA (
+            type: hidden
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: TASA_PARALELA
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TIPO_CLIENTE (
+            type: textField
+            heading {
+                heading: Tipo Cliente
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                maxLength: 14
+            }
+            source {
+                databaseColumn: TIPO_CLIENTE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+    )
+
+    region validar-y-procesar (
+        name: Validar y Procesar
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P50_AL_INVENTARIO (
+        type: radioGroup
+        label {
+            label: A Inventario ?
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Reingresar;S,No Reingresar;N
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 70
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: S
+        }
+    )
+
+    pageItem P50_DEVOANU (
+        type: radioGroup
+        label {
+            label: Devolución/Anulación
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Devolución;1,Anulación;2
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 60
+            region: @orden-de-venta
+            slot: edit
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P50_ERROR_MSG (
+        type: hidden
+        layout {
+            sequence: 120
+            region: @orden-de-venta
+            slot: regionBody
+        }
+    )
+
+    pageItem P50_FECHA (
+        type: textField
+        label {
+            label: Fecha
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @orden-de-venta
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD/MM/YYYY
+            width: 30
+        }
+    )
+
+    pageItem P50_FECHA_BUSQUEDA (
+        type: datePicker
+        label {
+            label: Fecha Busqueda
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @orden-de-venta
+            slot: edit
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_FECHA_NOTACRE (
+        type: datePicker
+        label {
+            label: Fecha Nota de Crédito
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_MONTO_TOTAL_USD (
+        type: numberField
+        label {
+            label: Total Monto en Dólares
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 80
+            region: @orden-de-venta
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P50_MONTO_TOTAL_VES (
+        type: numberField
+        label {
+            label: Total Monto en Bolívares
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 70
+            region: @orden-de-venta
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P50_NOTACRE_ID (
+        type: hidden
+        layout {
+            sequence: 130
+            region: @orden-de-venta
+            slot: regionBody
+        }
+    )
+
+    pageItem P50_OBSERVACION (
+        type: textField
+        label {
+            label: ObservacIón (Justificación del procedimiento)
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_ORDENES_LIST (
+        type: selectOne
+        label {
+            label: Seleccione Orden
+            alignment: left
+        }
+        settings {
+            infiniteScroll: false
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT TO_CHAR(orden_id) || 
+                       ' =>' || orden_fecha || 
+                       ' =>' || sede_sigla || 
+                       ' =>(VES)' || TO_CHAR(MONTO_TOTAL_VES, '999G999G999G990D00') || 
+                       ' =>(USD)' || TO_CHAR(MONTO_TOTAL_USD, '999G999G999G990D00') ||
+                       ' =>' || usuario_usuario DESCRI
+                     , orden_id
+                  FROM drm_vordenes_consolidada
+                 WHERE orden_fecha_corta = :P50_FECHA_BUSQUEDA
+                 --WHERE orden_fecha = DECODE(MOD(TO_NUMBER(TO_CHAR(SYSDATE, 'SS')), 2), 0, '03/10/2025', '04/10/2025')
+                ```
+        }
+        cascadingLov {
+            parentItems: P50_FECHA_BUSQUEDA
+            itemsToSubmit: P50_FECHA_BUSQUEDA
+        }
+        layout {
+            sequence: 30
+            region: @orden-de-venta
+            slot: edit
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_ORDEN_ID (
+        type: numberField
+        label {
+            label: ID de Orden
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 20
+            region: @orden-de-venta
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P50_ORDEN_ID_SEARCH (
+        type: numberField
+        label {
+            label: Introduzca ID de Orden
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @orden-de-venta
+            slot: edit
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_SEDE_SEDE (
+        type: textField
+        label {
+            label: Sede Sede
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @orden-de-venta
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_TASABCV (
+        type: numberField
+        label {
+            label: Tasa BCV
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @orden-de-venta
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 9G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P50_TASAPARALELA (
+        type: numberField
+        label {
+            label: Tasa Paralela
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @orden-de-venta
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 9G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P50_TOTAL_MONTO_USD (
+        type: numberField
+        label {
+            label: Monto a Devolver Dólares
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 60
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_TOTAL_MONTO_VES (
+        type: numberField
+        label {
+            label: Monto a Devolver Bolívares
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 30
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_TOTAL_UNIDADES_USD (
+        type: numberField
+        label {
+            label: Unidades Dólares
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 40
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_TOTAL_UNIDADES_VES (
+        type: numberField
+        label {
+            label: Unidades Bolívares
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 20
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_USUARIO (
+        type: textField
+        label {
+            label: Usuario/Vendedor
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @orden-de-venta
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P50_VALIDADO (
+        type: textField
+        label {
+            label: Validado
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+    )
+
+    button buscar (
+        buttonName: Buscar
+        label: Buscar
+        layout {
+            sequence: 50
+            region: @orden-de-venta
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+            ]
+            icon: fa-search
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        security {
+            authorizationScheme: @drm-rol-subgerente
+        }
+    )
+
+    button cancelar (
+        buttonName: Cancelar
+        label: Cancelar
+        layout {
+            sequence: 100
+            region: @validar-y-procesar
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-arrows-h
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 901
+                clearCache: 901
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button procesar (
+        buttonName: Procesar
+        label: Procesar
+        layout {
+            sequence: 90
+            region: @validar-y-procesar
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--iconLeft
+                t-Button--padTop
+                t-Button--padBottom
+            ]
+            icon: fa-arrows-h
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            htmlDomId: BTN_PROCESAR
+        }
+    )
+
+    button validar (
+        buttonName: Validar
+        label: Validar
+        layout {
+            sequence: 10
+            region: @validar-y-procesar
+            slot: regionBody
+            columnSpan: 1
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--warning
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction buscar (
+        name: Buscar
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @buscar
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        --
+                        SELECT orden_id
+                             , orden_fecha
+                             , sede_sede
+                             , usuario_usuario
+                             , monto_total_ves
+                             , monto_total_usd
+                             , tasa_paralela
+                             , tasa_bcv
+                             , NULL
+                          INTO :P50_ORDEN_ID
+                             , :P50_FECHA
+                             , :P50_SEDE_SEDE
+                             , :P50_USUARIO
+                             , :P50_MONTO_TOTAL_VES
+                             , :P50_MONTO_TOTAL_USD
+                             , :P50_TASAPARALELA
+                             , :P50_TASABCV
+                             , :P50_ERROR_MSG
+                          FROM DRM_VORDENES_CONSOLIDADA
+                         WHERE ORDEN_ID = :P50_ORDEN_ID_SEARCH
+                         --  AND sede_id = DECODE(drm_qsysapp.is_sub_gerente(:APP_USER),TRUE, sede_id, drm_qsysapp.user_sede(:APP_USER))
+                           AND sede_id = CASE 
+                                            WHEN drm_qsysapp.is_sub_gerente(:APP_USER)
+                                              OR drm_qsysapp.is_super_administrator(:APP_USER) 
+                                              OR drm_qsysapp.is_developer(:APP_USER)
+                                                THEN sede_id
+                                            ELSE 
+                                                drm_qsysapp.user_sede(:APP_USER)
+                                         END
+                           
+                        ;
+                        --
+                    EXCEPTION
+                        WHEN No_Data_Found THEN
+                            :P50_ORDEN_ID := NULL; 
+                            :P50_FECHA := NULL;
+                            :P50_SEDE_SEDE := NULL;
+                            :P50_USUARIO := NULL;
+                            :P50_MONTO_TOTAL_VES := NULL;
+                            :P50_MONTO_TOTAL_USD := NULL;
+                            :P50_ERROR_MSG := 'La Orden con ID ' || :P50_ORDEN_ID_SEARCH || ' NO existe o no tiene permisos.';   
+                         --   :P50_ERROR_MSG := 'La Orden con ID ' || :P50_ORDEN_ID_SEARCH || ' NO existe o pertenece a otra sede.';   
+                        WHEN Others THEN
+                            :P50_ORDEN_ID := NULL; 
+                            :P50_FECHA := NULL;
+                            :P50_SEDE_SEDE := NULL;
+                            :P50_USUARIO := NULL;
+                            :P50_MONTO_TOTAL_VES := NULL;
+                            :P50_MONTO_TOTAL_USD := NULL;
+                            :P50_ERROR_MSG := 'Error inesperado al procesar la solicitud: ' || SQLERRM;  
+                    END;                
+                    
+                    
+                    ```
+                itemsToSubmit: P50_ORDEN_ID_SEARCH
+                itemsToReturn: [
+                    P50_FECHA
+                    P50_USUARIO
+                    P50_MONTO_TOTAL_VES
+                    P50_MONTO_TOTAL_USD
+                    P50_ORDEN_ID_SEARCH
+                    P50_ERROR_MSG
+                    P50_SEDE_SEDE
+                    P50_ORDEN_ID
+                    P50_TASAPARALELA
+                    P50_TASABCV
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // 1. LIMPIAR TODOS LOS ERRORES ANTERIORES VISIBLES O EN BUFFER
+                    apex.message.clearErrors(); 
+                    
+                    // 2. Obtener el valor del mensaje de error que te devolvió el PL/SQL
+                    // (Asumiendo que el ítem que guarda el mensaje es :P50_ERROR_MSG)
+                    var errorMessage = $v('P50_ERROR_MSG');
+                    
+                    // 3. Mostrar el nuevo error (si existe)
+                    if (errorMessage) {
+                        apex.message.showErrors([{
+                            type: "error",
+                            location: "page",
+                            message: errorMessage
+                        }]);
+                        
+                        // Opcional: Limpiar el ítem de error después de mostrarlo para prepararse para la próxima ejecución
+                        $s('P50_ERROR_MSG', '');
+                    }
+                    ```
+            }
+            affectedElements {
+                selectionType: items
+                items: P50_ERROR_MSG
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNotNull
+                item: P50_ERROR_MSG
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.item("P50_VALIDADO").setValue('N');
+                    apex.item("BTN_PROCESAR").disable();
+                    // Da estilos normales a items
+                    item_TOTAL_UNIDADES_VES.attr('style', normalStyleA);
+                    item_TOTAL_MONTO_VES.attr('style', normalStyleA);
+                    item_TOTAL_UNIDADES_USD.attr('style', normalStyleA);
+                    item_TOTAL_MONTO_USD.attr('style', normalStyleA);
+                    // Limpiar items
+                    $s("P50_TOTAL_UNIDADES_VES",'');
+                    $s("P50_TOTAL_MONTO_VES",'');
+                    $s("P50_TOTAL_UNIDADES_USD",'');
+                    $s("P50_TOTAL_MONTO_USD",'');
+                    ```
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    dynamicAction refresca-productos-orden (
+        name: Refresca Productos Orden
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P50_ORDEN_ID
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P50_ORDEN_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @productos-orden
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-lista-ordenes (
+        name: Refrescar Lista Ordenes
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P50_FECHA_BUSQUEDA
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: items
+                items: P50_ORDENES_LIST
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction selecciona-devol-o-anul (
+        name: Selecciona Devol o Anul
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P50_DEVOANU
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P50_ORDEN_ID
+        }
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @validar
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction selecciona-orden (
+        name: Selecciona Orden
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P50_ORDENES_LIST
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P50_ORDENES_LIST
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $v("P50_ORDENES_LIST")
+            }
+            affectedElements {
+                selectionType: items
+                items: P50_ORDEN_ID_SEARCH
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction totalizar-y-validar-devolucion (
+        name: Totalizar y Validar Devolucion
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @validar
+        }
+        clientSideCondition {
+            type: item=value
+            item: P50_DEVOANU
+            value: 1
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: procesarDevolucion();
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P50_TOTAL_UNIDADES_USD
+                    P50_TOTAL_MONTO_USD
+                    P50_TOTAL_UNIDADES_VES
+                    P50_TOTAL_MONTO_VES
+                    P50_VALIDADO
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction validar-anulacion (
+        name: Validar Anulacion
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @validar
+        }
+        clientSideCondition {
+            type: item=value
+            item: P50_DEVOANU
+            value: 2
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // En la Dynamic Action (Execute JavaScript Code):
+                    handleCancelOrder();
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process anular-orden-venta (
+        name: Anular Orden Venta
+        type: invokeApi
+        invoke {
+            package: MANAGE_NOTACRE
+            procedureOrFunction: ANULAR_ORDEN_VENTA
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Orden Eliminada
+        }
+        error {
+            errorMessage: No se puedo eliminar la orden
+        }
+        advanced {
+            executionMappingIdentifier: 111541388961800147
+        }
+        serverSideCondition {
+            whenButtonPressed: @procesar
+            type: expression
+            plsqlExpression:
+                ```plsql
+                :P50_DEVOANU = 2 AND
+                :P50_VALIDADO = 'S'
+                ```
+        }
+
+        parameter p_alinventario (
+            value {
+                type: item
+                item: P50_AL_INVENTARIO
+            }
+            advanced {
+                displaySequence: 40
+            }
+        )
+
+        parameter p_observacion (
+            value {
+                type: item
+                item: P50_OBSERVACION
+            }
+            advanced {
+                displaySequence: 30
+            }
+        )
+
+        parameter p_orden_id (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: item
+                item: P50_ORDEN_ID
+            }
+            advanced {
+                displaySequence: 10
+            }
+        )
+
+    )
+
+    process crear-nota-credito (
+        name: Crear Nota Credito
+        type: invokeApi
+        invoke {
+            package: MANAGE_NOTACRE
+            procedureOrFunction: CREATE_NOTACRE
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Nota de Crédito &P50_NOTACRE_ID. creada correctamente
+        }
+        error {
+            errorMessage: Se ha presentado un error en el proceso
+        }
+        advanced {
+            executionMappingIdentifier: 54993972552304745
+        }
+        serverSideCondition {
+            whenButtonPressed: @procesar
+            type: expression
+            plsqlExpression:
+                ```plsql
+                :P50_DEVOANU = 1 AND
+                :P50_VALIDADO = 'S'
+                ```
+        }
+
+        parameter p_al_inventario (
+            value {
+                type: item
+                item: P50_AL_INVENTARIO
+            }
+            advanced {
+                displaySequence: 50
+            }
+        )
+
+        parameter p_app_user (
+            value {
+                type: expression
+                plsqlExpression: :APP_USER
+            }
+            advanced {
+                displaySequence: 10
+            }
+        )
+
+        parameter p_notacre_fecha (
+            parameter {
+                dataType: timestamp
+                hasDefault: true
+            }
+            value {
+                type: item
+                item: P50_FECHA_NOTACRE
+            }
+            advanced {
+                displaySequence: 80
+            }
+        )
+
+        parameter p_notacre_id (
+            parameter {
+                direction: out
+                dataType: number
+            }
+            value {
+                item: P50_NOTACRE_ID
+            }
+            advanced {
+                displaySequence: 70
+            }
+        )
+
+        parameter p_notacre_monto_usd (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: item
+                item: P50_TOTAL_MONTO_USD
+            }
+            advanced {
+                displaySequence: 90
+            }
+        )
+
+        parameter p_notacre_monto_ves (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: item
+                item: P50_TOTAL_MONTO_VES
+            }
+            advanced {
+                displaySequence: 100
+            }
+        )
+
+        parameter p_notacre_observacion (
+            value {
+                type: item
+                item: P50_OBSERVACION
+            }
+            advanced {
+                displaySequence: 60
+            }
+        )
+
+        parameter p_notacre_tasabcv (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT paramempresa_number
+                      FROM drm_tparamempresa
+                     WHERE paramempresa_codigo = 'TDBCV'
+                    ;
+                    ```
+            }
+            advanced {
+                displaySequence: 120
+            }
+        )
+
+        parameter p_notacre_tasaparalela (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT paramempresa_number
+                      FROM drm_tparamempresa
+                     WHERE paramempresa_codigo = 'TDPAR'
+                    ;
+                    ```
+            }
+            advanced {
+                displaySequence: 110
+            }
+        )
+
+        parameter p_notacre_tclasemov (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: staticValue
+                staticValue: 9
+            }
+            advanced {
+                displaySequence: 20
+            }
+        )
+
+        parameter p_notacre_torden (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: item
+                item: P50_ORDEN_ID
+            }
+            advanced {
+                displaySequence: 40
+            }
+        )
+
+    )
+
+    process inicializar-valores-orden (
+        name: Inicializar Valores Orden
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    :P50_ORDEN_ID := NULL;
+                    :P50_FECHA := NULL;
+                    :P50_SEDE_SEDE := NULL;
+                    :P50_USUARIO := NULL;
+                    :P50_MONTO_TOTAL_VES := NULL;
+                    :P50_MONTO_TOTAL_USD := NULL;
+                    :P50_TOTAL_UNIDADES_VES := 0;
+                    :P50_TOTAL_UNIDADES_USD := 0;
+                    :P50_TOTAL_MONTO_VES := 0;
+                    :P50_TOTAL_MONTO_USD := 0;
+                    :P50_VALIDADO := 'N';
+                    :P50_ERROR_MSG := NULL;
+                    :P50_FECHA_NOTACRE := NULL;
+                    :P50_FECHA_BUSQUEDA := NULL;
+                    :P50_TASABCV := NULL;
+                    :P50_TASAPARALELA:= NULL;
+                    :P50_ORDEN_ID_SEARCH := NULL;
+                    :P50_DEVOANU := NULL;
+                    :P50_OBSERVACION := NULL;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 54993697697304742
+        }
+    )
+
+    process process-notacre-batch (
+        name: PROCESS_NOTACRE_BATCH
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_registros APEX_JSON.T_VALUES;
+                    l_count     NUMBER := 0;
+                    l_cantidad  NUMBER := 0;
+                BEGIN
+                    -- Limpiar colección existente
+                    IF APEX_COLLECTION.COLLECTION_EXISTS (p_collection_name => 'NOTACRE')
+                        THEN
+                        APEX_COLLECTION.DELETE_COLLECTION(p_collection_name => 'NOTACRE');
+                    END IF;
+                
+                    IF apex_collection.collection_exists (p_collection_name => 'NOTACRE')
+                        THEN
+                            apex_collection.truncate_collection(p_collection_name => 'NOTACRE');
+                        ELSE
+                            -- Crear colección
+                            APEX_COLLECTION.CREATE_COLLECTION(p_collection_name => 'NOTACRE');
+                    END IF;
+                    
+                    
+                    -- Parsear JSON
+                    APEX_JSON.PARSE(l_registros, apex_application.g_x01);
+                    
+                    -- Recorrer registros
+                    FOR i IN 1..APEX_JSON.GET_COUNT(p_path => '.', p_values => l_registros) LOOP
+                        MANAGE_NOTACRE.add_notacre(
+                                        p_ordeninvent_id => APEX_JSON.GET_VARCHAR2( p_path   => '[%d].ordeninvent_id'
+                                                                                  , p0       => i
+                                                                                  , p_values => l_registros) 
+                                      , p_invent_id => APEX_JSON.GET_VARCHAR2( p_path   => '[%d].invent_id'
+                                                                                  , p0       => i
+                                                                                  , p_values => l_registros) 
+                                      , p_cantidad    => APEX_JSON.GET_NUMBER( p_path   => '[%d].cantidad'
+                                                                             , p0       => i
+                                                                             , p_values => l_registros)  
+                        );
+                        
+                        l_count := l_count + 1;
+                        -- l_cantidad := l_cantidad + '[%d].cantidad';
+                        l_cantidad := l_cantidad + APEX_JSON.GET_NUMBER( p_path   => '[%d].cantidad'
+                                                                       , p0       => i
+                                                                       , p_values => l_registros);
+                    END LOOP;
+                    
+                    -- Respuesta exitosa
+                    apex_json.open_object;
+                    apex_json.write('success', true);
+                    apex_json.write('total_registros', l_count);
+                    apex_json.write('total_cantidad', l_cantidad);
+                    apex_json.write('message', 'Procesado correctamente');
+                    apex_json.close_object;
+                    
+                EXCEPTION
+                    WHEN OTHERS THEN
+                        apex_json.open_object;
+                        apex_json.write('success', false);
+                        apex_json.write('message', SQLERRM);
+                        apex_json.close_object;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 54993894114304744
+        }
+    )
+
+    branch (
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 901
+            }
+        }
+    )
+
+)
+

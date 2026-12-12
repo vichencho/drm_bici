@@ -1,0 +1,44 @@
+page 20090 (
+    name: Requerimientos V 2
+    alias: REQUERIMIENTOS-V-2
+    title: Requerimientos V 2
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            // Carga el HTML directamente desde los archivos estáticos de la app al div de tu región
+            $("#contenedor-requerimientos").load("#APP_FILES#requerimientos.html");
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region requerimiento-v (
+        name: Requerimiento V 2
+        type: staticContent
+        source {
+            htmlCode: <div id="contenedor-requerimientos"></div>
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+)
+

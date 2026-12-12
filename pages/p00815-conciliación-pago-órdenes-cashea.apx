@@ -1,0 +1,1929 @@
+page 815 (
+    name: Conciliación Pago Órdenes CASHEA
+    alias: CONCILIACIÓN-PAGO-ÓRDENES-CASHEA
+    title: Conciliación Pago Órdenes CASHEA
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .is-grandTotal{
+                font-size: 1.06em;
+                font-weight: bold;
+                color: #72188d;
+            }
+            /* Definimos las clases que JS aplicará */
+            .col-negativo {
+              color: #0a0a0a;
+              background-color: #c27175;
+              font-family: 'Arial', sans-serif;
+              font-weight: bold;
+              padding: 10px;
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @drm-rol-sedeadmin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region filtros (
+        name: Filtros
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--stacked
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region ordenes-de-venta (
+        name: Ordenes de Venta
+        title: Ordenes de Venta CASHEA
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT orden_id
+                     , sede_id
+                     , sede_sede
+                     , orden_tclasemov
+                     , orden_fecha
+                     , orden_tusuario
+                     , usuario_usuario
+                     , punto_de_venta
+                     , pago_movil
+                     , biopago
+                     , efectivo_ves
+                     , monto_total_ves
+                     , tasa_paralela
+                     --, ROUND(monto_total_ves / tasa_paralela, 2) ves_equivale_usd
+                     , ves_equivale_usd
+                     , '' ves_equivale_usd_class
+                     , efectivo_usd
+                     , zelle
+                     , crypto_moneda
+                     , monto_total_usd   
+                     , orden_cashea
+                     , orden_referencia
+                     , saldo_cashea
+                   --  , DECODE(tasaparalela, NULL, 0, (monto_total_ves / tasaparalela)) + monto_total_usd total_dolares
+                  FROM drm_vordenes_consolidada
+                 WHERE orden_fecha >= TO_DATE(:P815_FECHA_INICIAL, 'DD/MM/YYYY')
+                   AND orden_fecha < TO_DATE(:P815_FECHA_FINAL, 'DD/MM/YYYY') + 1
+                   AND orden_cashea = 'S'
+                   AND (
+                       :P815_CASHEA_SALDO = 1
+                    OR (:P815_CASHEA_SALDO = 2 AND orden_referencia IS NULL)
+                    OR (:P815_CASHEA_SALDO = 3 AND orden_referencia IS NOT NULL)
+                )
+                UNION ALL
+                SELECT orden_id
+                     , sede_id
+                     , sede_sede
+                     , notacre_tclasemov
+                     , notacre_fecha
+                     , notacre_tusuario
+                     , usuario_usuario
+                     , NULL -- punto_de_venta
+                     , NULL -- pago_movil
+                     , NULL -- biopago
+                     , NULL -- efectivo_ves
+                     , monto_total_ves * -1
+                     , tasa_paralela
+                     , ves_equivale_usd * -1
+                     , 'col-negativo' ves_equivale_usd_class
+                     , NULL -- efectivo_usd
+                     , NULL -- zelle
+                     , NULL -- crypto_moneda
+                     , monto_total_usd * -1  
+                     , NULL -- orden_cashea 
+                     , NULL -- orden_pctcashea
+                     , NULL -- saldo_cashea
+                  FROM drm_vnotacre_consolidada       
+                 WHERE notacre_fecha >= TO_DATE(:P815_FECHA_INICIAL, 'DD/MM/YYYY')
+                   AND notacre_fecha < TO_DATE(:P815_FECHA_FINAL, 'DD/MM/YYYY') + 1                                    
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--scrollBody
+            ]
+        }
+        pagination {
+            type: page
+        }
+        messages {
+            whenNoDataFound: No se recuperaron datos con los filtross suministrados
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: [
+                csv
+                pdf
+                excel
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 258195791008836645
+        }
+
+        savedReport 541514 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+                stretchColumns: false
+                settingsAreaExpanded: false
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @ORDEN_REFERENCIA
+                layout {
+                    width: 94
+                    sequence: 22
+                }
+            )
+
+            displayColumn (
+                column: @TASA_PARALELA
+                layout {
+                    width: 74
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @VES_EQUIVALE_USD_CLASS
+                layout {
+                    sequence: 19
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_CASHEA
+                layout {
+                    sequence: 20
+                }
+            )
+
+            displayColumn (
+                column: @SALDO_CASHEA
+                layout {
+                    width: 84
+                    sequence: 21
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_ID
+                layout {
+                    frozen: true
+                    width: 68
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @SEDE_ID
+                layout {
+                    frozen: true
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @SEDE_SEDE
+                layout {
+                    show: false
+                    frozen: true
+                    width: 124
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_TCLASEMOV
+                layout {
+                    frozen: true
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_FECHA
+                layout {
+                    frozen: true
+                    width: 135
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_TUSUARIO
+                layout {
+                    frozen: true
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @PUNTO_DE_VENTA
+                layout {
+                    width: 110
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @PAGO_MOVIL
+                layout {
+                    width: 82
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @BIOPAGO
+                layout {
+                    width: 77
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @EFECTIVO_VES
+                layout {
+                    width: 68
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @MONTO_TOTAL_VES
+                layout {
+                    width: 79
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @EFECTIVO_USD
+                layout {
+                    width: 101
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @ZELLE
+                layout {
+                    width: 64
+                    sequence: 15
+                }
+            )
+
+            displayColumn (
+                column: @CRYPTO_MONEDA
+                layout {
+                    width: 109
+                    sequence: 16
+                }
+            )
+
+            displayColumn (
+                column: @MONTO_TOTAL_USD
+                layout {
+                    width: 74
+                    sequence: 17
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_USUARIO
+                layout {
+                    show: false
+                    width: 133
+                    sequence: 18
+                }
+            )
+
+            displayColumn (
+                column: @VES_EQUIVALE_USD
+                layout {
+                    width: 83
+                    sequence: 13
+                }
+            )
+
+            sort (
+                column: @ORDEN_ID
+                sort {
+                    nulls: last
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: @ORDEN_FECHA
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+            aggregate sum (
+                column: @SALDO_CASHEA
+                showGrandTotal: true
+            )
+
+            aggregate sum-10 (
+                column: @ZELLE
+            )
+
+            aggregate sum-11 (
+                column: @CRYPTO_MONEDA
+            )
+
+            aggregate sum-2 (
+                column: @VES_EQUIVALE_USD
+                showGrandTotal: true
+                tooltip: Equiv. VES=>USD
+            )
+
+            aggregate sum-3 (
+                column: @PUNTO_DE_VENTA
+            )
+
+            aggregate sum-4 (
+                column: @MONTO_TOTAL_VES
+                showGrandTotal: true
+            )
+
+            aggregate sum-5 (
+                column: @PAGO_MOVIL
+            )
+
+            aggregate sum-6 (
+                column: @MONTO_TOTAL_USD
+                showGrandTotal: true
+            )
+
+            aggregate sum-7 (
+                column: @BIOPAGO
+            )
+
+            aggregate sum-8 (
+                column: @EFECTIVO_VES
+            )
+
+            aggregate sum-9 (
+                column: @EFECTIVO_USD
+            )
+
+            controlBreak (
+                column: @SEDE_SEDE
+                sort {
+                    nulls: last
+                }
+                layout {
+                    sequence: 15
+                }
+            )
+
+            controlBreak (
+                column: @ORDEN_FECHA
+                sort {
+                    nulls: last
+                }
+                layout {
+                    sequence: 10
+                }
+                advanced {
+                    enabled: false
+                }
+            )
+
+            highlight equivalencia-usd (
+                name: Equivalencia USD
+                condition {
+                    column: @MONTO_TOTAL_VES
+                    operator: greaterThanOrEquals
+                    value: " 0,00"
+                }
+                highlight {
+                    type: cell
+                    column: @VES_EQUIVALE_USD
+                }
+                colors {
+                    background: #f7fad5
+                }
+                execution {
+                    sequence: 7.5
+                }
+            )
+
+            highlight nota-credito-bolivares (
+                name: Nota Credito Bolivares
+                condition {
+                    column: @MONTO_TOTAL_VES
+                    operator: lessThan
+                    value: 0
+                }
+                colors {
+                    background: #fa8ba8
+                }
+                execution {
+                    sequence: 2.5
+                }
+            )
+
+            highlight nota-credito-dolares (
+                name: Nota Credito Dolares
+                condition {
+                    column: @MONTO_TOTAL_USD
+                    operator: lessThan
+                    value: " 0,00"
+                }
+                colors {
+                    background: #fa8ba8
+                }
+                execution {
+                    sequence: 3.75
+                }
+            )
+
+            highlight total-bolívares (
+                name: Total Bolívares
+                condition {
+                    column: @MONTO_TOTAL_VES
+                    operator: greaterThanOrEquals
+                    value: " 0,00"
+                }
+                highlight {
+                    type: cell
+                    column: @MONTO_TOTAL_VES
+                }
+                colors {
+                    background: #efeae4
+                }
+                execution {
+                    sequence: 5
+                }
+            )
+
+            highlight total-dólares (
+                name: Total Dólares
+                condition {
+                    column: @MONTO_TOTAL_USD
+                    operator: greaterThanOrEquals
+                    value: " 0,00"
+                }
+                highlight {
+                    type: cell
+                    column: @MONTO_TOTAL_USD
+                }
+                colors {
+                    background: #e0f2e0
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+        )
+
+        column BIOPAGO (
+            type: numberField
+            heading {
+                heading: Bio Pago<br>VES
+                alignment: center
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: BIOPAGO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column CRYPTO_MONEDA (
+            type: numberField
+            heading {
+                heading: Crypto Moneda<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: CRYPTO_MONEDA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column EFECTIVO_USD (
+            type: numberField
+            heading {
+                heading: Efectivo<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: EFECTIVO_USD
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column EFECTIVO_VES (
+            type: numberField
+            heading {
+                heading: Efectivo<br>VES
+                alignment: center
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: EFECTIVO_VES
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column MONTO_TOTAL_USD (
+            type: numberField
+            heading {
+                heading: Sub-Total<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: MONTO_TOTAL_USD
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column MONTO_TOTAL_VES (
+            type: numberField
+            heading {
+                heading: Sub-Total<br>VES
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: MONTO_TOTAL_VES
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ORDEN_CASHEA (
+            type: hidden
+            heading {
+                heading: Orden<br>Cashea
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                databaseColumn: ORDEN_CASHEA
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            serverSideCondition {
+                type: item!=value
+                item: P815_CASHEA_SALDO
+                value: 1
+            }
+        )
+
+        column ORDEN_FECHA (
+            type: datePicker
+            heading {
+                heading: Fecha<br>Orden
+                alignment: center
+            }
+            layout {
+                sequence: 60
+            }
+            appearance {
+                formatMask: DD/MM/YYYY HH24:MI:SS
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ORDEN_FECHA
+                dataType: timestamp
+            }
+        )
+
+        column ORDEN_ID (
+            type: link
+            heading {
+                heading: Orden ID<br> Copiar
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            link {
+                target: {
+                    page: 814
+                    items: {
+                        P814_ORDEN_ID: &ORDEN_ID.
+                    }
+                    clearCache: 813
+                    action: resetRegions
+                }
+                linkText: &ORDEN_ID.&nbsp;<span class="fa fa-edit"></span>
+                linkAttributes: title="Cambiar Orden Fiscal" data-orden-id="&ORDEN_ID."
+            }
+            source {
+                databaseColumn: ORDEN_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDEN_REFERENCIA (
+            type: hidden
+            heading {
+                heading: Referencia<br>Banco
+            }
+            layout {
+                sequence: 250
+            }
+            source {
+                databaseColumn: ORDEN_REFERENCIA
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDEN_TCLASEMOV (
+            type: hidden
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: ORDEN_TCLASEMOV
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDEN_TUSUARIO (
+            type: hidden
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: ORDEN_TUSUARIO
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column PAGO_MOVIL (
+            type: numberField
+            heading {
+                heading: Pago Movil<br>VES
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: PAGO_MOVIL
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column PUNTO_DE_VENTA (
+            type: numberField
+            heading {
+                heading: Punto De Venta<br>VES
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: PUNTO_DE_VENTA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column SALDO_CASHEA (
+            type: numberField
+            heading {
+                heading: Saldo<br>Cashea
+                alignment: center
+            }
+            layout {
+                sequence: 240
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: SALDO_CASHEA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column SEDE_ID (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: SEDE_ID
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column SEDE_SEDE (
+            type: textField
+            heading {
+                heading: Sede Orden
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                valueRequired: true
+                maxLength: 200
+            }
+            source {
+                databaseColumn: SEDE_SEDE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column TASA_PARALELA (
+            type: numberField
+            heading {
+                heading: Tasa<br>Paralela
+                alignment: center
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: TASA_PARALELA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column USUARIO_USUARIO (
+            type: textField
+            heading {
+                heading: Usuario<br>Vendedor
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                valueRequired: true
+                maxLength: 120
+            }
+            source {
+                databaseColumn: USUARIO_USUARIO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column VES_EQUIVALE_USD (
+            type: numberField
+            heading {
+                heading: Equivalencia<br>VES => USD
+                alignment: center
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: &VES_EQUIVALE_USD_CLASS.
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: VES_EQUIVALE_USD
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VES_EQUIVALE_USD_CLASS (
+            type: hidden
+            layout {
+                sequence: 210
+            }
+            source {
+                databaseColumn: VES_EQUIVALE_USD_CLASS
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ZELLE (
+            type: numberField
+            heading {
+                heading: Zelle<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: ZELLE
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Ordenes de Venta CASHEA
+        }
+    )
+
+    region productos-orden (
+        name: Productos Orden
+        title: Detalle Orden
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT ordeninvent_torden
+                     , ordeninvent_id
+                     , ordeninvent_tinvent
+                     , invent_tproducto
+                     , existencia_actual
+                     , producto_producto
+                     , ordeninvent_tipocliente
+                     , tipo_cliente
+                     , cantidad
+                     , divisa
+                     -- , DECODE(gananciaespvp, 'S', precio_unitario - precio_costo, precio_unitario) precio_unitario
+                     , precio_unitario
+                     , subtotal
+                     , DECODE(divisa, 'VES', subtotal_ves, NULL) subtotal_ves
+                     --, NULLIF(monto_total_ves, 0) monto_total_ves
+                     , DECODE(divisa, 'USD', subtotal_usd, NULL) subtotal_usd
+                     --, NULLIF(monto_total_usd, 0) monto_total_usd
+                     , CASE 
+                        WHEN divisa = 'USD'     THEN  NULL
+                        WHEN divisa = 'VES'     THEN  ROUND(subtotal_ves / tasa_paralela, 2)
+                        WHEN divisa = 'USD-VES' THEN  subtotal_usd + ROUND(subtotal_ves / tasa_paralela, 2)
+                       END CASE equivalencia_usd
+                     , CASE 
+                        WHEN divisa = 'USD'     THEN  TO_CHAR(ROUND(subtotal - subtotal_usd, 2),'999G999G990D00') || ' $'
+                        -- WHEN divisa = 'USD'     THEN  subtotal - monto_total_usd
+                        WHEN divisa = 'VES'     THEN  TO_CHAR(ROUND(subtotal - subtotal_ves, 2),'999G999G990D00') || ' Bs'
+                        WHEN divisa = 'USD-VES' THEN  TO_CHAR(ROUND(((subtotal - subtotal_usd) * tasa_paralela) - subtotal_ves, 2),'999G999G990D00') || ' Bs'
+                       END CASE descuento
+                  FROM drm_vorden_invent_detalle
+                     , drm_vordenes_consolidada
+                 WHERE ordeninvent_torden = orden_id
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+                margin-top-md
+            ]
+        }
+        masterDetail {
+            masterRegion: @ordenes-de-venta
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: [
+                csv
+                pdf
+                excel
+            ]
+            csvSeparator: ;
+        }
+        advanced {
+            savedReportMappingIdentifier: 258213727782836697
+        }
+
+        savedReport 541694 (
+            visibility: primary
+            view {
+                default: grid
+                settingsAreaExpanded: false
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @DESCUENTO
+                layout {
+                    sequence: 15
+                }
+            )
+
+            displayColumn (
+                column: @SUBTOTAL
+                layout {
+                    width: 87
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @EQUIVALENCIA_USD
+                layout {
+                    width: 88
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @EXISTENCIA_ACTUAL
+                layout {
+                    show: false
+                    width: 66
+                    sequence: 16
+                }
+            )
+
+            displayColumn (
+                column: @PRECIO_UNITARIO
+                layout {
+                    width: 89
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @SUBTOTAL_VES
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @SUBTOTAL_USD
+                layout {
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @ORDENINVENT_TORDEN
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @ORDENINVENT_ID
+                layout {
+                    width: 131.438
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @ORDENINVENT_TINVENT
+                layout {
+                    width: 164.438
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_TPRODUCTO
+                layout {
+                    width: 93
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @PRODUCTO_PRODUCTO
+                layout {
+                    width: 286
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @ORDENINVENT_TIPOCLIENTE
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @TIPO_CLIENTE
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @CANTIDAD
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @DIVISA
+                layout {
+                    sequence: 10
+                }
+            )
+
+            aggregate sum (
+                column: @EQUIVALENCIA_USD
+                tooltip: Total USD
+            )
+
+        )
+
+        column CANTIDAD (
+            type: numberField
+            heading {
+                heading: Cantidad
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: CANTIDAD
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column DESCUENTO (
+            type: numberField
+            heading {
+                heading: Descuento
+                alignment: end
+            }
+            layout {
+                sequence: 210
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: DESCUENTO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+        )
+
+        column DIVISA (
+            type: textField
+            heading {
+                heading: Divisa
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+                maxLength: 3
+            }
+            source {
+                databaseColumn: DIVISA
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column EQUIVALENCIA_USD (
+            type: numberField
+            heading {
+                heading: Equivalente<br>USD
+                alignment: center
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: EQUIVALENCIA_USD
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column EXISTENCIA_ACTUAL (
+            type: numberField
+            heading {
+                heading: Existencia<br>Actual
+                alignment: center
+            }
+            layout {
+                sequence: 160
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: EXISTENCIA_ACTUAL
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column INVENT_TPRODUCTO (
+            type: numberField
+            heading {
+                heading: Producto ID
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: INVENT_TPRODUCTO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ORDENINVENT_ID (
+            type: hidden
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: ORDENINVENT_ID
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDENINVENT_TINVENT (
+            type: hidden
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: ORDENINVENT_TINVENT
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDENINVENT_TIPOCLIENTE (
+            type: hidden
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: ORDENINVENT_TIPOCLIENTE
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDENINVENT_TORDEN (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: ORDENINVENT_TORDEN
+                dataType: number
+                primaryKey: true
+            }
+            masterDetail {
+                masterColumn: @ORDEN_ID
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column PRECIO_UNITARIO (
+            type: numberField
+            heading {
+                heading: Precio<br>Unitario
+                alignment: center
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: PRECIO_UNITARIO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column PRODUCTO_PRODUCTO (
+            type: textField
+            heading {
+                heading: Producto
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+                maxLength: 120
+            }
+            source {
+                databaseColumn: PRODUCTO_PRODUCTO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column SUBTOTAL (
+            type: numberField
+            heading {
+                heading: Sub Total<br> Unitario
+                alignment: center
+            }
+            settings {
+                numberAlignment: center
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: SUBTOTAL
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column SUBTOTAL_USD (
+            type: numberField
+            heading {
+                heading: Subtotal Usd
+                alignment: end
+            }
+            layout {
+                sequence: 230
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: SUBTOTAL_USD
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column SUBTOTAL_VES (
+            type: numberField
+            heading {
+                heading: Subtotal Ves
+                alignment: end
+            }
+            layout {
+                sequence: 220
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: SUBTOTAL_VES
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column TIPO_CLIENTE (
+            type: textField
+            heading {
+                heading: Tipo<br>Cliente
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: center
+            }
+            validation {
+                maxLength: 14
+            }
+            source {
+                databaseColumn: TIPO_CLIENTE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Productos Orden
+        }
+    )
+
+    pageItem P815_CASHEA_SALDO (
+        type: radioGroup
+        label {
+            label: Saldos Cashea
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Todos;1,Pendiente;2,Pagados;3
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 40
+            region: @filtros
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P815_FECHA_FINAL (
+        type: datePicker
+        label {
+            label: Final
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @filtros
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: expression
+            plsqlExpression: :FECHA_FORMAT
+        }
+    )
+
+    pageItem P815_FECHA_INICIAL (
+        type: datePicker
+        label {
+            label: Inicial
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filtros
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: expression
+            plsqlExpression: :FECHA_FORMAT
+        }
+    )
+
+    pageItem P815_SEDE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @filtros
+            slot: regionBody
+        }
+    )
+
+    button limpiar (
+        buttonName: Limpiar
+        label: Limpiar
+        layout {
+            sequence: 50
+            region: @filtros
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--small
+                t-Button--warning
+                t-Button--padLeft
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: triggerAction
+            executeValidations: false
+        }
+
+        triggerAction native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: [
+                    P815_SEDE
+                    P815_FECHA_INICIAL
+                    P815_FECHA_FINAL
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        triggerAction native-set-value (
+            action: setValue
+            settings {
+                value: 1
+            }
+            affectedElements {
+                selectionType: items
+                items: P815_FISCAL
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        triggerAction native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @ordenes-de-venta
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    button movimientos-bancos-cashea (
+        buttonName: Movimientos_Bancos_CASHEA
+        label: Pagar Saldos Pendientes Ordenes CASHEA
+        layout {
+            sequence: 60
+            region: @filtros
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+                t-Button--gapLeft
+                t-Button--gapRight
+                t-Button--padTop
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 961
+                clearCache: 961
+            }
+        }
+    )
+
+    dynamicAction cambia-fecha-final (
+        name: Cambia Fecha Final
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P815_FECHA_FINAL
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P815_FECHA_FINAL
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambia-fecha-inicial (
+        name: Cambia Fecha Inicial
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P815_FECHA_INICIAL
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P815_FECHA_INICIAL
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambia-incluir-fiscal (
+        name: Cambia Incluir Fiscal
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P815_FISCAL
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P815_SEDE
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambia-sede (
+        name: Cambia Sede
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P815_SEDE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P815_SEDE
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambio-estatus-saldos-cashea (
+        name: Cambio Estatus Saldos Cashea
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P815_CASHEA_SALDO
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation mayor-o-igual-a-inicial (
+        name: Mayor o Igual a Inicial
+        execution {
+            sequence: 20
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                TO_DATE(:P815_FECHA_FINAL, 'DD/MM/YYYY') >= 
+                TO_DATE(:P815_FECHA_INICIAL, 'DD/MM/YYYY')
+                ```
+        }
+        error {
+            errorMessage: Fecha final debe ser mayor o igual a la fecha inicial, corrija.
+            associatedItem: @P815_FECHA_FINAL
+        }
+    )
+
+    validation menor-o-igual-a-final (
+        name: Menor o Igual a Final
+        execution {
+            sequence: 10
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                TO_DATE(:P815_FECHA_INICIAL, 'DD/MM/YYYY') <= 
+                NVL(TO_DATE(:P815_FECHA_FINAL, 'DD/MM/YYYY'), 
+                    TO_DATE(:P815_FECHA_INICIAL, 'DD/MM/YYYY')
+                )
+                ```
+        }
+        error {
+            errorMessage: Fecha inicial debe ser menor o igual a la fecha final, corrija.
+            associatedItem: @P815_FECHA_INICIAL
+        }
+    )
+
+)
+

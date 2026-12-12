@@ -1,0 +1,1111 @@
+lov desktop-theme-styles (
+    name: DESKTOP THEME STYLES
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select s.name d,
+                   s.theme_style_id r
+              from apex_application_theme_styles s,
+                   apex_application_themes t
+             where s.application_id = :app_id
+               and t.application_id = s.application_id
+               and t.theme_number   = s.theme_number
+               and t.is_current     = 'Yes'
+             order by 1
+            ```
+    }
+    columnMapping {
+        return: R
+        display: D
+    }
+)
+
+lov dml-espanol (
+    name: DML_ESPANOL
+    source {
+        location: staticValues
+    }
+
+    entry delete (
+        sequence: 3
+        display: ELIMINACIÓN
+        return: DELETE
+    )
+
+    entry insert (
+        sequence: 2
+        display: INSERCIÓN
+        return: INSERT
+    )
+
+    entry update (
+        sequence: 1
+        display: MODIFICACIÓN
+        return: UPDATE
+    )
+
+)
+
+lov dmm-categoria-mm (
+    name: DMM_CATEGORIA_MM
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT CATEGORIA_CATEGORIA AS DISPLAY_VALUE,
+                   CATEGORIA_ID AS RETURN_VALUE
+            FROM DMM_TCATEGORIA
+            WHERE CATEGORIA_ACTIVO = 'S'
+            ```
+    }
+    columnMapping {
+        return: RETURN_VALUE
+        display: DISPLAY_VALUE
+        defaultSort: DISPLAY_VALUE
+        sortDirection: descNullsFirst
+    }
+)
+
+lov dmm-precios-venta-din (
+    name: DMM_PRECIOS_VENTA_DIN
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            -- 0. PRECIO CERO (Siempre disponible)
+            SELECT '- Seleccionar -' AS d,
+                   '0' AS r
+            FROM dmm_tproducto m
+            WHERE m.producto_id = :PRODUCTO_ID
+              AND m.producto_tcategoria != 1 
+            
+            UNION ALL
+            
+            -- 1. PRECIO NORMAL (Siempre disponible)
+            SELECT 'Normal ($' || TO_CHAR(m.producto_pnormal, '999G999G990D00') || ')' AS d,
+                   TO_CHAR(m.producto_pnormal, '999G999G990D00') AS r
+            FROM dmm_tproducto m
+            WHERE m.producto_id = :PRODUCTO_ID
+              AND m.producto_tcategoria != 1 
+            
+            UNION ALL
+            
+            -- 2. PRECIO CLIENTE ESPECIAL
+            SELECT 'Cliente Esp ($' || TO_CHAR(m.producto_pcliente, '999G999G990D00') || ')' AS d,
+                   TO_CHAR(m.producto_pcliente, '999G999G990D00') AS r
+            FROM dmm_tproducto m
+            WHERE m.producto_id = :PRODUCTO_ID
+              AND m.producto_pcliente IS NOT NULL
+              AND m.producto_aprueba_pcliente = 'S'
+              AND m.producto_tcategoria != 1 
+            
+            UNION ALL
+            
+            -- 3. PRECIO GERENTE
+            SELECT 'Gerente ($' || TO_CHAR(m.producto_pjefe, '999G999G990D00') || ')' AS d,
+                   TO_CHAR(m.producto_pjefe, '999G999G990D00') AS r
+            FROM dmm_tproducto m
+            WHERE m.producto_id = :PRODUCTO_ID
+              AND m.producto_pjefe IS NOT NULL
+              AND m.producto_aprueba_pjefe = 'S'
+              AND m.producto_tcategoria != 1 
+            
+            ORDER BY r asc
+            ```
+    }
+    columnMapping {
+        return: R
+        display: D
+        oracleTextIndex: D
+    }
+)
+
+lov dmm-precios-venta-din-haojin (
+    name: HAO_PRECIOS_VENTA_DIN
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            -- 0. PRECIO CERO (Siempre disponible)
+            SELECT '- Seleccionar -' AS d,
+                   '0' AS r
+            FROM hao_tproducto m
+            WHERE m.producto_id = :PRODUCTO_ID
+              AND m.producto_tcategoria != 1 
+            
+            UNION ALL
+            
+            -- 1. PRECIO NORMAL (Siempre disponible)
+            SELECT 'Normal ($' || TO_CHAR(m.producto_pnormal, '999G999G990D00') || ')' AS d,
+                   TO_CHAR(m.producto_pnormal, '999G999G990D00') AS r
+            FROM hao_tproducto m
+            WHERE m.producto_id = :PRODUCTO_ID
+              AND m.producto_tcategoria != 1 
+            
+            UNION ALL
+            
+            -- 2. PRECIO CLIENTE ESPECIAL
+            SELECT 'Cliente Esp ($' || TO_CHAR(m.producto_pcliente, '999G999G990D00') || ')' AS d,
+                   TO_CHAR(m.producto_pcliente, '999G999G990D00') AS r
+            FROM hao_tproducto m
+            WHERE m.producto_id = :PRODUCTO_ID
+              AND m.producto_pcliente IS NOT NULL
+              AND m.producto_aprueba_pcliente = 'S'
+              AND m.producto_tcategoria != 1 
+            
+            UNION ALL
+            
+            -- 3. PRECIO GERENTE
+            SELECT 'Gerente ($' || TO_CHAR(m.producto_pjefe, '999G999G990D00') || ')' AS d,
+                   TO_CHAR(m.producto_pjefe, '999G999G990D00') AS r
+            FROM hao_tproducto m
+            WHERE m.producto_id = :PRODUCTO_ID
+              AND m.producto_pjefe IS NOT NULL
+              AND m.producto_aprueba_pjefe = 'S'
+              AND m.producto_tcategoria != 1 
+            
+            ORDER BY r asc
+            ```
+    }
+    columnMapping {
+        return: R
+        display: D
+        oracleTextIndex: D
+    }
+)
+
+lov dmm-precios-ventamoto-din (
+    name: DMM_PRECIOS_VENTAMOTO_DIN
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            -- 1. PRECIO NORMAL (Siempre disponible)
+            SELECT 'Normal ($' || TO_CHAR(m.producto_pnormal, '999G999G990D00') || ')' AS d,
+                   m.producto_pnormal AS r
+            FROM dmm_tproducto m
+            WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO
+            
+            UNION ALL
+            
+            -- 2. PRECIO CLIENTE ESPECIAL
+            SELECT 'Cliente Especial ($' || TO_CHAR(m.producto_pcliente, '999G999G990D00') || ')' AS d,
+                   m.producto_pcliente AS r
+            FROM dmm_tproducto m
+            WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO
+              AND m.producto_pcliente IS NOT NULL
+              AND m.producto_aprueba_pcliente = 'S'
+            
+            UNION ALL
+            
+            -- 3. PRECIO GERENTE
+            SELECT 'Gerente ($' || TO_CHAR(m.producto_pjefe, '999G999G990D00') || ')' AS d,
+                   m.producto_pjefe AS r
+            FROM dmm_tproducto m
+            WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO
+              AND m.producto_pjefe IS NOT NULL
+              AND m.producto_aprueba_pjefe = 'S'
+            
+            UNION ALL
+            
+            -- 4. PRECIOS POR VOLUMEN
+            SELECT 'Dscto X 2 Unidades ($' || TO_CHAR(m.producto_ppor2, '999G999G990D00') || ')' AS d, m.producto_ppor2 AS r
+            FROM dmm_tproducto m WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO AND :P762_CANTIDAD_SELECCIONADA = 2 AND m.producto_ppor2 IS NOT NULL
+            UNION ALL
+            SELECT 'Dscto X 3 Unidades ($' || TO_CHAR(m.producto_ppor3, '999G999G990D00') || ')' AS d, m.producto_ppor3 AS r
+            FROM dmm_tproducto m WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO AND :P762_CANTIDAD_SELECCIONADA = 3 AND m.producto_ppor3 IS NOT NULL
+            UNION ALL
+            SELECT 'Dscto X 4 Unidades ($' || TO_CHAR(m.producto_ppor4, '999G999G990D00') || ')' AS d, m.producto_ppor4 AS r
+            FROM dmm_tproducto m WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO AND :P762_CANTIDAD_SELECCIONADA = 4 AND m.producto_ppor4 IS NOT NULL
+            UNION ALL
+            SELECT 'Dscto X 5 Unidades ($' || TO_CHAR(m.producto_ppor5, '999G999G990D00') || ')' AS d, m.producto_ppor5 AS r
+            FROM dmm_tproducto m WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO AND :P762_CANTIDAD_SELECCIONADA = 5 AND m.producto_ppor5 IS NOT NULL
+            
+            UNION ALL
+            
+            SELECT 'Dscto X Imperfección ($' || TO_CHAR(m.producto_pnormal - NVL(u.unidadmoto_descuento, 0), '999G999G990D00') || ')' AS d,
+                   (m.producto_pnormal - NVL(u.unidadmoto_descuento, 0)) AS r
+            FROM dmm_tproducto m
+            INNER JOIN dmm_tunidadmoto u ON m.producto_id = u.unidadmoto_tproducto
+                   AND u.unidadmoto_id = :UNIDADMOTO_ID
+                   AND u.unidadmoto_descuento > 0
+            ORDER BY r       
+            ```
+    }
+    columnMapping {
+        return: R
+        display: D
+    }
+)
+
+lov dmm-tcategoria-categoria-categoria (
+    name: DMM_TCATEGORIA.CATEGORIA_CATEGORIA
+    source {
+        tableName: DMM_TCATEGORIA
+    }
+    columnMapping {
+        return: CATEGORIA_ID
+        display: CATEGORIA_CATEGORIA
+        defaultSort: CATEGORIA_CATEGORIA
+    }
+)
+
+lov drm-activo-lov (
+    name: DRM_ACTIVO_LOV
+    source {
+        location: staticValues
+    }
+
+    entry n (
+        sequence: 2
+        display: NO
+        return: N
+    )
+
+    entry s (
+        sequence: 1
+        display: SI
+        return: S
+    )
+
+)
+
+lov drm-categoria-todos-lov (
+    name: DRM_CATEGORIA_TODOS_LOV
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT CATEGORIA_CATEGORIA AS DISPLAY_VALUE,
+                   CATEGORIA_ID AS RETURN_VALUE
+            FROM DRM_TCATEGORIA
+            WHERE CATEGORIA_ACTIVO = 'S'
+            ```
+    }
+    columnMapping {
+        return: RETURN_VALUE
+        display: DISPLAY_VALUE
+        defaultSort: DISPLAY_VALUE
+    }
+)
+
+lov drm-categoriapadre-lov (
+    name: DRM_CATEGORIAPADRE_LOV
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT LPAD(' ', (LEVEL-1)*4, ' ') || CATEGORIA_CATEGORIA AS DISPLAY_VALUE,
+                   CATEGORIA_ID AS RETURN_VALUE
+            FROM DRM_TCATEGORIA
+            WHERE CATEGORIA_ACTIVO = 'S'
+              AND CATEGORIA_ID != NVL(:P805_CATEGORIA_ID, -1) -- Evitar auto-referencia
+            START WITH CATEGORIA_TCATEGORIA IS NULL
+            CONNECT BY PRIOR CATEGORIA_ID = CATEGORIA_TCATEGORIA
+            ORDER SIBLINGS BY CATEGORIA_CATEGORIA
+            
+            ```
+    }
+    columnMapping {
+        return: RETURN_VALUE
+        display: DISPLAY_VALUE
+    }
+)
+
+lov drm-clasemov-eos (
+    name: DRM_CLASEMOV_EOS
+    source {
+        location: staticValues
+    }
+
+    entry lov_data (
+        sequence: 1
+        display: Entrada
+        return: 1
+    )
+
+    entry lov_data-2 (
+        sequence: 2
+        display: Salida
+        return: -1
+    )
+
+)
+
+lov drm-clientes (
+    name: DRM_CLIENTES
+    source {
+        tableName: DRM_TCLIENTE
+    }
+    columnMapping {
+        return: CLIENTE_ID
+        display: CLIENTE_NOMBRE
+        defaultSort: CLIENTE_NOMBRE
+    }
+)
+
+lov drm-columna-campo (
+    name: DRM_COLUMNA_CAMPO
+    source {
+        location: staticValues
+    }
+
+    entry invent-existencia (
+        sequence: 5
+        display: Existencia/Stock Físico
+        return: INVENT_EXISTENCIA
+    )
+
+    entry invent-pcosto (
+        sequence: 1
+        display: Precio de Costo
+        return: INVENT_PCOSTO
+    )
+
+    entry invent-pr (
+        sequence: 2
+        display: Precio Normal (Principal)
+        return: INVENT_PR1
+    )
+
+    entry invent-pr-2 (
+        sequence: 3
+        display: Precio Mayorista
+        return: INVENT_PR2
+    )
+
+    entry invent-pr-3 (
+        sequence: 4
+        display: Precio Promoción/Cliente Especial
+        return: INVENT_PR3
+    )
+
+)
+
+lov drm-divisa-pago (
+    name: DRM_DIVISA_PAGO
+    source {
+        location: staticValues
+    }
+
+    entry usd (
+        sequence: 2
+        display: Pago en Dólares (USD)
+        return: USD
+    )
+
+    entry usd-ves (
+        sequence: 3
+        display: Pago Divisa Fraccionada (USD/VES)
+        return: USD-VES
+    )
+
+    entry ves (
+        sequence: 1
+        display: Pago en Bolívares (VES)
+        return: VES
+    )
+
+)
+
+lov drm-experiencia (
+    name: DRM_EXPERIENCIA
+    source {
+        location: staticValues
+    }
+
+    entry lov_data (
+        sequence: 1
+        display: Negativo
+        return: -1
+    )
+
+    entry lov_data-2 (
+        sequence: 2
+        display: Neutral
+        return: 0
+    )
+
+    entry lov_data-3 (
+        sequence: 3
+        display: Positivo
+        return: 1
+    )
+
+)
+
+lov drm-incluir-ventamoto (
+    name: DRM_INCLUIR_VENTAMOTO
+    source {
+        location: staticValues
+    }
+
+    entry lov_data (
+        sequence: 1
+        display: NO INCLUYE VENTA MOTOS
+        return: 0
+    )
+
+    entry lov_data-2 (
+        sequence: 2
+        display: INCLUYE VENTA MOTOS
+        return: 1
+    )
+
+    entry lov_data-3 (
+        sequence: 3
+        display: SOLO VENTA MOTOS
+        return: 9
+    )
+
+)
+
+lov drm-ingreso-egreso (
+    name: DRM_INGRESO_EGRESO
+    source {
+        location: staticValues
+    }
+
+    entry e (
+        sequence: 2
+        display: Egreso
+        return: E
+    )
+
+    entry i (
+        sequence: 1
+        display: Ingreso
+        return: I
+    )
+
+)
+
+lov drm-ordenes (
+    name: DRM_ORDENES
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT orden_id
+                 , LPAD(TO_CHAR(orden_id), 10, '0') || ' => ' ||
+                   TO_CHAR(created, 'DD/MM/YYYY HH:MI') ||' => ' ||
+                   created_by descripcion
+              FROM drm_torden
+             WHERE orden_status = 'ACTIVA'
+            ORDER BY orden_id DESC
+            ```
+    }
+    columnMapping {
+        return: ORDEN_ID
+        display: DESCRIPCION
+    }
+)
+
+lov drm-tbanco-lov (
+    name: DRM_TBANCO_LOV
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT banco_id value
+                 , banco_banco display
+              FROM drm_tbanco
+            ```
+    }
+    columnMapping {
+        return: VALUE
+        display: DISPLAY
+        defaultSort: DISPLAY
+    }
+)
+
+lov drm-tcategoria-categoria-categoria (
+    name: DRM_TCATEGORIA.CATEGORIA_CATEGORIA
+    source {
+        tableName: DRM_TCATEGORIA
+    }
+    columnMapping {
+        return: CATEGORIA_ID
+        display: CATEGORIA_CATEGORIA
+        defaultSort: CATEGORIA_CATEGORIA
+    }
+)
+
+lov drm-tclasemov-clasemov-clasemov (
+    name: DRM_TCLASEMOV.CLASEMOV_CLASEMOV
+    source {
+        tableName: DRM_TCLASEMOV
+    }
+    columnMapping {
+        return: CLASEMOV_ID
+        display: CLASEMOV_CLASEMOV
+        defaultSort: CLASEMOV_CLASEMOV
+    }
+)
+
+lov drm-tcuentabanco-cuentabanco-cuentabanco (
+    name: DRM_TCUENTABANCO.CUENTABANCO_CUENTABANCO
+    source {
+        tableName: DRM_TCUENTABANCO
+    }
+    columnMapping {
+        return: CUENTABANCO_ID
+        display: CUENTABANCO_CUENTABANCO
+        defaultSort: CUENTABANCO_CUENTABANCO
+    }
+)
+
+lov drm-tempresa-empresa-empresa (
+    name: DRM_TEMPRESA.EMPRESA_EMPRESA
+    source {
+        tableName: DRM_TEMPRESA
+    }
+    columnMapping {
+        return: EMPRESA_ID
+        display: EMPRESA_EMPRESA
+        defaultSort: EMPRESA_EMPRESA
+    }
+)
+
+lov drm-tinvent-created-by (
+    name: DRM_TINVENT.CREATED_BY
+    source {
+        tableName: DRM_TINVENT
+    }
+    columnMapping {
+        return: INVENT_ID
+        display: CREATED_BY
+        defaultSort: CREATED_BY
+    }
+)
+
+lov drm-tipodato-lov (
+    name: DRM_TIPODATO_LOV
+    source {
+        location: staticValues
+    }
+
+    entry char (
+        sequence: 2
+        display: Alfanumérico
+        return: CHAR
+    )
+
+    entry date (
+        sequence: 3
+        display: Fecha
+        return: DATE
+    )
+
+    entry number (
+        sequence: 1
+        display: Numérico
+        return: NUMBER
+    )
+
+)
+
+lov drm-tipos-clientes (
+    name: DRM_TIPOS_CLIENTES
+    source {
+        location: staticValues
+    }
+
+    entry lov_data (
+        sequence: 1
+        display: Cliente Normal
+        return: 1
+    )
+
+    entry lov_data-2 (
+        sequence: 2
+        display: Cliente Mayorista
+        return: 2
+    )
+
+    entry lov_data-3 (
+        sequence: 3
+        display: Cliente Especial/Promoción
+        return: 3
+    )
+
+)
+
+lov drm-tipos-clientes-din (
+    name: DRM_TIPOS_CLIENTES_DIN
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT 'Cliente Normal'             Display, 1 Return FROM dual
+            UNION
+            SELECT 'Cliente Mayorista'          Display, 2 Return FROM dual WHERE drm_qsysapp.is_super_administrator(:APP_USER)
+            UNION
+            SELECT 'Cliente Especial/Promoción' Display, 3 Return FROM dual WHERE drm_qsysapp.is_super_administrator(:APP_USER) OR drm_qsysapp.is_sede_administrator(:APP_USER)
+            ```
+    }
+    columnMapping {
+        return: RETURN
+        display: DISPLAY
+        defaultSort: RETURN
+    }
+)
+
+lov drm-tmarca-marca (
+    name: DRM_TMARCA_MARCA
+    source {
+        tableName: DRM_TMARCA
+    }
+    columnMapping {
+        return: MARCA_ID
+        display: MARCA_MARCA
+        defaultSort: MARCA_MARCA
+    }
+)
+
+lov drm-torden-order-observacion (
+    name: DRM_TORDEN.ORDER_OBSERVACION
+    source {
+        tableName: DRM_TORDEN
+    }
+    columnMapping {
+        return: ORDEN_ID
+        display: ORDER_OBSERVACION
+        defaultSort: ORDER_OBSERVACION
+    }
+)
+
+lov drm-tparametros (
+    name: DRM_TPARAMETROS
+    source {
+        tableName: DRM_TPARAMEMPRESA
+    }
+    columnMapping {
+        return: PARAMEMPRESA_ID
+        display: PARAMEMPRESA_PARAMEMPRESA
+        defaultSort: PARAMEMPRESA_PARAMEMPRESA
+    }
+)
+
+lov drm-tproducto-producto-marca (
+    name: DRM_TPRODUCTO.PRODUCTO_MARCA_2
+    source {
+        tableName: DRM_VPRODUCTO_DESCRIPCION
+    }
+    columnMapping {
+        return: PRODUCTO_ID
+        display: PRODUCTO_MARCA_2
+        defaultSort: PRODUCTO_MARCA_2
+    }
+)
+
+lov drm-tproducto-producto-producto (
+    name: DRM_TPRODUCTO.PRODUCTO_PRODUCTO
+    source {
+        tableName: DRM_TPRODUCTO
+    }
+    columnMapping {
+        return: PRODUCTO_ID
+        display: PRODUCTO_PRODUCTO
+        defaultSort: PRODUCTO_PRODUCTO
+    }
+)
+
+lov drm-trol-menorgerente (
+    name: DRM_TROL_MENORGERENTE
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT rol_id, rol_rol
+              FROM drm_trol
+             WHERE rol_id > CASE
+                                WHEN DRM_QSYSAPP.Is_Developer(v('APP_USER'))
+                                THEN 0
+                                WHEN DRM_QSYSAPP.Is_Super_Administrator(v('APP_USER'))
+                                THEN 1
+                                WHEN DRM_QSYSAPP.Is_Sub_Gerente(v('APP_USER')) 
+                                THEN 2
+                                ELSE 999
+                            END;
+            ```
+    }
+    columnMapping {
+        return: ROL_ID
+        display: ROL_ROL
+    }
+)
+
+lov drm-trol-rol-cerrado (
+    name: DRM_TROL_ROL_CERRADO
+    source {
+        tableName: DRM_TROL
+        whereClause: rol_id > 1
+    }
+    columnMapping {
+        return: ROL_ID
+        display: ROL_ROL
+        defaultSort: ROL_ROL
+    }
+)
+
+lov drm-trol-rol-rol (
+    name: DRM_TROL.ROL_ROL
+    source {
+        tableName: DRM_TROL
+    }
+    columnMapping {
+        return: ROL_ID
+        display: ROL_ROL
+        defaultSort: ROL_ROL
+    }
+)
+
+lov drm-tsede-sede-conteo (
+    name: DRM_TSEDE_SEDE_CONTEO
+    source {
+        tableName: DRM_TSEDE
+        whereClause: sede_id NOT IN (0,999)
+    }
+    columnMapping {
+        return: SEDE_ID
+        display: SEDE_SEDE
+        defaultSort: SEDE_SEDE
+    }
+)
+
+lov drm-tsede-sede-por-rol (
+    name: DRM_TSEDE_SEDE_POR_ROL
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select * 
+              from DRM_TSEDE
+             where sede_id = CASE
+                                WHEN drm_qsysapp.is_super_administrator(:APP_USER) 
+                                  OR drm_qsysapp.is_developer(:APP_USER)
+                                  OR drm_qsysapp.is_sub_gerente(:APP_USER)
+                                  OR drm_qsysapp.is_gestor_hao(:APP_USER)
+            
+                                THEN sede_id
+                             ELSE 
+                                drm_qsysapp.user_sede(:APP_USER)
+                             END
+            ```
+    }
+    columnMapping {
+        return: SEDE_ID
+        display: SEDE_SEDE
+        defaultSort: SEDE_ID
+    }
+)
+
+lov drm-tsede-sede-por-rol-cerrado (
+    name: DRM_TSEDE_SEDE_POR_ROL_CERRADO
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select * 
+              from DRM_TSEDE
+             where sede_id = CASE
+                                WHEN drm_qsysapp.is_super_administrator(:APP_USER) 
+                                  OR drm_qsysapp.is_developer(:APP_USER)
+                                  OR drm_qsysapp.is_sub_gerente(:APP_USER)
+                                  OR drm_qsysapp.is_Depositario(:APP_USER)
+                                THEN sede_id
+                             ELSE 
+                                drm_qsysapp.user_sede(:APP_USER)
+                             END
+               and sede_id not in (0, 999)
+            ```
+    }
+    columnMapping {
+        return: SEDE_ID
+        display: SEDE_SEDE
+        defaultSort: SEDE_ID
+    }
+)
+
+lov drm-tsede-sede-sede (
+    name: DRM_TSEDE.SEDE_SEDE
+    source {
+        tableName: DRM_TSEDE
+    }
+    columnMapping {
+        return: SEDE_ID
+        display: SEDE_SEDE
+        defaultSort: SEDE_SEDE
+    }
+)
+
+lov drm-tusuario-usuario-usuario (
+    name: DRM_TUSUARIO.USUARIO_USUARIO
+    source {
+        tableName: DRM_TUSUARIO
+    }
+    columnMapping {
+        return: USUARIO_ID
+        display: USUARIO_USUARIO
+        defaultSort: USUARIO_USUARIO
+    }
+)
+
+lov feedback-emoji (
+    name: FEEDBACK_EMOJI
+    source {
+        location: staticValues
+    }
+
+    entry lov_data (
+        sequence: 1
+        display: Positive
+        return: 1
+        globalization {
+            template: <span title="#DISPLAY_VALUE#" aria-label="#DISPLAY_VALUE#"><span class="fa fa-smile-o fa-2x feedback-positive" aria-hidden="true" ></span></span>
+        }
+    )
+
+    entry lov_data-2 (
+        sequence: 2
+        display: Neutral
+        return: 0
+        globalization {
+            template: <span title="#DISPLAY_VALUE#" aria-label="#DISPLAY_VALUE#"><span class="fa fa-emoji-neutral fa-2x feedback-neutral" aria-hidden="true" ></span></span>
+        }
+    )
+
+    entry lov_data-3 (
+        sequence: 3
+        display: Negative
+        return: -1
+        globalization {
+            template: <span title="#DISPLAY_VALUE#" aria-label="#DISPLAY_VALUE#"><span class="fa fa-frown-o fa-2x feedback-negative" aria-hidden="true" ></span></span>
+        }
+    )
+
+)
+
+lov feedback-rating (
+    name: FEEDBACK_RATING
+    source {
+        location: staticValues
+    }
+
+    entry lov_data (
+        sequence: 1
+        display: Positive
+        return: 3
+        globalization {
+            template: <span title="#DISPLAY_VALUE#" aria-label="#DISPLAY_VALUE#"><span class="fa fa-smile-o fa-2x feedback-positive" aria-hidden="true" ></span></span>
+        }
+    )
+
+    entry lov_data-2 (
+        sequence: 2
+        display: Neutral
+        return: 2
+        globalization {
+            template: <span title="#DISPLAY_VALUE#" aria-label="#DISPLAY_VALUE#"><span class="fa fa-emoji-neutral fa-2x feedback-neutral" aria-hidden="true" ></span></span>
+        }
+    )
+
+    entry lov_data-3 (
+        sequence: 3
+        display: Negative
+        return: 1
+        globalization {
+            template: <span title="#DISPLAY_VALUE#" aria-label="#DISPLAY_VALUE#"><span class="fa fa-frown-o fa-2x feedback-negative" aria-hidden="true" ></span></span>
+        }
+    )
+
+)
+
+lov feedback-status (
+    name: FEEDBACK_STATUS
+    source {
+        location: staticValues
+    }
+
+    entry lov_data (
+        sequence: 1
+        display: No Action
+        return: 0
+    )
+
+    entry lov_data-2 (
+        sequence: 2
+        display: Acknowledged
+        return: 1
+    )
+
+    entry lov_data-3 (
+        sequence: 3
+        display: Open
+        return: 3
+    )
+
+    entry lov_data-4 (
+        sequence: 4
+        display: Closed
+        return: 4
+    )
+
+)
+
+lov hao-categoria-haojin (
+    name: HAO_CATEGORIA_HAOJIN
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            SELECT CATEGORIA_CATEGORIA AS DISPLAY_VALUE,
+                   CATEGORIA_ID AS RETURN_VALUE
+            FROM HAO_TCATEGORIA
+            WHERE CATEGORIA_ACTIVO = 'S'
+            ```
+    }
+    columnMapping {
+        return: RETURN_VALUE
+        display: DISPLAY_VALUE
+        defaultSort: DISPLAY_VALUE
+        sortDirection: descNullsFirst
+    }
+)
+
+lov hao-precios-ventamoto-din (
+    name: HAO_PRECIOS_VENTAMOTO_DIN
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            -- 1. PRECIO NORMAL (Siempre disponible)
+            SELECT 'Normal ($' || TO_CHAR(m.producto_pnormal, '999G999G990D00') || ')' AS d,
+                   m.producto_pnormal AS r
+            FROM hao_tproducto m
+            WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO
+            
+            UNION ALL
+            
+            -- 2. PRECIO CLIENTE ESPECIAL
+            SELECT 'Cliente Especial ($' || TO_CHAR(m.producto_pcliente, '999G999G990D00') || ')' AS d,
+                   m.producto_pcliente AS r
+            FROM hao_tproducto m
+            WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO
+              AND m.producto_pcliente IS NOT NULL
+              AND m.producto_aprueba_pcliente = 'S'
+            
+            UNION ALL
+            
+            -- 3. PRECIO GERENTE
+            SELECT 'Gerente ($' || TO_CHAR(m.producto_pjefe, '999G999G990D00') || ')' AS d,
+                   m.producto_pjefe AS r
+            FROM hao_tproducto m
+            WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO
+              AND m.producto_pjefe IS NOT NULL
+              AND m.producto_aprueba_pjefe = 'S'
+            
+            UNION ALL
+            
+            -- 4. PRECIOS POR VOLUMEN
+            SELECT 'Dscto X 2 Unidades ($' || TO_CHAR(m.producto_ppor2, '999G999G990D00') || ')' AS d, m.producto_ppor2 AS r
+            FROM hao_tproducto m WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO AND :P762_CANTIDAD_SELECCIONADA = 2 AND m.producto_ppor2 IS NOT NULL
+            UNION ALL
+            SELECT 'Dscto X 3 Unidades ($' || TO_CHAR(m.producto_ppor3, '999G999G990D00') || ')' AS d, m.producto_ppor3 AS r
+            FROM hao_tproducto m WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO AND :P762_CANTIDAD_SELECCIONADA = 3 AND m.producto_ppor3 IS NOT NULL
+            UNION ALL
+            SELECT 'Dscto X 4 Unidades ($' || TO_CHAR(m.producto_ppor4, '999G999G990D00') || ')' AS d, m.producto_ppor4 AS r
+            FROM hao_tproducto m WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO AND :P762_CANTIDAD_SELECCIONADA = 4 AND m.producto_ppor4 IS NOT NULL
+            UNION ALL
+            SELECT 'Dscto X 5 Unidades ($' || TO_CHAR(m.producto_ppor5, '999G999G990D00') || ')' AS d, m.producto_ppor5 AS r
+            FROM hao_tproducto m WHERE m.producto_id = :UNIDADMOTO_TPRODUCTO AND :P762_CANTIDAD_SELECCIONADA = 5 AND m.producto_ppor5 IS NOT NULL
+            
+            UNION ALL
+            
+            SELECT 'Dscto X Imperfección ($' || TO_CHAR(m.producto_pnormal - NVL(u.unidadmoto_descuento, 0), '999G999G990D00') || ')' AS d,
+                   (m.producto_pnormal - NVL(u.unidadmoto_descuento, 0)) AS r
+            FROM hao_tproducto m
+            INNER JOIN hao_tunidadmoto u ON m.producto_id = u.unidadmoto_tproducto
+                   AND u.unidadmoto_id = :UNIDADMOTO_ID
+                   AND u.unidadmoto_descuento > 0
+            ORDER BY r       
+            ```
+    }
+    columnMapping {
+        return: R
+        display: D
+    }
+)
+
+lov timeframe-4-weeks (
+    name: TIMEFRAME (4 WEEKS)
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select disp,
+                   val as seconds
+              from table( apex_util.get_timeframe_lov_data )
+             order by insert_order
+            ```
+    }
+    columnMapping {
+        return: SECONDS
+        display: DISP
+    }
+)
+
+lov user-theme-preference (
+    name: USER_THEME_PREFERENCE
+    source {
+        location: staticValues
+    }
+
+    entry yes (
+        sequence: 1
+        display: Allow End Users to choose Theme Style
+        return: Yes
+    )
+
+)
+
+lov view-as-report-chart (
+    name: VIEW_AS_REPORT_CHART
+    source {
+        location: staticValues
+    }
+
+    entry chart (
+        sequence: 2
+        display: Add Chart Page
+        return: CHART
+        globalization {
+            template: <span class="fa fa-pie-chart" aria-hidden="true"></span><span class="u-VisuallyHidden">#DISPLAY_VALUE#</span>
+        }
+    )
+
+    entry report (
+        sequence: 1
+        display: Add Report Page
+        return: REPORT
+        globalization {
+            template: <span class="fa fa-table" aria-hidden="true"></span><span class="u-VisuallyHidden">#DISPLAY_VALUE#</span>
+        }
+    )
+
+)
+
+lov webhook-logs-source-system (
+    name: WEBHOOK_LOGS.SOURCE_SYSTEM
+    source {
+        tableName: WEBHOOK_LOGS
+    }
+    columnMapping {
+        return: ID
+        display: SOURCE_SYSTEM
+        defaultSort: SOURCE_SYSTEM
+    }
+)
+

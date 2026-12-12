@@ -1,0 +1,225 @@
+page 999 (
+    name: Detalle Ventas Día
+    alias: DETALLE-VENTAS-DÍA
+    title: Detalle Ventas Día
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* Estilos para el dialog de detalle */
+            .product-stats {
+                padding: 12px;
+            }
+            
+            .stat-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+                padding: 4px 0;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            .stat-label {
+                font-weight: 600;
+                color: #666;
+            }
+            
+            .stat-value {
+                font-weight: bold;
+                color: #333;
+                font-size: 1.1em;
+            }
+            
+            .progress-bar {
+                width: 100%;
+                height: 20px;
+                background: #e0e0e0;
+                border-radius: 10px;
+                overflow: hidden;
+                margin: 12px 0 8px 0;
+            }
+            
+            .progress-fill {
+                height: 100%;
+                background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+                transition: width 0.5s ease;
+            }
+            
+            .percentage {
+                text-align: right;
+                font-size: 0.9em;
+                color: #666;
+                font-style: italic;
+            }
+            
+            /* Hero region para el resumen */
+            .t-HeroRegion-body {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .t-HeroRegion-body .t-Card {
+                text-align: center;
+                padding: 20px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border-radius: 12px;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region detalle-por-producto (
+        name: Detalle por Producto
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                    p.producto_id,
+                    p.producto_producto as producto,
+                    p.producto_id as codigo,
+                    SUM(od.ordeninvent_cantidad) as cantidad_vendida,
+                    TO_CHAR(SUM(od.ordeninvent_subtotal_usd + (ROUND(od.ordeninvent_subtotal_ves/o.orden_tasaparalela,2))), 'L999,999,990.00') as total_venta,
+                    ROUND(
+                        (SUM(od.ordeninvent_cantidad) / 
+                         (SELECT SUM(ordeninvent_cantidad) 
+                          FROM drm_tordeninvent od2 
+                          JOIN drm_torden o2 ON od2.ordeninvent_torden = o2.orden_id 
+                          WHERE TRUNC(o2.orden_fecha) = TO_DATE(:P999_FECHA, 'YYYYMMDD'))
+                        ) * 100, 
+                        2
+                    ) as porcentaje,
+                    -- Para gráfico de barras inline
+                    ROUND(
+                        (SUM(od.ordeninvent_cantidad) / 
+                         (SELECT MAX(sum_qty) FROM (
+                             SELECT SUM(ordeninvent_cantidad) as sum_qty
+                             FROM drm_tordeninvent od3
+                             JOIN drm_torden o3 ON od3.ordeninvent_torden = o3.orden_id
+                             JOIN drm_tinvent i ON od3.ordeninvent_tinvent = i.invent_id
+                             WHERE TRUNC(o3.orden_fecha) = TO_DATE(:P999_FECHA, 'YYYYMMDD')
+                             GROUP BY ordeninvent_tinvent
+                         ))
+                        ) * 100
+                    ) as bar_width
+                FROM drm_torden o
+                JOIN drm_tordeninvent od ON o.orden_id = od.ordeninvent_torden
+                JOIN drm_tinvent i ON od.ordeninvent_tinvent = i.invent_id
+                JOIN drm_tproducto p ON i.invent_tproducto = p.producto_id
+                WHERE TRUNC(o.orden_fecha) = TO_DATE(:P999_FECHA, 'YYYYMMDD')
+                GROUP BY p.producto_id, p.producto_producto, p.producto_id
+                ORDER BY cantidad_vendida DESC;
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        title {
+            column: PRODUCTO
+        }
+        subtitle {
+            column: CODIGO
+        }
+        body {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <div class="product-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">Cantidad:</span>
+                        <span class="stat-value">&CANTIDAD_VENDIDA.</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Total:</span>
+                        <span class="stat-value">&TOTAL_VENTA.</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: &BAR_WIDTH.%"></div>
+                    </div>
+                    <div class="percentage">&PORCENTAJE.% del total</div>
+                </div>
+                ```
+        }
+        secondaryBody {
+            column: CANTIDAD_VENDIDA
+        }
+        iconAndBadge {
+            badgeColumn: PORCENTAJE
+        }
+    )
+
+    region información-del-día-xxx-p999-fecha (
+        name: Información del Día XXX &P999_FECHA.
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                       :P999_FECHA as fecha_formato
+                       --TO_CHAR(TO_DATE(:P999_FECHA, 'YYYYMMDD'), 'Day, DD "de" Month "de" YYYY', 'NLS_DATE_LANGUAGE=SPANISH') as fecha_formato
+                     , COUNT(DISTINCT o.orden_id) as total_ordenes
+                     , SUM(od.ordeninvent_cantidad) as total_productos
+                     , TO_CHAR(SUM(od.ordeninvent_subtotal_usd + (ROUND(od.ordeninvent_subtotal_ves/o.orden_tasaparalela,2))), 'L999,999,990.00') as total_ventas
+                FROM drm_torden o
+                JOIN drm_tordeninvent od ON o.orden_id = od.ordeninvent_torden
+                WHERE TRUNC(o.orden_fecha) = TO_DATE(:P999_FECHA, 'YYYYMMDD')
+                ```
+            pageItemsToSubmit: P999_FECHA
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+        title {
+            column: FECHA_FORMATO
+        }
+        subtitle {
+            column: TOTAL_ORDENES
+        }
+        body {
+            column: TOTAL_PRODUCTOS
+        }
+        secondaryBody {
+            column: TOTAL_PRODUCTOS
+        }
+    )
+
+    pageItem P999_FECHA (
+        type: hidden
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+    )
+
+)
+

@@ -1,0 +1,4315 @@
+page 46 (
+    name: Venta Producto 2
+    alias: VENTA-PRODUCTO-2
+    title: Orden de Venta
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 940
+        height: 780
+        maxWidth: 1000
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#JavaScript/solo-numeros.js
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            // Define el estilo de resaltado (verde)
+            var highlightStyleVerde = 'border: 3px solid green; color: green; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Azul)
+            var highlightStyleAzul = 'border: 3px solid blue; color: blue; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Rojo)
+            var highlightStyleRojo = 'border: 3px solid red; color: red; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Amarillo)
+            var highlightStyleAmarillo = 'border: 3px solid yellow; color: yellow; font-weight: bold; font-size: 1.2em; text-align: center;';
+            // Define el estilo de resaltado (Marrón)
+            var highlightStyleMarron = 'border: 3px solid brown; color: brown; font-weight: bold; font-size: 1.2em; text-align: center;';
+            // Define el estilo de resaltado (Purpura)
+            var highlightStylePurpura = 'border: 3px solid purple; color: purple; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Naranja)
+            var highlightStyleNaranja = 'border: 3px solid #b46415; color: #b46415; font-weight: bold; font-size: 1.1em; text-align: center;';
+            //
+            // Define el estilo de resaltado tenue (Azul Claro)
+            var highlightStyleAzulTenue = 'border: 2px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.05em; text-align: center;';
+            //
+            // Define el estilo de Observación Resaltado
+            var highlightStyleObs = 'border: 4px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.4em; text-align: left;';
+            //
+            
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleA = 'border: none; font-size: 1em; text-align: center;';
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleB = 'border: none; font-size: 0.9em; text-align: center;';
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleC = 'border: none; font-size: 0.8em; text-align: center;';
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleD = 'border: none; font-size: 1em; text-align: center;';
+            //
+            
+            // Define los items que deseas controlar
+            //
+            var item_FULL_USD = $('#P46_PVP_FULL_USD'); 
+            var item_FULL_VES = $('#P46_PVP_FULL_VES'); 
+            var item_DIV_USD = $('#P46_PVP_DIV_USD'); 
+            //
+            var item_CANTIDAD = $('#P46_CANTIDAD'); 
+            var item_SUBTOTAL = $('#P46_SUBTOTAL'); 
+            var item_FRACCION_VES = $('#P46_FRACCION_VES'); 
+            var item_FRACCION_USD = $('#P46_FRACCION_USD'); 
+            var item_PRECIO_FINAL = $('#P46_PRECIO_FINAL'); 
+            var item_PRODUCT_STATE = $('#P46_PRODUCT_STATE'); 
+            //
+            var item_OBSERVACION = $('#P46_OBSERVACION'); 
+            //
+            // Define los items a poner en solo lectura
+            
+            var readOnlyItems = [
+                  $('#P46_INVENT_PRX')   
+                , $('#P46_PVP_FULL_USD') 
+                , $('#P46_PVP_FULL_VES') 
+                , $('#P46_PVP_DIV_USD')  
+                , $('#P46_DIVISA_FINAL')  
+                , $('#P46_PRODUCT_STATE')  
+                , $('#P46_PRECIO_FINAL')  
+                , $('#P46_SUBTOTAL')  
+                , $('#P46_FRACCION_USD')  
+                , $('#P46_MAXIMO_DESCUENTO')  
+             //   , $('#P46_FRACCION_VES_2')  
+                , $('#P46_OTRAS_SEDES')  
+                , $('#P46_INVENT_ENVENTA')  
+                , $('#P46_INVENT_APARTADO')  
+                , $('#P46_INVENT_ENTRASLADO')  
+                , $('#P46_PCTDSCT_USER')  
+                , $('#P46_INVENT_CONSIGNADOS')  
+                
+            ];
+            readOnlyItems.forEach(function(item) {
+                    // Establecer como solo lectura
+                    item.prop('readonly', true);  
+                    // Opcionalmente, puedes añadir una clase CSS para indicar visualmente el solo lectura
+                    item.addClass('apex-item-readonly');
+            });
+            
+            //
+            // Obtener el valor seleccionado de aplica_gananciaespvp
+            var aplica_gananciaespvp = apex.item("P46_INVENT_APLICA_GANANCIAESPVP").getValue();
+            
+            // Ocultar todos inicialmente
+            //apex.item("P46_FRACCION_USD").hide();
+            //apex.item("P46_FRACCION_VES").hide();
+            
+            // Mostrar según la selección
+            if (aplica_gananciaespvp === 'S') {
+                apex.item("P46_GANANCIAESPVP").show();
+                apex.item("P46_INVENT_CONSIGNADOS").show();
+            } else {
+                apex.item("P46_GANANCIAESPVP").hide();
+                apex.item("P46_INVENT_CONSIGNADOS").hide();
+            }
+            
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .highlight-naranja { background-color: #FFF3E0; border: 1px solid #FFCC80; }
+            
+            /* Estado normal del campo */
+            .campo-interactivo {
+                background-color: #f8f9fa !important; /* Un gris muy sutil de fondo base */
+                transition: all 0.3s ease;            /* Hace que el cambio de color sea suave y no brusco */
+                cursor: pointer;                      /* Cambia el cursor a la mano de selección */
+            }
+            
+            /* Estado cuando el mouse pasa por encima (Hover) */
+            .campo-interactivo:hover {
+                background-color: #004085 !important; /* El color de fondo cambia a un azul llamativo */
+                color: #ffffff !important;            /* El texto cambia a blanco para mantener contraste */
+                transform: scale(1.02);               /* Crece un 2% de forma sutil */
+                box-shadow: 0 4px 8px rgba(0,0,0,0.15); /* Añade una pequeña sombra para dar efecto de relieve */
+            }
+            
+            
+            
+            
+            /* --- CONFIGURACIÓN PARA EL SWITCH CON CLASE: switch-personalizado --- */
+            
+            /* 1. Estado General / Apagado (OFF) */
+            .switch-personalizado, 
+            .switch-personalizado * {
+                --a-switch-background-color: #faf9ee !important;
+                --a-switch-border-color: #0c0b0b !important;
+                --a-switch-handle-background-color: #0d0d0d !important;
+            }
+            
+            /* 2. Estado Activado / Encendido (ON) */
+            /* Buscamos el estado checked en cualquier variante del componente */
+            .switch-personalizado input:checked + *,
+            .switch-personalizado :checked + *,
+            .switch-personalizado [aria-checked="true"] *,
+            .switch-personalizado .is-checked * {
+                /* Aquí pones el color que desees para el encendido (Ej: Verde) */
+                --a-switch-background-color: #e1e50d !important;
+                --a-switch-handle-background-color: #bf0b0b !important;
+                background-color: var(--a-switch-background-color) !important;
+            }
+            
+            /* Forzado directo al cuerpo del switch nativo de APEX cuando está activo */
+            .switch-personalizado input:checked ~ .a-Switch-body,
+            .switch-personalizado input:checked ~ .apex-item-switch-container {
+                background-color: #2ecc71 !important;
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @drm-rol-vendedor
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region botones-descuento (
+        name: Botones Descuento
+        type: staticContent
+        layout {
+            sequence: 130
+            parentRegion: @detalles-divisa-pago
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: BOTONES_DESCUENTOS
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                --NVL(:P46_PCTDSCT_USER, 0) > 0 AND :P46_DIVISA_PAGO = 'VES' AND :P46_CASHEA != 'Y'
+                :P46_DIVISA_PAGO = 'VES'
+                ```
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region descuento (
+        name: Descuento
+        type: staticContent
+        layout {
+            sequence: 120
+            parentRegion: @detalles-divisa-pago
+            slot: regionBody
+            column: 1
+            columnSpan: 5
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region detalles-divisa-pago (
+        name: Detalles Divisa Pago
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                t-Form--slimPadding
+                t-Form--leftLabels
+            ]
+        }
+    )
+
+    region imagen-de-producto (
+        name: Imagen de Producto
+        title: Imagen de Producto
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            columnSpan: 4
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: imgItem
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                begin
+                  if :P46_PRODUCTO_ID is not null then
+                    for c1 in (select nvl(dbms_lob.getlength(producto_image),0) A from drm_tproducto where producto_id = :P46_PRODUCTO_ID)
+                    loop
+                       if c1.A > 0 then
+                          return true;
+                       end if;
+                    end loop;
+                  end if;
+                  return false;
+                end;
+                ```
+        }
+    )
+
+    region info-producto (
+        name: Info Producto
+        type: staticContent
+        layout {
+            sequence: 140
+            parentRegion: @detalles-divisa-pago
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 5
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region producto-en-sedes (
+        name: Producto en Sedes
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT invent_id
+                     , invent_tproducto
+                     , invent_tsede
+                     , invent_pcosto
+                     , TO_CHAR(invent_pcosto, '999G999G990D00') pcosto_texto
+                     , invent_pr1
+                     , drm_qsysapp.get_precio_n(invent_pr1,1) pr1_pvp_full_usd
+                     , drm_qsysapp.get_precio_n(invent_pr1,2) pr1_pvp_full_ves
+                     , invent_pr2
+                     , invent_pr3
+                     , invent_existencia
+                     , 'EDITAR' AS accion_label
+                  FROM drm_tinvent
+                 WHERE invent_tproducto = :P46_PRODUCTO_ID
+                UNION ALL
+                SELECT NULL
+                     , TO_NUMBER(:P46_PRODUCTO_ID)
+                     , sede_id
+                     , NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
+                     , DECODE(:P46_PRODUCTO_ID, NULL, NULL, 'AGREGAR') AS accion_label
+                  FROM drm_tsede s
+                 WHERE sede_id NOT IN (0, 999)
+                   AND NOT EXISTS (
+                       SELECT 1 
+                         FROM drm_tinvent i 
+                        WHERE i.invent_tsede = s.sede_id 
+                          AND i.invent_tproducto = :P46_PRODUCTO_ID
+                   );
+                ```
+            pageItemsToSubmit: P46_PRODUCTO_ID
+        }
+        layout {
+            sequence: 150
+            parentRegion: @detalles-divisa-pago
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+            cssClasses: u-hidden
+        }
+        advanced {
+            htmlDomId: REGION_DETALLE
+        }
+        reportLayout {
+            numberOfRows: 5
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+        pagination {
+            type: nextAndPreviousLinks
+        }
+
+        column ACCION_LABEL (
+            reportColumnQueryId: 12
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Acción
+            }
+            layout {
+                sequence: 140
+            }
+            link {
+                target: {
+                    page: 18
+                    items: {
+                        P18_INVENT_TPRODUCTO: #INVENT_TPRODUCTO#
+                        P18_INVENT_TSEDE: #INVENT_TSEDE#
+                        P18_INVENT_ID: #INVENT_ID#
+                        P18_PRODUCTO_PRODUCTO: #INVENT_TPRODUCTO#
+                    }
+                    clearCache: 18
+                }
+                linkText: #ACCION_LABEL#
+            }
+            security {
+                authorizationScheme: @drm-rol-developer
+            }
+        )
+
+        column INVENT_EXISTENCIA (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            heading {
+                heading: Existencia
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+        )
+
+        column INVENT_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+            security {
+                authorizationScheme: @drm-rol-developer
+            }
+        )
+
+        column INVENT_PCOSTO (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 50
+            }
+        )
+
+        column INVENT_PR1 (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: PVP Normal ($)
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G990D00
+            }
+        )
+
+        column INVENT_PR2 (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: PVP Mayorista
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G990D00
+            }
+            security {
+                authorizationScheme: @drm-rol-superadmin
+            }
+        )
+
+        column INVENT_PR3 (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: PVP Promoción ($)
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G990D00
+            }
+        )
+
+        column INVENT_TPRODUCTO (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column INVENT_TSEDE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Sede
+                alignment: center
+            }
+            lov {
+                type: sharedComponent
+                lov: @drm-tsede-sede-sede
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+        )
+
+        column PCOSTO_TEXTO (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 60
+            }
+        )
+
+        column PR1_PVP_FULL_USD (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Hablador ($)
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+        )
+
+        column PR1_PVP_FULL_VES (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Hablador (Bs)
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+        )
+
+    )
+
+    region venta-producto (
+        name: Venta Producto
+        title: <h2>Orden de Venta<h2/>
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT invent_id
+                     , invent_tproducto producto_id
+                     , (select producto_marca from drm_vproducto_descripcion where producto_id = invent_tproducto) invent_tproducto
+                     , invent_tsede sede_id
+                     , (select sede_sede from drm_tsede where sede_id = invent_tsede) invent_tsede
+                     , invent_pcosto
+                     , NVL(invent_enventa, 0) invent_enventa
+                     , NVL(invent_apartado, 0)  invent_apartado
+                     , NVL(invent_entraslado, 0) invent_entraslado
+                     , invent_existencia - (NVL(invent_enventa, 0) + NVL(invent_apartado, 0) + NVL(invent_entraslado, 0)) invent_existencia
+                     , NVL(invent_consignados, 0) invent_consignados
+                     , (select producto_image from drm_tproducto where producto_id = invent_tproducto) producto_image
+                     , (select producto_mimetype from drm_tproducto where producto_id = invent_tproducto) producto_mimetype
+                     , (select producto_filename from drm_tproducto where producto_id = invent_tproducto) producto_filename
+                     , 1 cantidad
+                     , invent_promocion
+                     , DECODE(NVL(invent_pr1, 0), 0, 0, 1) pr1_existe
+                     , DECODE(NVL(invent_pr2, 0), 0, 0, 1) pr2_existe
+                     , DECODE(NVL(invent_pr3, 0), 0, 0, 1) pr3_existe
+                     , created
+                     , created_by
+                     , updated
+                     , updated_by
+                     --
+                     , invent_aplica_gananciaespvp 
+                FROM drm_tinvent
+                
+                /* Sugerencia de IA
+                select ti.invent_id,
+                       ti.invent_tproducto                     as producto_id,
+                       vpd.producto_marca                      as invent_tproducto,
+                       ti.invent_tsede                         as sede_id,
+                       ts.sede_sede                            as invent_tsede,
+                       ti.invent_pcosto,
+                       nvl(ti.invent_enventa, 0)               as invent_enventa,
+                       nvl(ti.invent_apartado, 0)              as invent_apartado,
+                       nvl(ti.invent_entraslado, 0)            as invent_entraslado,
+                       ti.invent_existencia - (nvl(ti.invent_enventa, 0)
+                                             + nvl(ti.invent_apartado, 0)
+                                             + nvl(ti.invent_entraslado, 0)) as invent_existencia,
+                       nvl(ti.invent_consignados, 0)           as invent_consignados,
+                       tp.producto_image,
+                       tp.producto_mimetype,
+                       tp.producto_filename,
+                       1                                       as cantidad,
+                       ti.invent_promocion,
+                       decode(nvl(ti.invent_pr1, 0), 0, 0, 1)  as pr1_existe,
+                       decode(nvl(ti.invent_pr2, 0), 0, 0, 1)  as pr2_existe,
+                       decode(nvl(ti.invent_pr3, 0), 0, 0, 1)  as pr3_existe,
+                       ti.created,
+                       ti.created_by,
+                       ti.updated,
+                       ti.updated_by,
+                       ti.invent_aplica_gananciaespvp
+                  from drm_tinvent               ti
+                  join drm_vproducto_descripcion vpd
+                    on vpd.producto_id = ti.invent_tproducto
+                  join drm_tsede                 ts
+                    on ts.sede_id = ti.invent_tsede
+                  join drm_tproducto             tp
+                    on tp.producto_id = ti.invent_tproducto
+                 */   
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+                t-Form--slimPadding
+            ]
+        }
+        accessibility {
+            landmarkLabel: prueba
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P46_ACTION (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: regionBody
+        }
+    )
+
+    pageItem P46_CANTIDAD (
+        type: numberField
+        label {
+            label: Cantidad
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            column: 1
+            columnSpan: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @venta-producto
+            column: CANTIDAD
+            dataType: number
+        }
+        quickPicks {
+            type: static
+            label1: Dos
+            value1: 2
+            label2: Tres
+            value2: 3
+            label3: Cuatro
+            value3: 4
+            label4: Cinco
+            value4: 5
+        }
+    )
+
+    pageItem P46_CANTIDAD_AUX (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: regionBody
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    pageItem P46_CASHEA (
+        type: switch
+        label {
+            label: Cashea
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            column: 11
+            columnCssClasses: switch-personalizado
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                t-Form-fieldContainer--large
+                margin-top-none
+                margin-bottom-none
+                margin-left-sm
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            cssClasses: switch-personalizado
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                --MANAGE_ORDERS.Invent_Aplica_Cashea(:P46_INVENT_ID)
+                MANAGE_ORDERS.Sede_Aplica_Cashea(:P46_SEDE_ID)
+                ```
+        }
+    )
+
+    pageItem P46_COUNT_SOLREPO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 5
+            slot: contentBody
+        }
+    )
+
+    pageItem P46_CREATED (
+        type: hidden
+        layout {
+            sequence: 240
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: CREATED
+            dataType: date
+        }
+    )
+
+    pageItem P46_CREATED_BY (
+        type: hidden
+        layout {
+            sequence: 250
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P46_DIVISA_EDIT (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: regionBody
+        }
+    )
+
+    pageItem P46_DIVISA_FINAL (
+        type: textField
+        label {
+            label: Divisa
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 20
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P46_DIVISA_PAGO (
+        type: radioGroup
+        label {
+            label: Qué divisa se usará ?
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 'Pago en Bolívares (VES)' DISPLAY_VALUE 
+                     , 'VES'                     RETURN_VALUE 
+                  FROM DUAL 
+                UNION
+                SELECT 'Pago en Dólares (USD)' DISPLAY_VALUE 
+                    ,  'USD'                   RETURN_VALUE 
+                  FROM DUAL 
+                UNION
+                SELECT 'Pago Fraccionado (USD/VES)' DISPLAY_VALUE 
+                    ,  'USD-VES'                           RETURN_VALUE 
+                  FROM DUAL 
+                ORDER BY 1
+                ; 
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+        }
+        validation {
+            valueRequired: true
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                --NVL(:P46_INVENT_PR1, 0) + NVL(:P46_INVENT_PR2, 0) + NVL(:P46_INVENT_PR3, 0) > 0
+                NVL(:P46_INVENT_PRX, 0) > 0
+                ```
+        }
+    )
+
+    pageItem P46_FRACCION_USD (
+        type: numberField
+        label {
+            label: Nuevo SubTot/Porción (USD)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 90
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P46_FRACCION_VES (
+        type: numberField
+        label {
+            label: Nuevo SubTot/Porción (VES)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 100
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P46_FRACCION_VES_2 (
+        type: hidden
+        layout {
+            sequence: 110
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P46_GANANCIAESPVP (
+        type: selectList
+        label {
+            label: Ganancia es PVP
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:INVENTARIO REGULAR;N,CONSIGNADOS;S
+        }
+        layout {
+            sequence: 120
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P46_IMAGE (
+        type: displayImage
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @imagen-de-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--slimPadding
+            ]
+        }
+        advanced {
+            customAttributes: Style="background: #006bdc;"
+        }
+        source {
+            formRegion: @venta-producto
+            column: PRODUCTO_IMAGE
+            dataType: blob
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                /*
+                select p.producto_id, p.producto_producto, 
+                dbms_lob.getlength(p.producto_image) document
+                from  drm_tproducto p
+                */
+                SELECT  producto_mimetype from drm_tproducto 
+                WHERE producto_id = :P46_PRODUCTO_ID AND producto_mimetype like 'image%'
+                ```
+        }
+    )
+
+    pageItem P46_INVENT_APARTADO (
+        type: numberField
+        label {
+            label: Bloq Apartado
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 70
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnAttributes: Style='red':
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_APARTADO
+            dataType: number
+        }
+    )
+
+    pageItem P46_INVENT_APLICA_GANANCIAESPVP (
+        type: hidden
+        layout {
+            sequence: 170
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_APLICA_GANANCIAESPVP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P46_INVENT_CONSIGNADOS (
+        type: numberField
+        label {
+            label: Consignados
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 90
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_CONSIGNADOS
+            dataType: number
+        }
+    )
+
+    pageItem P46_INVENT_ENTRASLADO (
+        type: numberField
+        label {
+            label: Bloq Traslado
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 80
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnAttributes: Style='red':
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_ENTRASLADO
+            dataType: number
+        }
+    )
+
+    pageItem P46_INVENT_ENVENTA (
+        type: numberField
+        label {
+            label: Bloq En Venta
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 60
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnAttributes: Style='red':
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_ENVENTA
+            dataType: number
+        }
+    )
+
+    pageItem P46_INVENT_EXISTENCIA (
+        type: displayOnly
+        label {
+            label: Exist.Disponib
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_EXISTENCIA
+            dataType: number
+        }
+    )
+
+    pageItem P46_INVENT_ID (
+        type: hidden
+        layout {
+            sequence: 190
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P46_INVENT_PCOSTO (
+        type: hidden
+        layout {
+            sequence: 180
+            region: @venta-producto
+            slot: regionBody
+        }
+        appearance {
+            formatMask: 999G999G999G990D00
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_PCOSTO
+            dataType: number
+        }
+    )
+
+    pageItem P46_INVENT_PROMOCION (
+        type: hidden
+        layout {
+            sequence: 150
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_PROMOCION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P46_INVENT_PRX (
+        type: numberField
+        label {
+            label: Cliente Normal
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            columnSpan: 6
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P46_INVENT_TPRODUCTO (
+        type: displayOnly
+        label {
+            label: Producto
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tproducto-producto-producto
+        }
+        layout {
+            sequence: 40
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_TPRODUCTO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P46_INVENT_TSEDE (
+        type: displayOnly
+        label {
+            label: Sede
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tsede-sede-por-rol
+        }
+        layout {
+            sequence: 30
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_TSEDE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P46_LABEL_TIPOCLI (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 290
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P46_MAXIMO_DESCUENTO (
+        type: numberField
+        label {
+            label: Monto Mín con Dscto
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 10
+            region: @descuento
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 8
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P46_OBSERVACION (
+        type: displayOnly
+        label {
+            label: Observación
+            alignment: left
+        }
+        layout {
+            sequence: 170
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            columnSpan: 10
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P46_OTRAS_SEDES (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @info-producto
+            slot: regionBody
+        }
+    )
+
+    pageItem P46_PCTDSCT_USER (
+        type: numberField
+        label {
+            label: Máx % Dscto
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 10
+            region: @descuento
+            slot: regionBody
+            alignment: left
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P46_PCTDSCT_USER_VES (
+        type: hidden
+        layout {
+            sequence: 280
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P46_PR1_EXISTE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 190
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PR1_EXISTE
+            dataType: number
+        }
+    )
+
+    pageItem P46_PR2_EXISTE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 200
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PR2_EXISTE
+            dataType: number
+        }
+    )
+
+    pageItem P46_PR3_EXISTE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 210
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PR3_EXISTE
+            dataType: number
+        }
+    )
+
+    pageItem P46_PRECIO_FINAL (
+        type: numberField
+        label {
+            label: Precio Unitario
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P46_PRODUCTO_FILENAME (
+        type: hidden
+        layout {
+            sequence: 220
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PRODUCTO_FILENAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P46_PRODUCTO_ID (
+        type: displayOnly
+        label {
+            label: ID Producto
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @venta-producto
+            column: PRODUCTO_ID
+            dataType: number
+        }
+    )
+
+    pageItem P46_PRODUCTO_ID_LOAD (
+        type: hidden
+        layout {
+            sequence: 300
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P46_PRODUCTO_IMAGE (
+        type: hidden
+        layout {
+            sequence: 200
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PRODUCTO_IMAGE
+            dataType: blob
+        }
+    )
+
+    pageItem P46_PRODUCTO_MIMETYPE (
+        type: hidden
+        layout {
+            sequence: 210
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PRODUCTO_MIMETYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P46_PRODUCT_STATE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @info-producto
+            slot: regionBody
+        }
+    )
+
+    pageItem P46_PVP_DIV_USD (
+        type: numberField
+        label {
+            label: PVP Divisa USD ($)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 50
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P46_PVP_FULL_USD (
+        type: numberField
+        label {
+            label: PVP Full USD / Hablador ($)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 40
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            columnSpan: 5
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P46_PVP_FULL_VES (
+        type: numberField
+        label {
+            label: PVP Full VES (Bolívares)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 60
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P46_SEDE_ID (
+        type: hidden
+        layout {
+            sequence: 160
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: SEDE_ID
+            dataType: number
+        }
+    )
+
+    pageItem P46_SHOPPING_CART_ITEMS (
+        type: hidden
+        layout {
+            sequence: 60
+            region: @buttons
+            slot: regionBody
+        }
+    )
+
+    pageItem P46_SUBTOTAL (
+        type: numberField
+        label {
+            label: Subtotal
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 80
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P46_TIPOS_CLIENTES (
+        type: radioGroup
+        label {
+            label: Tipo de Cliente
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 'Cliente Normal' Display_Value, 1 Return_Value FROM dual
+                 WHERE :P46_PR1_EXISTE = 1
+                UNION
+                SELECT 'Cliente Mayorista' Display_Value, 2 Return_Value FROM dual 
+                 WHERE drm_qsysapp.is_super_administrator(:APP_USER)
+                   AND :P46_PR2_EXISTE = 1
+                --   AND 1 = CASE :P46_CASHEA WHEN '0' THEN 1 ELSE 0 END
+                UNION
+                SELECT 'Cliente Especial/Promoción' Display_Value, 3 Return_Value FROM dual 
+                 WHERE :P46_INVENT_PROMOCION = 'S'
+                   AND :P46_PR3_EXISTE = 1
+                --   AND 1 = CASE :P46_CASHEA WHEN '0' THEN 1 ELSE 0 END
+                 /* WHERE (   drm_qsysapp.is_super_administrator(:APP_USER) 
+                        OR drm_qsysapp.is_sede_administrator(:APP_USER)
+                        OR drm_qsysapp.is_sub_gerente(:APP_USER)
+                        OR (drm_qsysapp.is_vendedor(:APP_USER) AND :P46_INVENT_PROMOCION = 'S')
+                       ) */
+                ORDER BY 2
+                
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 110
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P46_UPDATED (
+        type: hidden
+        layout {
+            sequence: 260
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: UPDATED
+            dataType: timestamp
+        }
+    )
+
+    pageItem P46_UPDATED_BY (
+        type: hidden
+        layout {
+            sequence: 270
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P46_URL (
+        type: hidden
+        layout {
+            sequence: 230
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    button SOLREPO_BOTON_ID (
+        buttonName: Solicita_Reposicion
+        label: Reposición<br> &P46_COUNT_SOLREPO. ?
+        layout {
+            sequence: 100
+            region: @venta-producto
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--stretch
+                t-Button--noLeft
+                t-Button--noRight
+            ]
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DRM_QPRODUCTO.Registra_Solrepo ( p_fallainvent_tinvent        => :P46_INVENT_ID        
+                                                   , p_fallainvent_usuario        => DRM_QUSUARIO.Get_Usuario_Rol(DRM_QSYSAPP.Get_Usuario_Id(:APP_USER))
+                                                   , p_fallainvent_exis           => TO_NUMBER(NVL(:P46_INVENT_EXISTENCIA,'0'),'999999999')
+                                                   , p_fallainvent_exisotrasede   => :P46_OTRAS_SEDES  
+                                                   , p_fallainvent_obs            => ''
+                                                   );
+                    ```
+                itemsToSubmit: [
+                    P46_INVENT_ID
+                    P46_INVENT_EXISTENCIA
+                    P46_OTRAS_SEDES
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        triggerAction native-execute-plsql-code_1 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Cambia el texto del botón permitiendo HTML
+                    var vLabel = 'Solicitud <br>(' + $v("P46_COUNT_SOLREPO") + ')';
+                    // Use .html() instead of .text() to parse the <br> tag
+                    $(this.triggeringElement).html(vLabel);
+                    ```
+            }
+            execution {
+                sequence: 50
+            }
+        )
+
+        triggerAction native-execute-plsql-code_2 (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: :P46_COUNT_SOLREPO := DRM_QPRODUCTO.Get_Count_Solrepo_Invent ( :P46_INVENT_ID ) ;
+                itemsToSubmit: P46_INVENT_ID
+                itemsToReturn: P46_COUNT_SOLREPO
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        triggerAction native-refresh (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @SOLREPO_BOTON_ID
+            }
+            execution {
+                sequence: 60
+            }
+        )
+
+    )
+
+    button add (
+        buttonName: Add
+        label: Agregar a Orden
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+                t-Button--iconLeft
+            ]
+            icon: fa-cart-arrow-down
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                :P46_INVENT_EXISTENCIA > 0
+                AND manage_orders.product_exists(p_invent => :P46_INVENT_ID
+                                           , p_divisa => :P46_DIVISA_PAGO) < 1
+                ```
+        }
+    )
+
+    button add-y-check (
+        buttonName: Add_y_Check
+        label: Agregar y Checkar Orden
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+                t-Button--iconLeft
+            ]
+            icon: fa-missile
+        }
+        behavior {
+            executeValidations: false
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                :P46_INVENT_EXISTENCIA > 0
+                AND manage_orders.product_exists(p_invent => :P46_INVENT_ID
+                                           , p_divisa => :P46_DIVISA_PAGO) < 1
+                ```
+        }
+    )
+
+    button aplicar-dscto (
+        buttonName: Aplicar_Dscto
+        label: Aplicar Descuento
+        layout {
+            sequence: 10
+            region: @botones-descuento
+            slot: regionBody
+            column: 1
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--tiny
+                t-Button--primary
+                t-Button--stretch
+                t-Button--padTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+        advanced {
+            htmlDomId: BTN_APLICAR_DCTO
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancelar
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+            ]
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button delete (
+        buttonName: Delete
+        label: Eliminar de la Orden
+        layout {
+            sequence: 70
+            region: @buttons
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--iconLeft
+            ]
+            icon: fa-cart-arrow-up
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                manage_orders.product_exists(p_invent => :P46_INVENT_ID
+                                           , p_divisa => :P46_DIVISA_PAGO) > 0
+                ```
+        }
+        security {
+            authorizationScheme: @drm-rol-vendedor
+        }
+    )
+
+    button desaplicar-dscto (
+        buttonName: Desaplicar_Dscto
+        label: Desaplicar Descuento
+        layout {
+            sequence: 10
+            region: @botones-descuento
+            slot: regionBody
+            column: 1
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--tiny
+                t-Button--warning
+                t-Button--stretch
+                t-Button--padTop
+            ]
+        }
+        behavior {
+            action: triggerAction
+        }
+        advanced {
+            htmlDomId: BTN_DESAPLICAR_DCTO
+        }
+
+        triggerAction native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        v_fraccion_ves NUMBER;
+                    BEGIN
+                        CASE :P46_DIVISA_PAGO
+                            WHEN 'VES' THEN
+                                :P46_FRACCION_VES :=  :P46_SUBTOTAL;
+                            WHEN 'USD' THEN
+                                :P46_FRACCION_VES :=  NULL;
+                            WHEN 'USD-VES' THEN
+                                :P46_FRACCION_VES :=  MANAGE_ORDERS.Get_Fraccion_Ves( TO_NUMBER(:P46_SUBTOTAL, '999G999G990D00') 
+                                                                             , TO_NUMBER(:P46_FRACCION_USD, '999G999G990D00')
+                                                                             );
+                                -- 
+                                :P46_MAXIMO_DESCUENTO := MANAGE_ORDERS.Get_Monto_Descuento(
+                                      p_monto         => :P46_FRACCION_VES
+                                    , p_pct_dscto     => TO_NUMBER(:P46_PCTDSCT_USER, '999G990D00')
+                                    ); 
+                        END CASE;
+                        --
+                        --
+                    END;
+                    -- P46_SUBTOTAL, P46_FRACCION_USD, P46_PCTDSCT_USER, P46_DIVISA_PAGO, P46_FRACCION_VES
+                    -- P46_FRACCION_VES, P46_MAXIMO_DESCUENTO
+                    ```
+                itemsToSubmit: [
+                    P46_SUBTOTAL
+                    " P46_FRACCION_USD"
+                    " P46_PCTDSCT_USER"
+                    " P46_DIVISA_PAGO"
+                ]
+                itemsToReturn: [
+                    P46_FRACCION_VES
+                    " P46_MAXIMO_DESCUENTO"
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button edit (
+        buttonName: Edit
+        label: Actualizar Item
+        layout {
+            sequence: 70
+            region: @buttons
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--primary
+                t-Button--iconLeft
+            ]
+            icon: fa-cart-edit
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                manage_orders.product_exists(p_invent => :P46_INVENT_ID
+                                           , p_divisa => :P46_DIVISA_PAGO) > 0
+                ```
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    button ir-invent (
+        buttonName: IR_INVENT
+        label: Ir al Inventario
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 18
+                items: {
+                    P18_INVENT_ID: &P46_INVENT_ID.
+                }
+                clearCache: 18
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    dynamicAction actualizar-label (
+        name: Actualizar Label
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P46_LABEL_TIPOCLI
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Cambia el label del ítem P18_PC1
+                    var nuevolabel = apex.item("P46_LABEL_TIPOCLI").getValue();
+                    $("label[for='P46_INVENT_PRX']").text(nuevolabel);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction aplicar-cashea (
+        name: Aplicar Cashea
+        execution {
+            sequence: 220
+        }
+        when {
+            selectionType: items
+            items: P46_CASHEA
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        --
+                        --
+                        DRM_QPRODUCTO.Calcula_Precios (
+                            p_invent_id        => :P46_INVENT_ID        --     IN NUMBER
+                          , p_tipo_cliente     => 1                     --     IN NUMBER
+                          , p_divisa_pago      => :P46_DIVISA_PAGO      -- IN OUT VARCHAR2
+                          , p_cantidad         => :P46_CANTIDAD         --     IN NUMBER
+                          , p_invent_prx       => :P46_INVENT_PRX       --    OUT NUMBER 
+                          , p_pvp_full_usd     => :P46_PVP_FULL_USD     --    OUT NUMBER  
+                          , p_pvp_full_ves     => :P46_PVP_FULL_VES     --    OUT NUMBER  
+                          , p_pvp_div_usd      => :P46_PVP_DIV_USD      --    OUT NUMBER  
+                          , p_subtotal         => :P46_SUBTOTAL         --    OUT NUMBER  
+                          , p_fraccion_usd     => :P46_FRACCION_USD     --    OUT NUMBER  
+                          , p_fraccion_ves     => :P46_FRACCION_VES     --    OUT NUMBER  
+                          , p_divisa_final     => :P46_DIVISA_FINAL     --    OUT VARCHAR2  
+                          , p_pctdsct_user     => :P46_PCTDSCT_USER     --    OUT NUMBER  
+                          , p_maximo_descuento => :P46_MAXIMO_DESCUENTO --    OUT NUMBER  
+                          , p_precio_final     => :P46_PRECIO_FINAL     --    OUT NUMBER  
+                          , p_product_state    => :P46_PRODUCT_STATE    --    OUT VARCHAR2  
+                          , p_otras_sedes      => :P46_OTRAS_SEDES      --    OUT VARCHAR2  
+                          , p_label_tipocli    => :P46_LABEL_TIPOCLI    --    OUT VARCHAR2  
+                          , p_cashea           => :P46_CASHEA           --     IN NUMBER  
+                        );
+                    END;
+                    --
+                    -- P46_INVENT_ID,P46_DIVISA_PAGO,P46_CANTIDAD,P46_CASHEA
+                    -- P46_DIVISA_PAGO,P46_INVENT_PRX,P46_PVP_FULL_USD,P46_PVP_FULL_VES,P46_PVP_DIV_USD,P46_SUBTOTAL,P46_FRACCION_USD,P46_FRACCION_VES,P46_DIVISA_FINAL,P46_PCTDSCT_USER,P46_MAXIMO_DESCUENTO,P46_PRECIO_FINAL,P46_PRODUCT_STATE,P46_OTRAS_SEDES,P46_LABEL_TIPOCLI
+                    
+                    ```
+                itemsToSubmit: [
+                    P46_INVENT_ID
+                    P46_DIVISA_PAGO
+                    P46_CANTIDAD
+                    P46_CASHEA
+                ]
+                itemsToReturn: [
+                    P46_DIVISA_PAGO
+                    " P46_INVENT_PRX"
+                    " P46_PVP_FULL_USD"
+                    " P46_PVP_FULL_VES"
+                    " P46_PVP_DIV_USD"
+                    " P46_SUBTOTAL"
+                    " P46_FRACCION_USD"
+                    " P46_FRACCION_VES"
+                    " P46_DIVISA_FINAL"
+                    " P46_PCTDSCT_USER"
+                    " P46_MAXIMO_DESCUENTO"
+                    " P46_PRECIO_FINAL"
+                    " P46_PRODUCT_STATE"
+                    " P46_OTRAS_SEDES"
+                    " P46_LABEL_TIPOCLI"
+                ]
+                suppressChangeEvent: true
+                showProcessing: true
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @botones-descuento
+            }
+            execution {
+                sequence: 90
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: item=value
+                item: P46_CASHEA
+                value: Y
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //
+                    apex.item("P46_TIPOS_CLIENTES").hide();
+                    apex.item("P46_DIVISA_PAGO").hide();
+                    apex.item("P46_FRACCION_USD").hide();
+                    apex.item("P46_FRACCION_VES").hide();
+                    /*
+                    //
+                    apex.item("BTN_APLICAR_DCTO").hide();
+                    apex.item("BTN_DESAPLICAR_DCTO").hide();
+                    apex.item("BOTONES_DESCUENTOS").hide();
+                    */
+                    // 
+                    // item.prop('readonly', true);   $('#P46_CASHEA')
+                    item_CASHEA = $('#P46_CASHEA');
+                    //apex.item("P46_CASHEA").readonly();
+                    item_CASHEA.prop('readonly', true);
+                    
+                    var readOnlyItems = [
+                          $('#P46_CASHEA')       
+                    ];
+                    readOnlyItems.forEach(function(item) {
+                            // Establecer como solo lectura
+                            item.prop('readonly', true);  
+                            // Opcionalmente, puedes añadir una clase CSS para indicar visualmente el solo lectura
+                            item.addClass('apex-item-readonly');
+                    });
+                    
+                    
+                    // Cambia el label del ítem P18_PC1
+                    var nuevolabel = apex.item("P46_LABEL_TIPOCLI").getValue();
+                    $("label[for='P46_INVENT_PRX']").text(nuevolabel);
+                    ```
+            }
+            execution {
+                sequence: 80
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: item=value
+                item: P46_CASHEA
+                value: Y
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //
+                    apex.item("P46_TIPOS_CLIENTES").show();
+                    apex.item("P46_DIVISA_PAGO").show();
+                    apex.item("P46_FRACCION_USD").show();
+                    apex.item("P46_FRACCION_VES").show();
+                    /*
+                    //
+                    apex.item("BOTONES_DESCUENTOS").show();
+                    apex.item("BTN_APLICAR_DCTO").show();
+                    apex.item("BTN_DESAPLICAR_DCTO").show();
+                    */
+                    
+                    // Cambia el label del ítem P18_PC1
+                    var nuevolabel = apex.item("P46_LABEL_TIPOCLI").getValue();
+                    $("label[for='P46_INVENT_PRX']").text(nuevolabel);
+                    ```
+            }
+            affectedElements {
+                selectionType: region
+                region: @botones-descuento
+            }
+            execution {
+                sequence: 100
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: item!=value
+                item: P46_CASHEA
+                value: Y
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: plsqlFunctionBody
+                plsqlFunctionBody:
+                    ```plsql
+                    DECLARE
+                        v_salida VARCHAR2;
+                    BEGIN
+                        --
+                        v_salida := CASE MANAGE_ORDERS.Verificar_Cesta_Casheada()
+                                        WHEN -1 THEN 'N'
+                                        WHEN  0 THEN :P46_CASHEA
+                                        WHEN  1 THEN 'Y'
+                                    END;
+                        --
+                        RETURN v_salida;    
+                        --
+                    END;    
+                    
+                    ```
+                itemsToSubmit: P46_CASHEA
+                suppressChangeEvent: true
+            }
+            affectedElements {
+                selectionType: items
+                items: P46_CASHEA
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @botones-descuento
+            }
+            execution {
+                sequence: 110
+            }
+            clientSideCondition {
+                type: item!=value
+                item: P46_CASHEA
+                value: Y
+            }
+        )
+
+        action set-focus-fraccion-usd (
+            name: Set Focus Fraccion USD
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P46_FRACCION_USD
+            }
+            execution {
+                sequence: 120
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: item=value
+                item: P46_DIVISA_PAGO
+                value: USD-VES
+            }
+        )
+
+    )
+
+    dynamicAction aplicar-descuento (
+        name: Aplicar Descuento
+        execution {
+            sequence: 120
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @aplicar-dscto
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: apex.item("P46_INVENT_APLICA_GANANCIAESPVP").getValue() != 0 && apex.item("P46_INVENT_APLICA_GANANCIAESPVP").getValue() != ''
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    item_SUBTOTAL.attr('style', normalStyleA);
+                    //
+                    
+                    // Obtener el valor seleccionado de la divisa
+                    var itemFormaDivisa = apex.item("P46_DIVISA_PAGO").getValue();
+                    
+                    // Aplica el estilo de resaltado según el valor del item principal
+                    if (itemFormaDivisa === 'VES') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleNaranja);
+                        //
+                    } else if (itemFormaDivisa === 'USD') {
+                        //
+                        item_FRACCION_USD.attr('style', highlightStyleNaranja);
+                        //
+                    } else if (itemFormaDivisa === 'USD-VES') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleNaranja);
+                        item_FRACCION_USD.attr('style', highlightStyleNaranja);
+                        //
+                    }
+                    //
+                    ```
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: :P46_MAXIMO_DESCUENTO
+                itemsToSubmit: P46_MAXIMO_DESCUENTO
+                suppressChangeEvent: true
+            }
+            affectedElements {
+                selectionType: items
+                items: P46_FRACCION_VES
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction calcula-fraccion-ves (
+        name: Calcula Fraccion VES
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P46_FRACCION_USD
+        }
+        clientSideCondition {
+            type: item=value
+            item: P46_DIVISA_PAGO
+            value: USD-VES
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        v_fraccion_ves NUMBER;
+                    BEGIN
+                        v_fraccion_ves := MANAGE_ORDERS.Get_Fraccion_Ves(
+                              TO_NUMBER(:P46_SUBTOTAL, '999G999G990D00') 
+                            , TO_NUMBER(:P46_FRACCION_USD, '999G999G990D00')
+                            );
+                        --
+                        :P46_FRACCION_VES := v_fraccion_ves;
+                        -- 
+                        :P46_MAXIMO_DESCUENTO := MANAGE_ORDERS.Get_Monto_Descuento(
+                              p_monto         => v_fraccion_ves
+                            , p_pct_dscto     => TO_NUMBER(:P46_PCTDSCT_USER, '999G990D00')
+                            ); 
+                        --
+                    END;
+                    -- P46_SUBTOTAL, P46_FRACCION_USD, P46_PCTDSCT_USER
+                    -- P46_FRACCION_VES, P46_MAXIMO_DESCUENTO
+                    ```
+                itemsToSubmit: [
+                    P46_SUBTOTAL
+                    " P46_FRACCION_USD"
+                    " P46_PCTDSCT_USER"
+                ]
+                itemsToReturn: [
+                    P46_FRACCION_VES
+                    " P46_MAXIMO_DESCUENTO"
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @botones-descuento
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNull
+                item: P46_FRACCION_VES
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    item_SUBTOTAL.attr('style', normalStyleA);
+                    //
+                    
+                    // Obtener el valor seleccionado de la divisa
+                    var itemFormaDivisa = apex.item("P46_DIVISA_PAGO").getValue();
+                    
+                    // Aplica el estilo de resaltado según el valor del item principal
+                    if (itemFormaDivisa === 'VES') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleNaranja);
+                        //
+                    } else if (itemFormaDivisa === 'USD') {
+                        //
+                        item_FRACCION_USD.attr('style', highlightStyleNaranja);
+                        //
+                    } else if (itemFormaDivisa === 'USD-VES') {
+                        //
+                      //  item_FRACCION_VES.attr('style', highlightStyleNaranja);
+                        item_FRACCION_USD.attr('style', highlightStyleNaranja);
+                        //
+                    }
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @botones-descuento
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression:
+                    ```javascript-browser
+                       apex.item('P46_PCTDSCT_USER').getValue() != 0 
+                    && !apex.item('P46_FRACCION_VES').isEmpty() && apex.item('P46_FRACCION_VES').getValue() != 0
+                    && !apex.item('P46_CASHEA').isEmpty() && apex.item('P46_CASHEA').getValue() != 'Y'
+                    ```
+            }
+        )
+
+        action set-focus-fraccion-ves (
+            name: Set Focus Fraccion VES
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P46_FRACCION_VES
+            }
+            execution {
+                sequence: 70
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: item=value
+                item: P46_DIVISA_PAGO
+                value: USD-VES
+            }
+            serverSideCondition {
+                type: itemIsNotNullAndNotZero
+                item: P46_FRACCION_USD
+            }
+        )
+
+    )
+
+    dynamicAction calcula-subtotal-cantidad (
+        name: Calcula Subtotal Cantidad
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P46_CANTIDAD
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        DRM_QPRODUCTO.Calcula_Precios (
+                            p_invent_id        => :P46_INVENT_ID -- IN NUMBER
+                          , p_tipo_cliente     => :P46_TIPOS_CLIENTES --  IN NUMBER
+                          , p_divisa_pago      => :P46_DIVISA_PAGO --  IN OUT NUMBER
+                          , p_cantidad         => :P46_CANTIDAD --  IN NUMBER
+                          , p_invent_prx       => :P46_INVENT_PRX -- OUT NUMBER 
+                          , p_pvp_full_usd     => :P46_PVP_FULL_USD -- OUT NUMBER  
+                          , p_pvp_full_ves     => :P46_PVP_FULL_VES -- OUT NUMBER  
+                          , p_pvp_div_usd      => :P46_PVP_DIV_USD -- OUT NUMBER  
+                          , p_subtotal         => :P46_SUBTOTAL -- OUT NUMBER  
+                          , p_fraccion_usd     => :P46_FRACCION_USD -- OUT NUMBER  
+                          , p_fraccion_ves     => :P46_FRACCION_VES -- OUT NUMBER  
+                          , p_divisa_final     => :P46_DIVISA_FINAL -- OUT VARCHAR2  
+                          , p_pctdsct_user     => :P46_PCTDSCT_USER -- OUT NUMBER  
+                          , p_maximo_descuento => :P46_MAXIMO_DESCUENTO --OUT NUMBER  
+                          , p_precio_final     => :P46_PRECIO_FINAL -- OUT NUMBER  
+                          , p_product_state    => :P46_PRODUCT_STATE -- OUT VARCHAR2  
+                          , p_otras_sedes      => :P46_OTRAS_SEDES -- OUT VARCHAR2  
+                          , p_label_tipocli    => :P46_LABEL_TIPOCLI -- OUT VARCHAR2  
+                          , p_cashea           => :P46_CASHEA -- IN VARCHAR2 
+                        );
+                    END;
+                    --
+                    -- P46_INVENT_ID, P46_TIPOS_CLIENTES, P46_DIVISA_PAGO, P46_CANTIDAD
+                    -- P46_DIVISA_PAGO, P46_INVENT_PRX, P46_PVP_FULL_USD, P46_PVP_FULL_VES, P46_PVP_DIV_USD, P46_SUBTOTAL, P46_FRACCION_USD, P46_FRACCION_VES, P46_DIVISA_FINAL, P46_PCTDSCT_USER, P46_MAXIMO_DESCUENTO, P46_PRECIO_FINAL, P46_PRODUCT_STATE, P46_OTRAS_SEDES, P46_LABEL_TIPOCLI, P46_CASHEA
+                    
+                    
+                    ```
+                itemsToSubmit: [
+                    P46_INVENT_ID
+                    " P46_TIPOS_CLIENTES"
+                    " P46_DIVISA_PAGO"
+                    " P46_CANTIDAD"
+                ]
+                itemsToReturn: [
+                    P46_DIVISA_PAGO
+                    " P46_INVENT_PRX"
+                    " P46_PVP_FULL_USD"
+                    " P46_PVP_FULL_VES"
+                    " P46_PVP_DIV_USD"
+                    " P46_SUBTOTAL"
+                    " P46_FRACCION_USD"
+                    " P46_FRACCION_VES"
+                    " P46_DIVISA_FINAL"
+                    " P46_PCTDSCT_USER"
+                    " P46_MAXIMO_DESCUENTO"
+                    " P46_PRECIO_FINAL"
+                    " P46_PRODUCT_STATE"
+                    " P46_OTRAS_SEDES"
+                    " P46_LABEL_TIPOCLI"
+                    " P46_CASHEA"
+                ]
+                suppressChangeEvent: true
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambia-color (
+        name: Cambia Color
+        execution {
+            sequence: 110
+        }
+        when {
+            event: focusin
+            selectionType: items
+            items: P46_FRACCION_VES
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Obtén el valor del item principal
+                    //var item_FRACCION_VES = $v('P46_FRACCION_VES'); 
+                    //$s("P46_DIVISA_FINAL", $v("P46_DIVISA_PAGO"));
+                    //
+                    //item_FRACCION_USD.value("");
+                    //apex.item('P46_FRACCION_USD').setValue('');
+                    
+                    // Obtener el valor seleccionado de aplica_gananciaespvp
+                    var itemFormaDivisa = apex.item("P46_DIVISA_PAGO").getValue();
+                    
+                    // Reset de estilos de los items a manejar en esta accion dinamica
+                    //
+                    item_FRACCION_VES.attr('style', normalStyleA);
+                    //
+                    // Aplica el estilo de resaltado según el valor del item principal
+                    if (itemFormaDivisa === 'VES') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleNaranja);
+                        //
+                        //$('#P46_FRACCION_USD').prop('readonly', true);  
+                        //
+                    } else if (itemFormaDivisa === 'USD') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleVerde);
+                        //
+                        //$('#P46_FRACCION_USD').prop('readonly', true);  
+                        //
+                    } else if (itemFormaDivisa === 'USD-VES') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleAzul);
+                        //
+                        //$('#P46_FRACCION_USD').prop('readonly', true);  
+                        //
+                    }
+                    //
+                    
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cantidad-en-existencia (
+        name: Cantidad en Existencia
+        execution {
+            sequence: 150
+        }
+        when {
+            event: focusout
+            selectionType: items
+            items: P46_CANTIDAD
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                TO_NUMBER(:P46_CANTIDAD) <= TO_NUMBER(:P46_INVENT_EXISTENCIA) -
+                                           (
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'VES:([0-9]{1,10})', 1, 1, 'i', 1)), 0) +
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'USD:([0-9]{1,10})', 1, 1, 'i', 1)), 0) +
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'USD-VES:([0-9]{1,10})', 1, 1, 'i', 1)), 0)
+                                           )
+                ```
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var item_cantidad = apex.item("P46_CANTIDAD");
+                    var item_existencia = apex.item("P46_INVENT_EXISTENCIA");
+                    var item_consignados = apex.item("P46_INVENT_CONSIGNADOS");
+                    var item_gpvp = apex.item("P46_GANANCIAESPVP");
+                    var valor_cantidad = item_cantidad.getValue();
+                    var valor_existencia = item_existencia.getValue();
+                    var valor_n = item_consignados.getValue();
+                    var valor_gpvp = item_gpvp.getValue();
+                    var valor_existencia_final = 0;
+                    var valor_cero = 0;
+                    
+                    // Limpiar errores previos del ítem
+                    apex.message.clearErrors(item_cantidad.id);
+                    // apex.message.clearErrors(item_existencia.id);
+                    
+                    // determinar existencia final (valor_existencia_final)
+                    if (valor_gpvp === 'S') {
+                       valor_existencia_final = valor_n;
+                    } else {
+                       valor_existencia_final = valor_existencia;
+                    }
+                    
+                    // Ejemplo de validación: El valor no puede ser Nulo 
+                    if (valor_cantidad === "") {
+                        apex.message.showErrors([
+                            {
+                                type:       "error",
+                                location:   ["inline"],
+                                pageItem:   item_cantidad.id,
+                                message:    "La Cantidad NO puede ser Nulo.",
+                                unsafe:     false
+                            }
+                        ]);
+                    }
+                    
+                    // Ejemplo de validación: El valor no puede ser cero 
+                    if (parseFloat(valor_cantidad) == parseFloat(valor_cero)) {
+                        apex.message.showErrors([
+                            {
+                                type:       "error",
+                                location:   ["inline"],
+                                pageItem:   item_cantidad.id,
+                                message:    "La Cantidad NO puede ser Cero.",
+                                unsafe:     false
+                            }
+                        ]);
+                    }
+                    
+                    // Ejemplo de validación: El valor no puede ser mayor a la existencia
+                    if (parseFloat(valor_cantidad) > parseFloat(valor_existencia_final)) {
+                        apex.message.showErrors([
+                             {
+                                 type:        "error",
+                                 location:   ["inline"],
+                                 pageItem:   item_cantidad.id,
+                                 message:    "La Cantidad NO puede ser mayor a la Existencia.",
+                                 unsafe:     false
+                             }
+                        ]);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction clicar-para-togle (
+        name: Clicar para Togle
+        execution {
+            sequence: 200
+        }
+        when {
+            event: click
+            selectionType: items
+            items: P46_OTRAS_SEDES
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Forzar la alternancia usando clases nativas de APEX
+                    let reg = apex.jQuery("#REGION_DETALLE");
+                    
+                    if (reg.hasClass("u-hidden")) {
+                        reg.removeClass("u-hidden").show();
+                    } else {
+                        reg.addClass("u-hidden").hide();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @producto-en-sedes
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction elije-forma-divisa (
+        name: Elije Forma Divisa
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P46_DIVISA_PAGO
+        }
+
+        action js-resaltar-forma-divisa-pago (
+            name: JS Resaltar Forma Divisa Pago
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Obtén el valor del item principal
+                    var itemFormaDivisa = $v('P46_DIVISA_PAGO'); 
+                    $s("P46_DIVISA_FINAL", $v("P46_DIVISA_PAGO"));
+                    //
+                    //item_FRACCION_USD.value("");
+                    //apex.item('P46_FRACCION_USD').setValue(''); -- 20260417
+                    // 
+                    // Reset de estilos de los items a manejar en esta accion dinamica
+                    item_FULL_USD.attr('style', normalStyleA);    // por si se incorpora este flujo de pago
+                    item_FULL_VES.attr('style', normalStyleA);
+                    item_DIV_USD.attr('style', normalStyleA);
+                    //
+                    item_FRACCION_VES.attr('style', normalStyleA);
+                    item_FRACCION_USD.attr('style', normalStyleA);
+                    //
+                    item_SUBTOTAL.attr('style', normalStyleA);
+                    //
+                    // Aplica el estilo de resaltado según el valor del item principal
+                    if (itemFormaDivisa === 'VES') {
+                        //
+                        $s("P46_PRECIO_FINAL", $v("P46_PVP_FULL_VES"));
+                        item_FULL_USD.attr('style', highlightStyleAzulTenue);
+                        item_FULL_VES.attr('style', highlightStyleAzul);
+                        item_SUBTOTAL.attr('style', highlightStyleNaranja);
+                        //
+                        $('#P46_FRACCION_USD').prop('readonly', true);  
+                        $('#P46_FRACCION_VES').prop('readonly', false);
+                        //
+                    } else if (itemFormaDivisa === 'USD') {
+                        //
+                        $s("P46_PRECIO_FINAL", $v("P46_PVP_DIV_USD"));
+                        item_DIV_USD.attr('style', highlightStyleAzul);
+                        item_SUBTOTAL.attr('style', highlightStyleRojo);
+                        //
+                        $('#P46_FRACCION_USD').prop('readonly', true);
+                        $('#P46_FRACCION_VES').prop('readonly', false);
+                        //
+                    } else if (itemFormaDivisa === 'USD-VES') {
+                        //
+                        $s("P46_PRECIO_FINAL", $v("P46_PVP_DIV_USD"));
+                        item_FULL_VES.attr('style', highlightStyleAzul);
+                        item_DIV_USD.attr('style', highlightStyleAzul);
+                        item_SUBTOTAL.attr('style', highlightStylePurpura);
+                        //
+                        //item_FRACCION_USD.prop('readonly', false);
+                        $('#P46_FRACCION_USD').prop('readonly', false);
+                        $('#P46_FRACCION_VES').prop('readonly', false);
+                        //
+                    }
+                    //
+                    
+                    ```
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        DRM_QPRODUCTO.Calcula_Precios (
+                            p_invent_id        => :P46_INVENT_ID -- IN NUMBER
+                          , p_tipo_cliente     => :P46_TIPOS_CLIENTES --  IN NUMBER
+                          , p_divisa_pago      => :P46_DIVISA_PAGO --  IN NUMBER
+                          , p_cantidad         => :P46_CANTIDAD --  IN NUMBER
+                          , p_invent_prx       => :P46_INVENT_PRX -- OUT NUMBER 
+                          , p_pvp_full_usd     => :P46_PVP_FULL_USD -- OUT NUMBER  
+                          , p_pvp_full_ves     => :P46_PVP_FULL_VES -- OUT NUMBER  
+                          , p_pvp_div_usd      => :P46_PVP_DIV_USD -- OUT NUMBER  
+                          , p_subtotal         => :P46_SUBTOTAL -- OUT NUMBER  
+                          , p_fraccion_usd     => :P46_FRACCION_USD -- OUT NUMBER  
+                          , p_fraccion_ves     => :P46_FRACCION_VES -- OUT NUMBER  
+                          , p_divisa_final     => :P46_DIVISA_FINAL -- OUT VARCHAR2  
+                          , p_pctdsct_user     => :P46_PCTDSCT_USER -- OUT NUMBER  
+                          , p_maximo_descuento => :P46_MAXIMO_DESCUENTO --OUT NUMBER  
+                          , p_precio_final     => :P46_PRECIO_FINAL -- OUT NUMBER  
+                          , p_product_state    => :P46_PRODUCT_STATE -- OUT VARCHAR2  
+                          , p_otras_sedes      => :P46_OTRAS_SEDES -- OUT VARCHAR2  
+                          , p_label_tipocli    => :P46_LABEL_TIPOCLI -- OUT VARCHAR2 
+                          , p_cashea           => :P46_CASHEA -- IN VARCHAR2 
+                        );
+                    END;
+                    --
+                    -- P46_INVENT_ID, P46_TIPOS_CLIENTES, P46_DIVISA_PAGO, P46_CANTIDAD
+                    -- P46_INVENT_PRX, P46_PVP_FULL_USD, P46_PVP_FULL_VES, P46_PVP_DIV_USD, P46_SUBTOTAL, P46_FRACCION_USD, P46_FRACCION_VES, P46_DIVISA_FINAL, P46_PCTDSCT_USER, P46_MAXIMO_DESCUENTO, P46_PRECIO_FINAL, P46_PRODUCT_STATE, P46_OTRAS_SEDES, P46_LABEL_TIPOCLI, P46_CASHEA
+                    ```
+                itemsToSubmit: [
+                    P46_INVENT_ID
+                    " P46_TIPOS_CLIENTES"
+                    " P46_DIVISA_PAGO"
+                    " P46_CANTIDAD"
+                ]
+                itemsToReturn: [
+                    P46_INVENT_PRX
+                    " P46_PVP_FULL_USD"
+                    " P46_PVP_FULL_VES"
+                    " P46_PVP_DIV_USD"
+                    " P46_SUBTOTAL"
+                    " P46_FRACCION_USD"
+                    " P46_FRACCION_VES"
+                    " P46_DIVISA_FINAL"
+                    " P46_PCTDSCT_USER"
+                    " P46_MAXIMO_DESCUENTO"
+                    " P46_PRECIO_FINAL"
+                    " P46_PRODUCT_STATE"
+                    " P46_OTRAS_SEDES"
+                    " P46_LABEL_TIPOCLI"
+                    " P46_CASHEA"
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @botones-descuento
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: item!=value
+                item: P46_DIVISA_PAGO
+                value: VES
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Limpiar errores previos de los ítems P46_FRACCION_USD y P46_FRACCION_VES
+                    var item = apex.item("P46_FRACCION_USD");
+                    apex.message.clearErrors(item.id);
+                    //
+                    var item = apex.item("P46_FRACCION_VES");
+                    apex.message.clearErrors(item.id);
+                    
+                    // Obtener el valor seleccionado de la divisa
+                    var divisa = apex.item("P46_DIVISA_PAGO").getValue();
+                    
+                    // Ocultar todos inicialmente
+                    apex.item("P46_FRACCION_USD").hide();
+                    apex.item("P46_FRACCION_VES").hide();
+                    
+                    // Mostrar según la selección
+                    if (divisa === 'USD') {
+                        // VES: mostrar solo USD
+                        apex.item("P46_FRACCION_USD").show();
+                       // apex.item("P46_FRACCION_VES").show();
+                    } else if (divisa === 'VES') {
+                        // VES: mostrar solo VES
+                        apex.item("P46_FRACCION_VES").show();
+                    } else if (divisa === 'USD-VES') {
+                        // USD-VES: mostrar ambos
+                        apex.item("P46_FRACCION_USD").show();
+                        apex.item("P46_FRACCION_VES").show();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @botones-descuento
+            }
+            execution {
+                sequence: 70
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: jsExpression
+                javaScriptExpression:
+                    ```javascript-browser
+                    // apex.item('P46_PCTDSCT_USER').getValue() != 0 && !apex.item('P46_FRACCION_VES').isEmpty() && apex.item('P46_FRACCION_VES').getValue() != 0
+                    apex.item('P46_PCTDSCT_USER').getValue() != 0
+                    ```
+            }
+        )
+
+        action set-focus-fraccion-usd (
+            name: Set Focus Fraccion USD
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P46_FRACCION_USD
+            }
+            execution {
+                sequence: 80
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: item=value
+                item: P46_DIVISA_PAGO
+                value: USD-VES
+            }
+        )
+
+    )
+
+    dynamicAction elije-tipo-cliente (
+        name: Elije Tipo Cliente
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P46_TIPOS_CLIENTES
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P46_CASHEA
+            value: Y
+        }
+
+        action dar-estilos (
+            name: Dar estilos
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    ///////////////////////////////////////////////////////////////////////////////////////////////////////////
+                    //
+                    //var itemTipoCliente = $v('P46_TIPOS_CLIENTES'); 
+                    var itemDivisaPagop = $v('P46_DIVISA_PAGO'); 
+                    
+                    //
+                    $s("P46_DIVISA_FINAL", itemDivisaPagop);
+                    
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        DRM_QPRODUCTO.Calcula_Precios (
+                            p_invent_id        => :P46_INVENT_ID -- IN NUMBER
+                          , p_tipo_cliente     => :P46_TIPOS_CLIENTES --  IN NUMBER
+                          , p_divisa_pago      => :P46_DIVISA_PAGO --  IN NUMBER
+                          , p_cantidad         => :P46_CANTIDAD --  IN NUMBER
+                          , p_invent_prx       => :P46_INVENT_PRX -- OUT NUMBER 
+                          , p_pvp_full_usd     => :P46_PVP_FULL_USD -- OUT NUMBER  
+                          , p_pvp_full_ves     => :P46_PVP_FULL_VES -- OUT NUMBER  
+                          , p_pvp_div_usd      => :P46_PVP_DIV_USD -- OUT NUMBER  
+                          , p_subtotal         => :P46_SUBTOTAL -- OUT NUMBER  
+                          , p_fraccion_usd     => :P46_FRACCION_USD -- OUT NUMBER  
+                          , p_fraccion_ves     => :P46_FRACCION_VES -- OUT NUMBER  
+                          , p_divisa_final     => :P46_DIVISA_FINAL -- OUT VARCHAR2  
+                          , p_pctdsct_user     => :P46_PCTDSCT_USER -- OUT NUMBER  
+                          , p_maximo_descuento => :P46_MAXIMO_DESCUENTO --OUT NUMBER  
+                          , p_precio_final     => :P46_PRECIO_FINAL -- OUT NUMBER  
+                          , p_product_state    => :P46_PRODUCT_STATE -- OUT VARCHAR2  
+                          , p_otras_sedes      => :P46_OTRAS_SEDES -- OUT VARCHAR2  
+                          , p_label_tipocli    => :P46_LABEL_TIPOCLI -- OUT VARCHAR2  
+                          , p_cashea           => :P46_CASHEA -- IN VARCHAR2 
+                        );
+                    END;
+                    --
+                    -- P46_INVENT_ID, P46_TIPOS_CLIENTES, P46_DIVISA_PAGO, P46_CANTIDAD
+                    -- P46_INVENT_PRX, P46_PVP_FULL_USD, P46_PVP_FULL_VES, P46_PVP_DIV_USD, P46_SUBTOTAL, P46_FRACCION_USD, P46_FRACCION_VES, P46_DIVISA_FINAL, P46_PCTDSCT_USER, P46_MAXIMO_DESCUENTO, P46_PRECIO_FINAL, P46_PRODUCT_STATE, P46_OTRAS_SEDES, P46_LABEL_TIPOCLI, P46_CASHEA
+                    ```
+                itemsToSubmit: [
+                    P46_INVENT_ID
+                    " P46_TIPOS_CLIENTES"
+                    " P46_DIVISA_PAGO"
+                    " P46_CANTIDAD"
+                ]
+                itemsToReturn: [
+                    P46_INVENT_PRX
+                    " P46_PVP_FULL_USD"
+                    " P46_PVP_FULL_VES"
+                    " P46_PVP_DIV_USD"
+                    " P46_SUBTOTAL"
+                    " P46_FRACCION_USD"
+                    " P46_FRACCION_VES"
+                    " P46_DIVISA_FINAL"
+                    " P46_PCTDSCT_USER"
+                    " P46_MAXIMO_DESCUENTO"
+                    " P46_PRECIO_FINAL"
+                    " P46_PRODUCT_STATE"
+                    " P46_OTRAS_SEDES"
+                    " P46_LABEL_TIPOCLI"
+                    " P46_CASHEA"
+                ]
+                suppressChangeEvent: true
+                showProcessing: true
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action set-focus-fraccion-usd (
+            name: Set Focus Fraccion USD
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P46_FRACCION_USD
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: item=value
+                item: P46_DIVISA_PAGO
+                value: USD-VES
+            }
+        )
+
+    )
+
+    dynamicAction existencia-cero (
+        name: Existencia Cero
+        execution {
+            sequence: 80
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @venta-producto
+        }
+        clientSideCondition {
+            type: item<=value
+            item: P46_INVENT_EXISTENCIA
+            value: 1
+        }
+
+        action disable-buttom-add (
+            name: Disable Buttom Add
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action disable-buttom-add-y-check (
+            name: Disable Buttom Add y Check
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @add-y-check
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: NO hay existencia de este producto.
+            }
+            affectedElements {
+                selectionType: items
+                items: P46_OBSERVACION
+            }
+            execution {
+                sequence: 10
+            }
+            clientSideCondition {
+                type: item=value
+                item: P46_INVENT_EXISTENCIA
+                value: 0
+            }
+        )
+
+    )
+
+    dynamicAction inicia-botones (
+        name: Inicia Botones
+        execution {
+            sequence: 140
+        }
+        when {
+            event: ready
+        }
+
+        action native-enable (
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-enable-2 (
+            action: enable
+            affectedElements {
+                selectionType: button
+                button: @add-y-check
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction iniciar-con-cashea (
+        name: Iniciar Con CASHEA
+        execution {
+            sequence: 230
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: P46_CASHEA
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction limpiar-observacion (
+        name: Limpiar Observacion
+        execution {
+            sequence: 90
+        }
+        when {
+            event: apexbeforepagesubmit
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P46_OBSERVACION
+        }
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P46_OBSERVACION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction no-otra-sede (
+        name: No Otra Sede
+        execution {
+            sequence: 60
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @venta-producto
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: DRM_QSYSAPP.GET_SEDE_ID (:P46_INVENT_ID) != MANAGE_ORDERS.GET_SEDE_ID ()
+        }
+
+        action disable-buttom-add (
+            name: Disable Buttom Add
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action disable-buttom-add-y-check (
+            name: Disable Buttom Add y Check
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @add-y-check
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: NO puede seleccionar un articulo de otra sede.
+            }
+            affectedElements {
+                selectionType: items
+                items: P46_OBSERVACION
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction solo-numeros (
+        name: Solo Numeros
+        execution {
+            sequence: 50
+        }
+        when {
+            event: keypress
+            selectionType: jQuerySelector
+            jquerySelector: solo-numeros
+        }
+
+        action native-set-css (
+            action: setStyle
+            settings {
+                styleName: solo-numeros
+            }
+            affectedElements {
+                selectionType: items
+                items: P46_CANTIDAD
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction valida-solo-numeros (
+        name: Valida Solo Numeros
+        execution {
+            sequence: 10
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P46_CANTIDAD
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Permitir solo dígitos 0-9
+                    var valor = $v('P46_CANTIDAD');
+                    var valorLimpio = valor.replace(/[^0-9]/g, '');
+                    
+                    if (valor !== valorLimpio) {
+                        apex.item('P46_CANTIDAD').setValue(valorLimpio);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction validar-fraccion-usd-no-nulo-cero (
+        name: Validar Fraccion USD No Nulo/Cero
+        execution {
+            sequence: 10
+        }
+        when {
+            event: focusout
+            selectionType: items
+            items: P46_FRACCION_USD
+        }
+        clientSideCondition {
+            type: item=value
+            item: P46_DIVISA_PAGO
+            value: USD-VES
+        }
+        serverSideCondition {
+            type: itemIsNullOrZero
+            item: P46_FRACCION_USD
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var item = apex.item("P46_FRACCION_USD");
+                    var valor = item.getValue();
+                    
+                    // Limpiar errores previos del ítem
+                    apex.message.clearErrors(item.id);
+                    
+                    // Ejemplo de validación: El valor no puede ser cero o nulo
+                    if (parseFloat(valor) == 0 || valor === "") {
+                        apex.message.showErrors([
+                            {
+                                type:       "error",
+                                location:   ["inline"],
+                                pageItem:   item.id,
+                                message:    "La fracción USD no puede ser nula o cero.",
+                                unsafe:     false
+                            }
+                        ]);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation cantidad-no-cero (
+        name: Cantidad No Cero
+        execution {
+            sequence: 10
+        }
+        validation {
+            plsqlExpression: NVL(:P46_CANTIDAD, 0) > 0
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Cantidad NO puede ser Cero (0) o Nula
+        }
+    )
+
+    validation cantidad-no-mayor-a-consignados (
+        name: Cantidad No Mayor a Consignados
+        execution {
+            sequence: 50
+        }
+        validation {
+            plsqlExpression: TO_NUMBER(:P46_CANTIDAD) <= TO_NUMBER(:P46_INVENT_CONSIGNADOS)
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: La Cantidad <&P46_CANTIDAD.> no puede ser mayor a los Consignados <&P46_INVENT_CONSIGNADOS.>.
+            associatedItem: @P46_CANTIDAD
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                :P46_ACTION IN ('ADD', 'EDIT')
+                AND :P46_GANANCIAESPVP = 'S'
+                ```
+        }
+    )
+
+    validation cantidad-no-mayor-a-existencia (
+        name: Cantidad No Mayor a Existencia
+        execution {
+            sequence: 30
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                /* TO_NUMBER(:P46_CANTIDAD) <= TO_NUMBER(:P46_INVENT_EXISTENCIA) -
+                                           (
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'VES:([0-9]{1,10})', 1, 1, 'i', 1)), 0) +
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'USD:([0-9]{1,10})', 1, 1, 'i', 1)), 0) +
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'USD-VES:([0-9]{1,10})', 1, 1, 'i', 1)), 0)
+                                           ) */
+                TO_NUMBER(:P46_CANTIDAD) <= TO_NUMBER(:P46_INVENT_EXISTENCIA)
+                ```
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: La Cantidad <&P46_CANTIDAD.> no puede ser mayor a la Disponibilidad en inventario <&P46_INVENT_EXISTENCIA.>.
+            associatedItem: @P46_CANTIDAD
+        }
+        serverSideCondition {
+            whenButtonPressed: @add
+            type: expression
+            plsqlExpression:
+                ```plsql
+                --:P46_ACTION IN ('ADD', 'EDIT')
+                --AND 
+                :P46_GANANCIAESPVP != 'S'
+                ```
+        }
+    )
+
+    validation descuento-vendedor-muy-alto (
+        name: Descuento vendedor muy alto
+        execution {
+            sequence: 110
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                --
+                CASE :P46_DIVISA_PAGO
+                    WHEN 'USD' 
+                    THEN NVL(TO_NUMBER(:P46_FRACCION_USD, '999G999G999G990D00'), 0) 
+                    ELSE NVL(TO_NUMBER(:P46_FRACCION_VES, '999G999G999G990D00'), 0)
+                END >= NVL(TO_NUMBER(:P46_MAXIMO_DESCUENTO, '999G999G999G990D00'), 0)
+                ```
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: El Subtotal corregido &P46_FRACCION_VES. no puede ser menor al monto mínimo con descuento del vendedor &P46_MAXIMO_DESCUENTO. en &P46_DIVISA_PAGO.
+            associatedItem: @P46_FRACCION_VES
+        }
+    )
+
+    validation fraccion-ves-no-nulo-cuando-ves (
+        name: Fraccion VES no nulo  cuando VES
+        execution {
+            sequence: 130
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                CASE :P46_DIVISA_PAGO
+                    WHEN 'USD' 
+                    THEN :P46_FRACCION_USD
+                    ELSE :P46_FRACCION_VES
+                END IS NOT NULL
+                ```
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: 'Nuevo Sub-Total' es Nulo o Terminando recálculo...
+            displayLocation: inlineWithField
+            associatedItem: @P46_FRACCION_VES
+        }
+    )
+
+    validation no-otra-sede-val (
+        name: No Otra Sede Val
+        execution {
+            sequence: 140
+        }
+        validation {
+            plsqlExpression: DRM_QSYSAPP.GET_SEDE_ID (:P46_INVENT_ID) = MANAGE_ORDERS.GET_SEDE_ID ()
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: No se puede realizar una orden de venta con items de diferentes sedes.
+        }
+    )
+
+    validation valida-producto-en-cesta (
+        name: Valida Producto en Cesta
+        execution {
+            sequence: 20
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                manage_orders.product_exists(p_invent => :P46_INVENT_ID
+                                           , p_divisa => :P46_DIVISA_PAGO) = 0
+                ```
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Ya existe el producto en la Orden de Venta con esa divisa de pago
+        }
+        serverSideCondition {
+            type: item=value
+            item: P46_ACTION
+            value: ADD
+        }
+    )
+
+    validation valor-en-el-rango (
+        name: Valor en el rango
+        execution {
+            sequence: 100
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                :P46_FRACCION_USD IS NOT NULL
+                AND :P46_FRACCION_USD BETWEEN 1 AND :P46_SUBTOTAL
+                ```
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Debe ingresar un valor para el campo de FRACCION USD Válido
+            associatedItem: @P46_FRACCION_USD
+        }
+        serverSideCondition {
+            type: item=value
+            item: P46_DIVISA_PAGO
+            value: USD-VES
+        }
+    )
+
+    computation p46-cashea (
+        itemName: P46_CASHEA
+        execution {
+            sequence: 20
+        }
+        computation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                BEGIN
+                    IF MANAGE_ORDERS.get_quantity_Casheados > 0 THEN
+                        RETURN 'Y';
+                    ELSE
+                        RETURN 'N';
+                    END IF;
+                END;
+                ```
+        }
+    )
+
+    computation p46-divisa-edit (
+        itemName: P46_DIVISA_EDIT
+        execution {
+            sequence: 10
+        }
+        computation {
+            type: item
+            itemName: P46_DIVISA_PAGO
+        }
+    )
+
+    process add-product (
+        name: Add product
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    v_existencia_final number;
+                    v_complemento varchar2;
+                begin
+                    /* TO_NUMBER(:P46_CANTIDAD) <= TO_NUMBER(:P46_INVENT_EXISTENCIA) -
+                                           (
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'VES:([0-9]{1,10})', 1, 1, 'i', 1)), 0) +
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'USD:([0-9]{1,10})', 1, 1, 'i', 1)), 0) +
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'USD-VES:([0-9]{1,10})', 1, 1, 'i', 1)), 0)
+                                           ) */
+                    --
+                    if :P46_GANANCIAESPVP = 'S' then
+                        v_existencia_final := :P46_INVENT_CONSIGNADOS;
+                        v_complemento := 'en consignados';
+                    else
+                        v_existencia_final := :P46_INVENT_EXISTENCIA;
+                        v_complemento := 'en inventario';
+                    end if;
+                    --
+                    if (:p46_cantidad > v_existencia_final) then
+                        -- use raise_application_error to stop execution and display an error message
+                        raise_application_error(-20046, 'La Cantidad <' || :P46_CANTIDAD || '> no puede ser mayor a la disponibilidad ' 
+                                                      || v_complemento || ' <' ||  v_existencia_final ||'>, corrija');
+                        
+                    end if;
+                    --
+                    if manage_orders.product_exists(p_invent => :P46_INVENT_ID
+                                                  , p_divisa => trim(:P46_DIVISA_PAGO)
+                                                   ) = 0
+                    then
+                        --
+                        manage_orders.add_product (
+                              p_invent      => :P46_INVENT_ID
+                            , p_cantidad    => :P46_CANTIDAD -- assuming p_cantidad expects a number, avoid unnecessary to_char
+                            , p_tipocliente => to_number(:P46_TIPOS_CLIENTES) -- safer without restrictive '9' format mask
+                            , p_divisa      => trim(:P46_DIVISA_PAGO)
+                            , p_pcosto      => to_number(:P46_INVENT_PCOSTO, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS for safety, adjust based on actual input
+                            , p_punitario   => case when (nvl(to_number(:P46_PRECIO_FINAL, '999g999g999g999d00', 'nls_numeric_characters = '',.'''), 0) != 0) -- specify NLS
+                                                then to_number(:P46_PRECIO_FINAL, '999g999g999g999d00', 'nls_numeric_characters = '',.''')
+                                                else 0
+                                               end
+                            , p_pdualusd    => case :P46_DIVISA_PAGO
+                                                when 'USD'
+                                                    then to_number(:P46_FRACCION_USD, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                when 'USD-VES'
+                                                    then to_number(:P46_FRACCION_USD, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                else (case 
+                                                        when :P46_CASHEA = 'Y' then to_number(:P46_CANTIDAD, '999g999g999g990d00', 'nls_numeric_characters = '',.''') * to_number(:P46_PVP_FULL_USD, '999g999g999g990d00', 'nls_numeric_characters = '',.''')
+                                                        else null
+                                                      end)
+                                               end
+                            , p_pdualves    => case :P46_DIVISA_PAGO
+                                                when 'VES'
+                                                    then to_number(:P46_FRACCION_VES, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                when 'USD-VES'
+                                                    then to_number(:P46_FRACCION_VES, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                else (case 
+                                                        when :P46_CASHEA = 'Y' then to_number(:P46_CANTIDAD, '999g999g999g990d00', 'nls_numeric_characters = '',.''') * to_number(:P46_PVP_FULL_VES, '999g999g999g990d00', 'nls_numeric_characters = '',.''')
+                                                        else null
+                                                      end)
+                                               end
+                            , p_ganespvp    => :P46_GANANCIAESPVP
+                            , p_cashea    => :P46_CASHEA
+                            );
+                        --
+                    end if;
+                    --
+                    :p46_action := 'ADD';
+                    --
+                end;
+                
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 101273721672730047
+        }
+        serverSideCondition {
+            whenButtonPressed: @add
+        }
+    )
+
+    process add-product-y-check (
+        name: Add product y Check
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    v_existencia_final number;
+                    v_complemento varchar2;
+                begin
+                    /* TO_NUMBER(:P46_CANTIDAD) <= TO_NUMBER(:P46_INVENT_EXISTENCIA) -
+                                           (
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'VES:([0-9]{1,10})', 1, 1, 'i', 1)), 0) +
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'USD:([0-9]{1,10})', 1, 1, 'i', 1)), 0) +
+                                             NVL(TO_NUMBER(REGEXP_SUBSTR(:P46_PRODUCT_STATE, 'USD-VES:([0-9]{1,10})', 1, 1, 'i', 1)), 0)
+                                           ) */
+                    --
+                    if :P46_GANANCIAESPVP = 'S' then
+                        v_existencia_final := :p46_invent_consignados;
+                        v_complemento := 'en consignados';
+                    else
+                        v_existencia_final := :p46_invent_existencia;
+                        v_complemento := 'en inventario';
+                    end if;
+                    --
+                    if (:p46_cantidad > v_existencia_final) then
+                        -- use raise_application_error to stop execution and display an error message
+                        raise_application_error(-20046, 'La Cantidad <' || :p46_cantidad || '> no puede ser mayor a la disponibilidad ' 
+                                                      || v_complemento || ' <' ||  v_existencia_final ||'>, corrija');
+                        
+                    end if;
+                    --
+                    if manage_orders.product_exists(p_invent => :p46_invent_id
+                                                  , p_divisa => trim(:p46_divisa_pago)
+                                                   ) = 0
+                    then
+                        --
+                        manage_orders.add_product (
+                              p_invent      => :p46_invent_id
+                            , p_cantidad    => :p46_cantidad -- assuming p_cantidad expects a number, avoid unnecessary to_char
+                            , p_tipocliente => to_number(:p46_tipos_clientes) -- safer without restrictive '9' format mask
+                            , p_divisa      => trim(:p46_divisa_pago)
+                            , p_pcosto      => to_number(:p46_invent_pcosto, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS for safety, adjust based on actual input
+                            , p_punitario   => case when (nvl(to_number(:p46_precio_final, '999g999g999g999d00', 'nls_numeric_characters = '',.'''), 0) != 0) -- specify NLS
+                                                then to_number(:p46_precio_final, '999g999g999g999d00', 'nls_numeric_characters = '',.''')
+                                                else 0
+                                               end
+                            , p_pdualusd    => case :P46_DIVISA_PAGO
+                                                when 'USD'
+                                                    then to_number(:P46_FRACCION_USD, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                when 'USD-VES'
+                                                    then to_number(:P46_FRACCION_USD, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                else (case 
+                                                        when :P46_CASHEA = 'Y' then to_number(:P46_CANTIDAD, '999g999g999g990d00', 'nls_numeric_characters = '',.''') * to_number(:P46_PVP_FULL_USD, '999g999g999g990d00', 'nls_numeric_characters = '',.''')
+                                                        else null
+                                                      end)
+                                               end
+                            , p_pdualves    => case :P46_DIVISA_PAGO
+                                                when 'VES'
+                                                    then to_number(:P46_FRACCION_VES, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                when 'USD-VES'
+                                                    then to_number(:P46_FRACCION_VES, '999g999g999g990d00', 'nls_numeric_characters = '',.''') -- specify NLS
+                                                else (case 
+                                                        when :P46_CASHEA = 'Y' then to_number(:P46_CANTIDAD, '999g999g999g990d00', 'nls_numeric_characters = '',.''') * to_number(:P46_PVP_FULL_VES, '999g999g999g990d00', 'nls_numeric_characters = '',.''')
+                                                        else null
+                                                      end)
+                                               end
+                            , p_ganespvp    => :p46_gananciaespvp
+                            , p_cashea      => :P46_CASHEA
+                            );
+                        --
+                    end if;
+                    --
+                    :p46_action := 'ADD';
+                    --
+                end;
+                
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 101420155231575245
+        }
+        serverSideCondition {
+            whenButtonPressed: @add-y-check
+        }
+    )
+
+    process calculate-shopping-cart-items (
+        name: Calculate Shopping Cart Items
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    :P46_SHOPPING_CART_ITEMS := manage_orders.get_quantity;
+                    :SHOPPING_CART_ITEMS := manage_orders.get_quantity;
+                END;
+                ```
+        }
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 101274922908730044
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            itemsToReturn: [
+                P46_SHOPPING_CART_ITEMS
+                P46_INVENT_ID
+                P46_DIVISA_PAGO
+                P46_ACTION
+                P46_CANTIDAD
+            ]
+        }
+        execution {
+            sequence: 60
+        }
+        advanced {
+            executionMappingIdentifier: 101275344590730043
+        }
+        serverSideCondition {
+            whenButtonPressed: @add
+        }
+    )
+
+    process delete-product (
+        name: Delete product
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    --
+                    IF manage_orders.product_exists( p_invent => :P46_INVENT_ID
+                                                   , p_divisa => TRIM(:P46_DIVISA_PAGO)
+                                                   ) > 0 
+                    THEN
+                    
+                        manage_orders.remove_product( p_invent => :P46_INVENT_ID
+                                                    , p_divisa => TRIM(:P46_DIVISA_PAGO)
+                                                    );
+                    END IF;
+                    --
+                    :P46_ACTION := 'DELETE';
+                    --
+                END;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 101274528688730045
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+    )
+
+    process edit-product (
+        name: Edit product
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_fraccion_usd NUMBER;
+                    v_fraccion_ves NUMBER;
+                BEGIN
+                    --
+                    CASE 
+                        WHEN :P46_DIVISA_FINAL != :P46_DIVISA_EDIT 
+                        THEN
+                            manage_orders.remove_product( p_invent => :P46_INVENT_ID
+                                                        , p_divisa => TRIM(:P46_DIVISA_EDIT)
+                                                        );
+                        ELSE 
+                            manage_orders.remove_product( p_invent => :P46_INVENT_ID
+                                                        , p_divisa => TRIM(:P46_DIVISA_PAGO)
+                                                        );
+                    END CASE;
+                    --
+                    manage_orders.add_product ( 
+                          p_invent      => :P46_INVENT_ID
+                        , p_cantidad    => TO_CHAR(:P46_CANTIDAD,'9999999999')
+                        , p_tipocliente => TO_NUMBER(:P46_TIPOS_CLIENTES, '9')
+                        , p_divisa      => TRIM(:P46_DIVISA_PAGO)
+                        , p_pcosto      => TO_NUMBER(:P46_INVENT_PCOSTO, '999G999G999G990D00')
+                        , p_punitario   => CASE WHEN (NVL(TO_NUMBER(:P46_PRECIO_FINAL, '999G999G999G999D00'), 0) != 0) 
+                                            THEN TO_NUMBER(:P46_PRECIO_FINAL, '999G999G999G999D00')
+                                            ELSE 0 -- NVL(:P46_PRECIO_FINAL, 0)
+                                           END 
+                        , p_pdualusd    => CASE :P46_DIVISA_PAGO
+                                            WHEN 'USD'
+                                                THEN TO_NUMBER(:P46_FRACCION_USD, '999G999G999G990D00')
+                                            WHEN 'USD-VES'
+                                                THEN TO_NUMBER(:P46_FRACCION_USD, '999G999G999G990D00')
+                                            ELSE NULL
+                                           END 
+                        , p_pdualves    => CASE :P46_DIVISA_PAGO
+                                            WHEN 'VES' 
+                                                THEN TO_NUMBER(:P46_FRACCION_VES, '999G999G999G990D00')
+                                            WHEN 'USD-VES'
+                                                THEN TO_NUMBER(:P46_FRACCION_VES, '999G999G999G990D00')
+                                            ELSE NULL
+                                           END
+                        , p_ganespvp    => :P46_GANANCIAESPVP
+                        );   
+                    -- 
+                    :P46_ACTION := 'EDIT';
+                END;
+                
+                
+                
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 101274179372730046
+        }
+        serverSideCondition {
+            whenButtonPressed: @edit
+        }
+    )
+
+    process inicializar-items (
+        name: Inicializar Items
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_fraccion_usd NUMBER;
+                    v_fraccion_ves NUMBER;
+                BEGIN
+                    --
+                    :P46_COUNT_SOLREPO := DRM_QPRODUCTO.Get_Count_SolRepo_Invent ( p_invent_id => :P46_INVENT_ID );
+                    :P46_COUNT_SOLREPO := CASE :P46_COUNT_SOLREPO
+                                            WHEN '0' THEN ''
+                                            ELSE '('||:P46_COUNT_SOLREPO||')'
+                                          END;
+                    MANAGE_ORDERS.Get_Items_Entrada_Producto(
+                         p_invent_id      => :P46_INVENT_ID
+                       , p_divisa_pago    => :P46_DIVISA_PAGO
+                       , p_tipos_clientes => :P46_TIPOS_CLIENTES
+                       , p_cantidad       => :P46_CANTIDAD
+                       , p_fraccion_usd   => v_fraccion_usd
+                       , p_fraccion_ves   => v_fraccion_ves 
+                       , p_cashea         => :P46_CASHEA 
+                    );   
+                    --
+                    IF MANAGE_ORDERS.Sede_Aplica_Cashea(:P46_SEDE_ID) THEN
+                        :P46_CASHEA := 'Y';
+                    ELSE
+                        :P46_CASHEA := 'N';
+                    END IF;
+                    --
+                    DRM_QPRODUCTO.Calcula_Precios (
+                        p_invent_id        => :P46_INVENT_ID        --  IN NUMBER
+                      , p_tipo_cliente     => :P46_TIPOS_CLIENTES   --  IN NUMBER
+                      , p_divisa_pago      => :P46_DIVISA_PAGO  --  IN OUT NUMBER
+                      , p_cantidad         => :P46_CANTIDAD         --  IN NUMBER
+                      , p_invent_prx       => :P46_INVENT_PRX       -- OUT NUMBER 
+                      , p_pvp_full_usd     => :P46_PVP_FULL_USD     -- OUT NUMBER  
+                      , p_pvp_full_ves     => :P46_PVP_FULL_VES     -- OUT NUMBER  
+                      , p_pvp_div_usd      => :P46_PVP_DIV_USD      -- OUT NUMBER  
+                      , p_subtotal         => :P46_SUBTOTAL         -- OUT NUMBER  
+                      , p_fraccion_usd     => :P46_FRACCION_USD     -- OUT NUMBER  
+                      , p_fraccion_ves     => :P46_FRACCION_VES     -- OUT NUMBER  
+                      , p_divisa_final     => :P46_DIVISA_FINAL     -- OUT VARCHAR2  
+                      , p_pctdsct_user     => :P46_PCTDSCT_USER     -- OUT NUMBER  
+                      , p_maximo_descuento => :P46_MAXIMO_DESCUENTO -- OUT NUMBER  
+                      , p_precio_final     => :P46_PRECIO_FINAL     -- OUT NUMBER  
+                      , p_product_state    => :P46_PRODUCT_STATE    -- OUT VARCHAR2  
+                      , p_otras_sedes      => :P46_OTRAS_SEDES      -- OUT VARCHAR2  
+                      , p_label_tipocli    => :P46_LABEL_TIPOCLI    -- OUT VARCHAR2  
+                      , p_cashea           => :P46_CASHEA           -- OUT VARCHAR2  
+                    );
+                    --
+                    :P46_FRACCION_USD := v_fraccion_usd;
+                    :P46_FRACCION_VES := COALESCE(v_fraccion_ves, :P46_FRACCION_VES, 0); 
+                /*    IF v_fraccion_ves != :P46_FRACCION_VES THEN
+                        :P46_FRACCION_VES := v_fraccion_ves;
+                    END IF;
+                    --
+                */    
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 100386206080004610
+        }
+    )
+
+    process initialize-form-venta-producto (
+        name: Initialize form Venta Producto
+        type: formInitialization
+        formRegion: @venta-producto
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 101264637718730104
+        }
+    )
+
+    branch (
+        name: Checkear Enseguida
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 42
+                clearCache: 42
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @add-y-check
+        }
+    )
+
+    branch (
+        name: Eliminar y Checkear Enseguida
+        execution {
+            sequence: 20
+        }
+        behavior {
+            target: {
+                page: 42
+                clearCache: 42
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+            type: expression
+            plsqlExpression: :SHOPPING_CART_ITEMS > 0
+        }
+    )
+
+    branch (
+        name: Editar y Checkear Enseguida
+        execution {
+            sequence: 30
+        }
+        behavior {
+            target: {
+                page: 42
+                clearCache: 42
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @edit
+            type: expression
+            plsqlExpression: :SHOPPING_CART_ITEMS > 0
+        }
+    )
+
+)
+

@@ -1,0 +1,1922 @@
+page 47 (
+    name: Quitar de la Cesta
+    alias: QUITAR-DE-LA-CESTA
+    title: Quitar de la Cesta
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 940
+        height: 780
+        maxWidth: 1000
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        fileUrls: #APP_FILES#JavaScript/solo-numeros.js
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            // Define el estilo de resaltado (verde)
+            var highlightStyleVerde = 'border: 3px solid green; color: green; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Azul)
+            var highlightStyleAzul = 'border: 3px solid blue; color: blue; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Rojo)
+            var highlightStyleRojo = 'border: 3px solid red; color: red; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Amarillo)
+            var highlightStyleAmarillo = 'border: 3px solid yellow; color: yellow; font-weight: bold; font-size: 1.2em; text-align: center;';
+            // Define el estilo de resaltado (Marrón)
+            var highlightStyleMarron = 'border: 3px solid brown; color: brown; font-weight: bold; font-size: 1.2em; text-align: center;';
+            // Define el estilo de resaltado (Purpura)
+            var highlightStylePurpura = 'border: 3px solid purple; color: purple; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Naranja)
+            var highlightStyleNaranja = 'border: 3px solid #b46415; color: #b46415; font-weight: bold; font-size: 1.1em; text-align: center;';
+            //
+            // Define el estilo de resaltado tenue (Azul Claro)
+            var highlightStyleAzulTenue = 'border: 2px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.05em; text-align: center;';
+            //
+            // Define el estilo de Observación Resaltado
+            var highlightStyleObs = 'border: 4px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.4em; text-align: left;';
+            //
+            
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleA = 'border: none; font-size: 1em; text-align: center;';
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleB = 'border: none; font-size: 0.9em; text-align: center;';
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleC = 'border: none; font-size: 0.8em; text-align: center;';
+            // Define el estilo normal (sin borde y con negrita)
+            var normalStyleD = 'border: none; font-size: 1em; text-align: center;';
+            //
+            
+            // Define los items que deseas controlar
+            //var item_PR1 = $('#P46_INVENT_PR1'); 
+            //var item_PR2 = $('#P46_INVENT_PR2'); 
+            //var item_PR3 = $('#P46_INVENT_PR3'); 
+            //
+            var item_FULL_USD = $('#P46_PVP_FULL_USD'); 
+            var item_FULL_VES = $('#P46_PVP_FULL_VES'); 
+            var item_DIV_USD = $('#P46_PVP_DIV_USD'); 
+            //
+            var item_CANTIDAD = $('#P46_CANTIDAD'); 
+            var item_SUBTOTAL = $('#P46_SUBTOTAL'); 
+            var item_FRACCION_VES = $('#P46_FRACCION_VES'); 
+            var item_FRACCION_USD = $('#P46_FRACCION_USD'); 
+            var item_PRECIO_FINAL = $('#P46_PRECIO_FINAL'); 
+            var item_PRODUCT_STATE = $('#P46_PRODUCT_STATE'); 
+            //
+            var item_OBSERVACION = $('#P46_OBSERVACION'); 
+            //
+            // Define los items a poner en solo lectura
+            
+            var readOnlyItems = [
+                  $('#P46_INVENT_PRX')  
+            //    , $('#P46_INVENT_PR1')  
+            //    , $('#P46_INVENT_PR2')  
+            //    , $('#P46_INVENT_PR3')  
+                , $('#P46_PVP_FULL_USD') 
+                , $('#P46_PVP_FULL_VES') 
+                , $('#P46_PVP_DIV_USD')  
+                , $('#P46_DIVISA_FINAL')  
+                , $('#P46_PRODUCT_STATE')  
+                , $('#P46_PRECIO_FINAL')  
+                , $('#P46_SUBTOTAL')  
+                , $('#P46_FRACCION_USD')  
+                , $('#P46_MAXIMO_DESCUENTO')  
+             //   , $('#P46_FRACCION_VES_2')  
+                , $('#P46_OTRAS_SEDES')  
+                , $('#P46_INVENT_ENVENTA')  
+                , $('#P46_INVENT_APARTADO')  
+                , $('#P46_INVENT_ENTRASLADO')  
+                , $('#P46_PCTDSCT_USER')  
+                , $('#P46_INVENT_CONSIGNADOS')  
+                
+            ];
+            readOnlyItems.forEach(function(item) {
+                    // Establecer como solo lectura
+                    item.prop('readonly', true);  
+                    // Opcionalmente, puedes añadir una clase CSS para indicar visualmente el solo lectura
+                    item.addClass('apex-item-readonly');
+            });
+            
+            //
+            // Obtener el valor seleccionado de aplica_gananciaespvp
+            var aplica_gananciaespvp = apex.item("P46_INVENT_APLICA_GANANCIAESPVP").getValue();
+            
+            // Ocultar todos inicialmente
+            //apex.item("P46_FRACCION_USD").hide();
+            //apex.item("P46_FRACCION_VES").hide();
+            
+            // Mostrar según la selección
+            if (aplica_gananciaespvp === 'S') {
+                apex.item("P46_GANANCIAESPVP").show();
+                apex.item("P46_INVENT_CONSIGNADOS").show();
+            } else {
+                apex.item("P46_GANANCIAESPVP").hide();
+                apex.item("P46_INVENT_CONSIGNADOS").hide();
+            }
+            
+            ```
+    }
+    css {
+        inline:
+            ```css
+            
+            
+            
+            ```
+    }
+    security {
+        authorizationScheme: @drm-rol-vendedor
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region detalles-divisa-pago (
+        name: Detalles Divisa Pago
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+                t-Form--slimPadding
+                t-Form--leftLabels
+            ]
+        }
+    )
+
+    region imagen-de-producto (
+        name: Imagen de Producto
+        title: Imagen de Producto
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            columnSpan: 4
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+            cssClasses: imgItem
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                begin
+                  if :P47_PRODUCTO_ID is not null then
+                    for c1 in (select nvl(dbms_lob.getlength(producto_image),0) A from drm_tproducto where producto_id = :P47_PRODUCTO_ID)
+                    loop
+                       if c1.A > 0 then
+                          return true;
+                       end if;
+                    end loop;
+                  end if;
+                  return false;
+                end;
+                ```
+        }
+    )
+
+    region venta-producto (
+        name: Venta Producto
+        title: <h2>Orden de Venta<h2/>
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT invent_id
+                     , invent_tproducto producto_id
+                     , (select producto_marca from drm_vproducto_descripcion where producto_id = invent_tproducto) invent_tproducto
+                     , invent_tsede sede_id
+                     , (select sede_sede from drm_tsede where sede_id = invent_tsede) invent_tsede
+                     , invent_pcosto
+                     , NVL(invent_enventa, 0) invent_enventa
+                     , NVL(invent_apartado, 0)  invent_apartado
+                     , NVL(invent_entraslado, 0) invent_entraslado
+                     , invent_existencia - (NVL(invent_enventa, 0) + NVL(invent_apartado, 0) + NVL(invent_entraslado, 0)) invent_existencia
+                     , NVL(invent_consignados, 0) invent_consignados
+                     , (select producto_image from drm_tproducto where producto_id = invent_tproducto) producto_image
+                     , (select producto_mimetype from drm_tproducto where producto_id = invent_tproducto) producto_mimetype
+                     , (select producto_filename from drm_tproducto where producto_id = invent_tproducto) producto_filename
+                     , NULL cantidad
+                     , invent_promocion
+                     , DECODE(NVL(invent_pr1, 0), 0, 0, 1) pr1_existe
+                     , DECODE(NVL(invent_pr2, 0), 0, 0, 1) pr2_existe
+                     , DECODE(NVL(invent_pr3, 0), 0, 0, 1) pr3_existe
+                     , created
+                     , created_by
+                     , updated
+                     , updated_by
+                     --
+                     , invent_aplica_gananciaespvp 
+                FROM drm_tinvent
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+                t-Form--slimPadding
+            ]
+        }
+        accessibility {
+            landmarkLabel: prueba
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P47_ACTION (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: regionBody
+        }
+    )
+
+    pageItem P47_CANTIDAD (
+        type: numberField
+        label {
+            label: Cantidad
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            column: 1
+            columnSpan: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999999990
+            width: 30
+        }
+        source {
+            formRegion: @venta-producto
+            column: CANTIDAD
+            dataType: varchar2
+        }
+    )
+
+    pageItem P47_CANTIDAD_AUX (
+        type: textField
+        label {
+            label: Cantidad Aux
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P47_CREATED (
+        type: hidden
+        layout {
+            sequence: 260
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: CREATED
+            dataType: date
+        }
+    )
+
+    pageItem P47_CREATED_BY (
+        type: hidden
+        layout {
+            sequence: 270
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P47_DIVISA_FINAL (
+        type: textField
+        label {
+            label: Divisa
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 20
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+            width: 30
+        }
+    )
+
+    pageItem P47_DIVISA_PAGO (
+        type: radioGroup
+        label {
+            label: Qué divisa se usará ?
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 'Pago en Bolívares (VES)' DISPLAY_VALUE 
+                     , 'VES'                     RETURN_VALUE 
+                  FROM DUAL 
+                UNION
+                SELECT 'Pago en Dólares (USD)' DISPLAY_VALUE 
+                    ,  'USD'                   RETURN_VALUE 
+                  FROM DUAL 
+                UNION
+                SELECT 'Pago Fraccionado (USD/VES)' DISPLAY_VALUE 
+                    ,  'USD-VES'                           RETURN_VALUE 
+                  FROM DUAL 
+                ORDER BY 1
+                ; 
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+        }
+        validation {
+            valueRequired: true
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                --NVL(:P47_INVENT_PR1, 0) + NVL(:P47_INVENT_PR2, 0) + NVL(:P47_INVENT_PR3, 0) > 0
+                NVL(:P47_INVENT_PRX, 0) > 0
+                ```
+        }
+    )
+
+    pageItem P47_FRACCION_USD (
+        type: numberField
+        label {
+            label: Nuevo SubTot/Porción (USD)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 90
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P47_FRACCION_VES (
+        type: numberField
+        label {
+            label: Nuevo SubTot/Porción (VES)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 100
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P47_FRACCION_VES_2 (
+        type: hidden
+        layout {
+            sequence: 110
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P47_GANANCIAESPVP (
+        type: selectList
+        label {
+            label: Ganancia es PVP
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:INVENTARIO REGULAR;N,CONSIGNADOS;S
+        }
+        layout {
+            sequence: 160
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P47_IMAGE (
+        type: displayImage
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @imagen-de-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--slimPadding
+            ]
+        }
+        advanced {
+            customAttributes: Style="background: #006bdc;"
+        }
+        source {
+            formRegion: @venta-producto
+            column: PRODUCTO_IMAGE
+            dataType: blob
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                /*
+                select p.producto_id, p.producto_producto, 
+                dbms_lob.getlength(p.producto_image) document
+                from  drm_tproducto p
+                */
+                SELECT  producto_mimetype from drm_tproducto 
+                WHERE producto_id = :P47_PRODUCTO_ID AND producto_mimetype like 'image%'
+                ```
+        }
+    )
+
+    pageItem P47_INVENT_APARTADO (
+        type: numberField
+        label {
+            label: Bloq.:  Apartado
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 120
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnAttributes: Style='red':
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_APARTADO
+            dataType: number
+        }
+    )
+
+    pageItem P47_INVENT_APLICA_GANANCIAESPVP (
+        type: hidden
+        layout {
+            sequence: 220
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_APLICA_GANANCIAESPVP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P47_INVENT_CONSIGNADOS (
+        type: numberField
+        label {
+            label: Consignados
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 150
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_CONSIGNADOS
+            dataType: number
+        }
+    )
+
+    pageItem P47_INVENT_ENTRASLADO (
+        type: numberField
+        label {
+            label: Bloq.: En Traslado
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 140
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnAttributes: Style='red':
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_ENTRASLADO
+            dataType: number
+        }
+    )
+
+    pageItem P47_INVENT_ENVENTA (
+        type: numberField
+        label {
+            label: Bloq.: En Venta
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 110
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnAttributes: Style='red':
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999999990
+            width: 30
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_ENVENTA
+            dataType: number
+        }
+    )
+
+    pageItem P47_INVENT_EXISTENCIA (
+        type: displayOnly
+        label {
+            label: Exist Disponible
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_EXISTENCIA
+            dataType: number
+        }
+    )
+
+    pageItem P47_INVENT_ID (
+        type: hidden
+        layout {
+            sequence: 210
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P47_INVENT_PCOSTO (
+        type: hidden
+        layout {
+            sequence: 240
+            region: @venta-producto
+            slot: regionBody
+        }
+        appearance {
+            formatMask: 999G999G999G990D00
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_PCOSTO
+            dataType: number
+        }
+    )
+
+    pageItem P47_INVENT_PROMOCION (
+        type: hidden
+        layout {
+            sequence: 200
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_PROMOCION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P47_INVENT_PRX (
+        type: numberField
+        label {
+            label: Cliente Normal
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            columnSpan: 6
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P47_INVENT_TPRODUCTO (
+        type: displayOnly
+        label {
+            label: Producto
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tproducto-producto-producto
+        }
+        layout {
+            sequence: 50
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_TPRODUCTO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P47_INVENT_TSEDE (
+        type: displayOnly
+        label {
+            label: Sede
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tsede-sede-por-rol
+        }
+        layout {
+            sequence: 40
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @venta-producto
+            column: INVENT_TSEDE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P47_LABEL_TIPOCLI (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 310
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P47_MAXIMO_DESCUENTO (
+        type: numberField
+        label {
+            label: Monto Mín con Dscto
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 130
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P47_OBSERVACION (
+        type: displayOnly
+        label {
+            label: Observación
+            alignment: left
+        }
+        layout {
+            sequence: 190
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            columnSpan: 10
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P47_OTRAS_SEDES (
+        type: textField
+        label {
+            label: Existencia Otras Sedes
+            alignment: left
+        }
+        layout {
+            sequence: 170
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+        }
+    )
+
+    pageItem P47_PCTDSCT_USER (
+        type: numberField
+        label {
+            label: Máx % Dscto
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            columnSpan: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P47_PCTDSCT_USER_VES (
+        type: hidden
+        layout {
+            sequence: 300
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P47_PR1_EXISTE (
+        type: hidden
+        layout {
+            sequence: 250
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PR1_EXISTE
+            dataType: number
+        }
+    )
+
+    pageItem P47_PR2_EXISTE (
+        type: hidden
+        layout {
+            sequence: 260
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PR2_EXISTE
+            dataType: number
+        }
+    )
+
+    pageItem P47_PR3_EXISTE (
+        type: hidden
+        layout {
+            sequence: 270
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PR3_EXISTE
+            dataType: number
+        }
+    )
+
+    pageItem P47_PRECIO_FINAL (
+        type: numberField
+        label {
+            label: Precio Unitario
+            alignment: left
+        }
+        layout {
+            sequence: 200
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P47_PRODUCTO_FILENAME (
+        type: hidden
+        layout {
+            sequence: 240
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PRODUCTO_FILENAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P47_PRODUCTO_ID (
+        type: displayOnly
+        label {
+            label: ID Producto
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @venta-producto
+            column: PRODUCTO_ID
+            dataType: number
+        }
+    )
+
+    pageItem P47_PRODUCTO_ID_LOAD (
+        type: hidden
+        layout {
+            sequence: 320
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    pageItem P47_PRODUCTO_IMAGE (
+        type: hidden
+        layout {
+            sequence: 220
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PRODUCTO_IMAGE
+            dataType: blob
+        }
+    )
+
+    pageItem P47_PRODUCTO_MIMETYPE (
+        type: hidden
+        layout {
+            sequence: 230
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: PRODUCTO_MIMETYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P47_PRODUCT_STATE (
+        type: textField
+        label {
+            label: Unidades en Orden
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P47_PVP_DIV_USD (
+        type: numberField
+        label {
+            label: PVP Divisa USD ($)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 40
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P47_PVP_FULL_USD (
+        type: numberField
+        label {
+            label: PVP Full USD / Hablador ($)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 30
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            columnSpan: 5
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P47_PVP_FULL_VES (
+        type: numberField
+        label {
+            label: PVP Full VES (Bolívares)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 50
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P47_SEDE_ID (
+        type: hidden
+        layout {
+            sequence: 210
+            region: @venta-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: SEDE_ID
+            dataType: number
+        }
+    )
+
+    pageItem P47_SHOPPING_CART_ITEMS (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: regionBody
+        }
+    )
+
+    pageItem P47_SUBTOTAL (
+        type: numberField
+        label {
+            label: Subtotal
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 80
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P47_TIPOS_CLIENTES (
+        type: radioGroup
+        label {
+            label: Tipo de Cliente
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 'Cliente Normal' Display_Value, 1 Return_Value FROM dual
+                 WHERE :P47_PR1_EXISTE = 1
+                UNION
+                SELECT 'Cliente Mayorista' Display_Value, 2 Return_Value FROM dual 
+                 WHERE drm_qsysapp.is_super_administrator(:APP_USER)
+                   AND :P47_PR2_EXISTE = 1
+                UNION
+                SELECT 'Cliente Especial/Promoción' Display_Value, 3 Return_Value FROM dual 
+                 WHERE :P47_INVENT_PROMOCION = 'S'
+                   AND :P47_PR3_EXISTE = 1
+                 /* WHERE (   drm_qsysapp.is_super_administrator(:APP_USER) 
+                        OR drm_qsysapp.is_sede_administrator(:APP_USER)
+                        OR drm_qsysapp.is_sub_gerente(:APP_USER)
+                        OR (drm_qsysapp.is_vendedor(:APP_USER) AND :P47_INVENT_PROMOCION = 'S')
+                       ) */
+                ORDER BY 2
+                
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 170
+            region: @venta-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+    )
+
+    pageItem P47_UPDATED (
+        type: hidden
+        layout {
+            sequence: 280
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: UPDATED
+            dataType: date
+        }
+    )
+
+    pageItem P47_UPDATED_BY (
+        type: hidden
+        layout {
+            sequence: 290
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+        source {
+            formRegion: @venta-producto
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P47_URL (
+        type: hidden
+        layout {
+            sequence: 250
+            region: @detalles-divisa-pago
+            slot: regionBody
+        }
+    )
+
+    button aplicar-dscto (
+        buttonName: Aplicar_Dscto
+        label: Aplicar Dscto
+        layout {
+            sequence: 140
+            region: @detalles-divisa-pago
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--tiny
+                t-Button--primary
+                t-Button--stretch
+                t-Button--padTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: itemIsNotNullAndNotZero
+            item: P47_PCTDSCT_USER
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button delete (
+        buttonName: Delete
+        label: Eliminar de la Orden
+        layout {
+            sequence: 70
+            region: @buttons
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--iconLeft
+            ]
+            icon: fa-cart-arrow-up
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                manage_orders.product_exists(p_invent => :P47_INVENT_ID
+                                           , p_divisa => :P47_DIVISA_PAGO) > 0
+                ```
+        }
+    )
+
+    button ir-invent (
+        buttonName: IR_INVENT
+        label: Ir al Inventario
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 18
+                items: {
+                    P18_INVENT_ID: &P47_INVENT_ID.
+                }
+                clearCache: 18
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    dynamicAction actualizar-label (
+        name: Actualizar Label
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P47_LABEL_TIPOCLI
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Cambia el label del ítem P18_PC1
+                    var nuevolabel = apex.item("P47_LABEL_TIPOCLI").getValue();
+                    $("label[for='P47_INVENT_PRX']").text(nuevolabel);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambia-color (
+        name: Cambia Color
+        execution {
+            sequence: 110
+        }
+        when {
+            event: focusin
+            selectionType: items
+            items: P47_FRACCION_VES
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Obtén el valor del item principal
+                    //var item_FRACCION_VES = $v('P47_FRACCION_VES'); 
+                    //$s("P47_DIVISA_FINAL", $v("P47_DIVISA_PAGO"));
+                    //
+                    //item_FRACCION_USD.value("");
+                    //apex.item('P47_FRACCION_USD').setValue('');
+                    
+                    // Obtener el valor seleccionado de aplica_gananciaespvp
+                    var itemFormaDivisa = apex.item("P47_DIVISA_PAGO").getValue();
+                    
+                    // Reset de estilos de los items a manejar en esta accion dinamica
+                    //
+                    item_FRACCION_VES.attr('style', normalStyleA);
+                    //
+                    // Aplica el estilo de resaltado según el valor del item principal
+                    if (itemFormaDivisa === 'VES') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleNaranja);
+                        //
+                        //$('#P47_FRACCION_USD').prop('readonly', true);  
+                        //
+                    } else if (itemFormaDivisa === 'USD') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleVerde);
+                        //
+                        //$('#P47_FRACCION_USD').prop('readonly', true);  
+                        //
+                    } else if (itemFormaDivisa === 'USD-VES') {
+                        //
+                        item_FRACCION_VES.attr('style', highlightStyleAzul);
+                        //
+                        //$('#P47_FRACCION_USD').prop('readonly', true);  
+                        //
+                    }
+                    //
+                    
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction inicia-botones (
+        name: Inicia Botones
+        execution {
+            sequence: 140
+        }
+        when {
+            event: ready
+        }
+    )
+
+    dynamicAction limpiar-observacion (
+        name: Limpiar Observacion
+        execution {
+            sequence: 90
+        }
+        when {
+            event: apexbeforepagesubmit
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P47_OBSERVACION
+        }
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P47_OBSERVACION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction todo-read-onky (
+        name: Todo Read Onky
+        execution {
+            sequence: 150
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @venta-producto
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Define el estilo de resaltado (verde)
+                    var highlightStyleVerde = 'border: 3px solid green; color: green; font-weight: bold; font-size: 1.1em; text-align: center;';
+                    // Define el estilo de resaltado (Azul)
+                    var highlightStyleAzul = 'border: 3px solid blue; color: blue; font-weight: bold; font-size: 1.1em; text-align: center;';
+                    // Define el estilo de resaltado (Rojo)
+                    var highlightStyleRojo = 'border: 3px solid red; color: red; font-weight: bold; font-size: 1.1em; text-align: center;';
+                    // Define el estilo de resaltado (Amarillo)
+                    var highlightStyleAmarillo = 'border: 3px solid yellow; color: yellow; font-weight: bold; font-size: 1.2em; text-align: center;';
+                    // Define el estilo de resaltado (Marrón)
+                    var highlightStyleMarron = 'border: 3px solid brown; color: brown; font-weight: bold; font-size: 1.2em; text-align: center;';
+                    // Define el estilo de resaltado (Purpura)
+                    var highlightStylePurpura = 'border: 3px solid purple; color: purple; font-weight: bold; font-size: 1.1em; text-align: center;';
+                    // Define el estilo de resaltado (Naranja)
+                    var highlightStyleNaranja = 'border: 3px solid #b46415; color: #b46415; font-weight: bold; font-size: 1.1em; text-align: center;';
+                    //
+                    // Define el estilo de resaltado tenue (Azul Claro)
+                    var highlightStyleAzulTenue = 'border: 2px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.05em; text-align: center;';
+                    //
+                    // Define el estilo de Observación Resaltado
+                    var highlightStyleObs = 'border: 4px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.4em; text-align: left;';
+                    //
+                    
+                    // Define el estilo normal (sin borde y con negrita)
+                    var normalStyleA = 'border: none; font-size: 1em; text-align: center;';
+                    // Define el estilo normal (sin borde y con negrita)
+                    var normalStyleB = 'border: none; font-size: 0.9em; text-align: center;';
+                    // Define el estilo normal (sin borde y con negrita)
+                    var normalStyleC = 'border: none; font-size: 0.8em; text-align: center;';
+                    // Define el estilo normal (sin borde y con negrita)
+                    var normalStyleD = 'border: none; font-size: 1em; text-align: center;';
+                    //
+                    
+                    // Define los items que deseas controlar
+                    //var item_PR1 = $('#P46_INVENT_PR1'); 
+                    //var item_PR2 = $('#P46_INVENT_PR2'); 
+                    //var item_PR3 = $('#P46_INVENT_PR3'); 
+                    //
+                    var item_FULL_USD = $('#P46_PVP_FULL_USD'); 
+                    var item_FULL_VES = $('#P46_PVP_FULL_VES'); 
+                    var item_DIV_USD = $('#P46_PVP_DIV_USD'); 
+                    //
+                    var item_CANTIDAD = $('#P46_CANTIDAD'); 
+                    var item_SUBTOTAL = $('#P46_SUBTOTAL'); 
+                    var item_FRACCION_VES = $('#P46_FRACCION_VES'); 
+                    var item_FRACCION_USD = $('#P46_FRACCION_USD'); 
+                    var item_PRECIO_FINAL = $('#P46_PRECIO_FINAL'); 
+                    var item_PRODUCT_STATE = $('#P46_PRODUCT_STATE'); 
+                    //
+                    var item_OBSERVACION = $('#P46_OBSERVACION'); 
+                    //
+                    // Define los items a poner en solo lectura
+                    
+                    var readOnlyItems = [
+                          $('#P46_INVENT_PRX')  
+                    //    , $('#P46_INVENT_PR1')  
+                    //    , $('#P46_INVENT_PR2')  
+                    //    , $('#P46_INVENT_PR3')  
+                        , $('#P46_PVP_FULL_USD') 
+                        , $('#P46_PVP_FULL_VES') 
+                        , $('#P46_PVP_DIV_USD')  
+                        , $('#P46_DIVISA_FINAL')  
+                        , $('#P46_PRODUCT_STATE')  
+                        , $('#P46_PRECIO_FINAL')  
+                        , $('#P46_SUBTOTAL')  
+                        , $('#P46_FRACCION_USD')  
+                        , $('#P46_MAXIMO_DESCUENTO')  
+                     //   , $('#P46_FRACCION_VES_2')  
+                        , $('#P46_OTRAS_SEDES')  
+                        , $('#P46_INVENT_ENVENTA')  
+                        , $('#P46_INVENT_APARTADO')  
+                        , $('#P46_INVENT_ENTRASLADO')  
+                        , $('#P46_PCTDSCT_USER')  
+                        , $('#P46_INVENT_CONSIGNADOS')  
+                        
+                    ];
+                    readOnlyItems.forEach(function(item) {
+                            // Establecer como solo lectura
+                            item.prop('readonly', true);  
+                            // Opcionalmente, puedes añadir una clase CSS para indicar visualmente el solo lectura
+                            item.addClass('apex-item-readonly');
+                    });
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process calculate-shopping-cart-items (
+        name: Calculate Shopping Cart Items
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    :P47_SHOPPING_CART_ITEMS := manage_orders.get_quantity;
+                    :SHOPPING_CART_ITEMS := manage_orders.get_quantity;
+                END;
+                ```
+        }
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 106978186053838789
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            itemsToReturn: [
+                P47_SHOPPING_CART_ITEMS
+                P47_INVENT_ID
+                P47_DIVISA_PAGO
+                P47_ACTION
+                P47_CANTIDAD
+            ]
+        }
+        execution {
+            sequence: 60
+        }
+        advanced {
+            executionMappingIdentifier: 106978551506838789
+        }
+    )
+
+    process delete-product (
+        name: Delete product
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    --
+                    IF manage_orders.product_exists( p_invent => :P47_INVENT_ID
+                                                   , p_divisa => TRIM(:P47_DIVISA_PAGO)
+                                                   ) > 0 
+                    THEN
+                    
+                        manage_orders.remove_product( p_invent => :P47_INVENT_ID
+                                                    , p_divisa => TRIM(:P47_DIVISA_PAGO)
+                                                    );
+                    END IF;
+                    --
+                    :P47_ACTION := 'DELETE';
+                    --
+                END;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 106977757694838788
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+    )
+
+    process edit-product (
+        name: Edit product
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_fraccion_usd NUMBER;
+                    v_fraccion_ves NUMBER;
+                BEGIN
+                    IF manage_orders.product_exists( p_invent => :P47_INVENT_ID
+                                                   , p_divisa => TRIM(:P47_DIVISA_PAGO)
+                                                   ) > 0 THEN
+                        manage_orders.remove_product( p_invent => :P47_INVENT_ID
+                                                    , p_divisa => TRIM(:P47_DIVISA_PAGO)
+                                                    );
+                        --
+                        CASE
+                            WHEN :P47_DIVISA_PAGO = 'USD-VES'
+                                THEN
+                                v_fraccion_usd := TO_NUMBER(:P47_FRACCION_USD, '999G999G999D99');
+                                v_fraccion_ves := TO_NUMBER(:P47_FRACCION_VES, '999G999G999D99');
+                            WHEN :P47_DIVISA_PAGO = 'USD'
+                                THEN
+                                v_fraccion_usd := TO_NUMBER(:P47_SUBTOTAL, '999G999G999D99');
+                            WHEN :P47_DIVISA_PAGO = 'VES'
+                                THEN
+                                v_fraccion_ves := TO_NUMBER(:P47_FRACCION_VES, '999G999G999D99');
+                        END CASE;            
+                        -- 
+                        manage_orders.add_product ( p_invent      => :P47_INVENT_ID
+                                                  , p_cantidad    => TO_CHAR(:P47_CANTIDAD)
+                                                  , p_tipocliente => :P47_TIPOS_CLIENTES
+                                                  , p_divisa      => TRIM(:P47_DIVISA_PAGO)
+                                                  , p_pcosto      => :P47_INVENT_PCOSTO
+                                                  , p_punitario   => :P47_PRECIO_FINAL
+                                                  , p_pdualusd    => v_fraccion_usd
+                                                  , p_pdualves    => v_fraccion_ves
+                                                  , p_ganespvp    => :P47_GANANCIAESPVP
+                                                  );
+                        --                     
+                    END IF;
+                    :P47_ACTION := 'EDIT';
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 106977475133838787
+        }
+    )
+
+    process inicializar-items (
+        name: Inicializar Items
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    --
+                    :P47_INVENT_ENVENTA := :P47_CANTIDAD_AUX;
+                    --
+                    :P47_TIPOS_CLIENTES := 1;
+                    --
+                    -- :P47_DIVISA_PAGO := COALESCE(:P47_DIVISA_PAGO, 'VES');
+                    --
+                    :P47_CANTIDAD := trim(:P47_CANTIDAD_AUX);
+                    --:P47_CANTIDAD := 1;
+                    :P47_INVENT_PRX := NULL;
+                    :P47_PVP_FULL_USD := NULL;
+                    :P47_PVP_FULL_VES := NULL;
+                    :P47_PVP_DIV_USD := NULL;
+                    :P47_SUBTOTAL := NULL;
+                    :P47_FRACCION_USD := NULL;
+                    :P47_FRACCION_VES := NULL;
+                    :P47_DIVISA_FINAL := '';
+                    :P47_PCTDSCT_USER := NULL;
+                    :P47_MAXIMO_DESCUENTO := NULL;
+                    :P47_PRECIO_FINAL := NULL;
+                    :P47_PRODUCT_STATE := '';
+                    :P47_OTRAS_SEDES := '';
+                    :P47_LABEL_TIPOCLI := '';
+                    --
+                    DRM_QPRODUCTO.Calcula_Precios (
+                        p_invent_id        => :P47_INVENT_ID -- IN NUMBER
+                      , p_tipo_cliente     => :P47_TIPOS_CLIENTES --  IN NUMBER
+                      , p_divisa_pago      => :P47_DIVISA_PAGO --  IN OUT NUMBER
+                      , p_cantidad         => :P47_CANTIDAD --  IN NUMBER
+                      , p_invent_prx       => :P47_INVENT_PRX -- OUT NUMBER 
+                      , p_pvp_full_usd     => :P47_PVP_FULL_USD -- OUT NUMBER  
+                      , p_pvp_full_ves     => :P47_PVP_FULL_VES -- OUT NUMBER  
+                      , p_pvp_div_usd      => :P47_PVP_DIV_USD -- OUT NUMBER  
+                      , p_subtotal         => :P47_SUBTOTAL -- OUT NUMBER  
+                      , p_fraccion_usd     => :P47_FRACCION_USD -- OUT NUMBER  
+                      , p_fraccion_ves     => :P47_FRACCION_VES -- OUT NUMBER  
+                      , p_divisa_final     => :P47_DIVISA_FINAL -- OUT VARCHAR2  
+                      , p_pctdsct_user     => :P47_PCTDSCT_USER -- OUT NUMBER  
+                      , p_maximo_descuento => :P47_MAXIMO_DESCUENTO --OUT NUMBER  
+                      , p_precio_final     => :P47_PRECIO_FINAL -- OUT NUMBER  
+                      , p_product_state    => :P47_PRODUCT_STATE -- OUT VARCHAR2  
+                      , p_otras_sedes      => :P47_OTRAS_SEDES -- OUT VARCHAR2  
+                      , p_label_tipocli    => :P47_LABEL_TIPOCLI -- OUT VARCHAR2  
+                    );
+                    --
+                    NULL;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 106976626344838771
+        }
+    )
+
+    process initialize-form-venta-producto (
+        name: Initialize form Venta Producto
+        type: formInitialization
+        formRegion: @venta-producto
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 106955120688838680
+        }
+    )
+
+    branch (
+        name: Ir a Cesta
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 42
+                clearCache: 42
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+    )
+
+)
+

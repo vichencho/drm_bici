@@ -1,0 +1,30 @@
+appItem BR (
+)
+
+appItem FECHA_FORMAT (
+)
+
+appItem G_NOTIF_NO_VISTAS (
+    security {
+        sessionStateProtection: unrestricted
+    }
+)
+
+appItem SEDE_USUARIO (
+)
+
+appItem SEDE_USUARIO_NUM (
+)
+
+appItem SHOPPING_CART_ICON (
+)
+
+appItem SHOPPING_CART_ITEMS (
+)
+
+appItem TASA_BCV (
+)
+
+appItem TASA_PARALELA (
+)
+

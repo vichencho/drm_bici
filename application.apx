@@ -1,0 +1,109 @@
+app DRM_BICI (
+    name: dosruedas bici
+    version: Release 0.9
+    genAI {
+        service: @DOSRM
+    }
+    logo {
+        type: imageAndText
+        imageUrl: #APP_FILES#app-105-logo.png
+        text: Dos Ruedas BICI
+    }
+    navigation {
+        homeUrl: {
+            page: 1
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @/side-navigation-menu
+        templateOptions: [
+            #DEFAULT#
+            js-defaultCollapsed
+            js-navCollapsed--hidden
+            t-TreeNav--classic
+        ]
+        list: @navigation-menu
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @/navigation-bar
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+        globalPage: 0
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DD/MM/RRRR
+        dateTime: DD/MM/RRRR HH24:MI
+        timestamp: DD/MM/RRRR HH24:MI:SS.FF2
+        timestampTimeZone: DS
+    }
+    javaScript {
+        fileUrls: [
+            #APP_FILES#JavaScript/solo-numeros.js
+            #APP_FILES#JavaScript/JS_Estilo_Notif_Bell#MIN#.js
+        ]
+    }
+    css {
+        fileUrls: [
+            #APP_FILES#Estilos/Estilo_Fila_TotalGen_IR.css
+            #APP_FILES#Estilos/Estilo_Notif_Bell#MIN#.css
+        ]
+    }
+    authentication {
+        scheme: @drm-custom-authentication
+        publicUser: APEX_PUBLIC_USER
+    }
+    security {
+        runtimeApiUsage: modifyThisApp
+    }
+    sessionStateProtection {
+        checksumSalt: 9A121541FD3A6B96E3C53FB5BF7C2A24767FAFAFF3D306467E75E286D1945420
+    }
+    sessionManagement {
+        maxSessionLength: 43200
+        maxSessionIdleTime: 21600
+    }
+    globalization {
+        primaryLanguage: es-ve
+        autoTimeZone: true
+    }
+    progressiveWebApp {
+        installable: true
+        enablePushNotifications: true
+        pushNotificationsCredentials: @App_105_Push_Notifications_Credentials
+        contactEmail: vichencho@gmail.com
+    }
+    errorHandling {
+        errorHandlingFunctionName: DRM_QSYSAPP.handle_apex_error
+    }
+    runtime {
+        allowFeedback: true
+    }
+
+    substitution APP_NAME (
+        value {
+            staticValue: DRM
+        }
+    )
+
+    appSetting FEEDBACK_ATTACHMENTS_YN (
+        value {
+            staticValue: Y
+            onUpgradeKeepValue: true
+        }
+        validation {
+            validValues: Y, N
+        }
+        config {
+            buildOption: @feature-feedback
+        }
+    )
+
+)
+

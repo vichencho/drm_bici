@@ -1,0 +1,29 @@
+plugin downChart (
+    name: Down Chart
+    staticId: DOWN_CHART
+    type: region
+    source {
+        plsqlCode:
+            ```plsql
+            procedure render (
+                p_plugin in            apex_plugin.t_plugin,
+                p_region in            apex_plugin.t_region,
+                p_param  in            apex_plugin.t_region_render_param,
+                p_result in out nocopy apex_plugin.t_region_render_result 
+            ) as
+            begin
+                /* Print static text to screen */
+                sys.htp.header(1,'Build with love using APEX!');
+                /* think always about security and use escaping or sanitizing features */
+                sys.htp.p(apex_escape.html('<script>alert("This plug-in has no problem with XSS :-)");</script>'));
+            end;
+            ```
+    }
+    callbacks {
+        renderProcedureName: render
+    }
+    information {
+        version: 1.0
+    }
+)
+

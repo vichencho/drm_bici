@@ -1,0 +1,345 @@
+page 15 (
+    name: Parametros de Empresa
+    alias: PARAMETROS-EMPRESAS
+    title: Parametros de Empresa
+    pageGroup: @administration
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+            t-Dialog--noPadding
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @administration-rights
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    help {
+        helpText:
+            ```html
+            <p>To find data enter a search term into the search dialog, or click on the column headings to limit the records returned.</p>
+            
+            <p>You can perform numerous functions by clicking the <strong>Actions</strong> button. This includes selecting the columns that are displayed / hidden and their display sequence, plus numerous data and format functions.  You can also define additional views of the data using the chart, group by, and pivot options.</p>
+            
+            <p>If you want to save your customizations select report, or click download to unload the data. Enter you email address and time frame under subscription to be sent the data on a regular basis.<p>
+            
+            <p>For additional information click Help at the bottom of the Actions menu.</p> 
+            
+            <p>Click the <strong>Reset</strong> button to reset the interactive report back to the default settings.</p>
+            ```
+    }
+
+    region tparamempresa (
+        name: Tparamempresa
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select PARAMEMPRESA_ID
+                     , PARAMEMPRESA_TEMPRESA
+                     , PARAMEMPRESA_PARAMEMPRESA
+                     , PARAMEMPRESA_CODIGO
+                     , PARAMEMPRESA_DESCRIPCION
+                     , CASE 
+                        WHEN PARAMEMPRESA_TIPODATO = 'NUMBER' THEN TO_CHAR(PARAMEMPRESA_NUMBER, '999G999G990D00')
+                        WHEN PARAMEMPRESA_TIPODATO = 'CHAR' THEN PARAMEMPRESA_CHAR
+                        WHEN PARAMEMPRESA_TIPODATO = 'DATE' THEN TO_CHAR(PARAMEMPRESA_DATE, 'DD/MM/YYYY')
+                       END CASE PARAMEMPRESA_DATO
+                     , PARAMEMPRESA_ACTIVO
+                  from DRM_TPARAMEMPRESA
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 16
+                items: {
+                    P16_PARAMEMPRESA_ID: \#PARAMEMPRESA_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+            savePublicReport: true
+        }
+        advanced {
+            savedReportMappingIdentifier: 42397857733772362
+        }
+
+        column PARAMEMPRESA_ACTIVO (
+            type: plainText
+            heading {
+                heading: Activo (Sí/No)
+                alignment: center
+            }
+            layout {
+                sequence: 33
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column PARAMEMPRESA_CODIGO (
+            type: plainText
+            heading {
+                heading: Código
+            }
+            layout {
+                sequence: 13
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column PARAMEMPRESA_DATO (
+            type: plainText
+            heading {
+                heading: Valor
+                alignment: center
+            }
+            layout {
+                sequence: 43
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column PARAMEMPRESA_DESCRIPCION (
+            type: plainText
+            heading {
+                heading: Descripción del Parámetro
+                alignment: center
+            }
+            layout {
+                sequence: 23
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column PARAMEMPRESA_ID (
+            type: hidden
+            heading {
+                heading: Paramempresa ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column PARAMEMPRESA_PARAMEMPRESA (
+            type: plainText
+            heading {
+                heading: Parámetro
+                alignment: center
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column PARAMEMPRESA_TEMPRESA (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Empresa
+                alignment: center
+            }
+            lov {
+                lov: @drm-tempresa-empresa-empresa
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+            security {
+                authorizationScheme: @drm-rol-developer
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Parametros Empresas
+        }
+
+        savedReport 426142 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn PARAMEMPRESA_ACTIVO (
+                sequence: 6
+            )
+
+            displayColumn PARAMEMPRESA_CODIGO (
+                sequence: 3
+            )
+
+            displayColumn PARAMEMPRESA_DATO (
+                sequence: 4
+            )
+
+            displayColumn PARAMEMPRESA_DESCRIPCION (
+                sequence: 5
+            )
+
+            displayColumn PARAMEMPRESA_PARAMEMPRESA (
+                sequence: 2
+            )
+
+            displayColumn PARAMEMPRESA_TEMPRESA (
+                sequence: 1
+            )
+
+            sort (
+                column: PARAMEMPRESA_PARAMEMPRESA
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: PARAMEMPRESA_TEMPRESA
+                sort {
+                    sequence: 2
+                }
+            )
+
+            filter ir-condition (
+                column: PARAMEMPRESA_CODIGO
+                operator: in
+                value: DCTGE,DCTVE
+                advanced {
+                    enabled: false
+                }
+            )
+
+            filter ir-condition-2 (
+                column: PARAMEMPRESA_CODIGO
+                operator: in
+                value: TDBCV,TDPAR
+                advanced {
+                    enabled: false
+                }
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @tparamempresa
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 16
+                clearCache: 16
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @tparamempresa
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @tparamempresa
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

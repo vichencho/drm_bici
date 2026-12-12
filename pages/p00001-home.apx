@@ -1,0 +1,149 @@
+page 1 (
+    name: Home
+    alias: HOME
+    title: dosruedas
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            
+            /* Ocultar el elemento de información de la versión/release */
+            .t-Footer {
+                display: none !important;
+            }
+            
+            /* 1. Centra el Contenido Principal y asegura que use la altura máxima disponible */
+            .t-Body-content {
+                display: flex;
+                justify-content: center; /* Centrado horizontal */
+                align-items: center;     /* Centrado vertical */
+                /* Mantenemos el min-height para asegurar el centrado en pantallas grandes */
+                min-height: calc(100vh - 80px); 
+                padding: 0; /* Eliminamos padding para que la tarjeta use todo el espacio */
+            }
+            
+            /* 2. Estilo de la "Tarjeta" Flotante (Contenedor Principal) */
+            .home-card-container {
+                background-color: #FFFFFF; /* Fondo blanco (la tarjeta) */
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+                padding: 40px;
+                max-width: 600px;
+                text-align: center;
+            
+                /* LA MODIFICACIÓN CLAVE: Fuerza la altura mínima de la tarjeta */
+                /* Restamos un poco más para evitar que la sombra se corte */
+                min-height: calc(100vh - 320px); 
+                width: 100%; /* Asegura que ocupe todo el ancho disponible dentro del máximo */
+                display: flex; /* Usamos flexbox para centrar el contenido DENTRO de la tarjeta */
+                flex-direction: column;
+                justify-content: center; /* Centra el contenido verticalmente DENTRO de la tarjeta */
+                align-items: center;     /* Centra el contenido horizontalmente DENTRO de la tarjeta */
+            }
+            
+            /* 3. Estilo del Logo */
+            .logo-home {
+                max-width: 150px;
+                height: auto;
+                margin-bottom: 20px;
+            }
+            
+            /* 4. Estilo de Títulos y Subtítulos */
+            .welcome-title {
+                color: #1a1a1a;
+                font-size: 2.2em;
+                font-weight: 600;
+                margin-top: 0;
+            }
+            
+            .subtitle {
+                color: #6c757d;
+                font-size: 1.1em;
+                margin-bottom: 30px;
+            }
+            
+            /* 5. Estilo del Aviso Importante */
+            .notice-box {
+                background-color: #ffc107;
+                border: none;
+                color: #343a40;
+                padding: 10px 20px;
+                border-radius: 8px;
+                font-size: 0.95em;
+                font-weight: bold;
+                margin-top: 20px;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region bienvenido (
+        name: Bienvenido
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="home-card-container">
+                    <img src="#APP_FILES#imagenes/Logo_DRM_BICI.jfif" alt="Logo de Dos Ruedas Margarita" class="logo-home">
+                    <h1 class="welcome-title">Bienvenido al Sistema de Gestión Dos Ruedas Margarita</h1>
+                    <h1 class="welcome-title">BICI</h1>
+                    <p class="subtitle">Acceso exclusivo para personal autorizado de Dos Ruedas Margarita Bici C. A.</p>
+                    
+                    <div class="notice-box">
+                      <p><strong>Sistema en Etapa de Pruebas</strong></p>
+                    </div>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                i-h640
+                t-Region--removeHeader js-removeLandmark
+                t-Region--stacked
+                t-Region--hiddenOverflow
+                margin-bottom-lg
+            ]
+        }
+    )
+
+    branch (
+        name: Cambiar Password
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        behavior {
+            target: {
+                page: 20020
+            }
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                SELECT 1
+                  FROM drm_tusuario
+                 WHERE UPPER(usuario_usuario) = UPPER(:APP_USER)
+                   AND usuario_passchangeable = 'S'
+                   AND usuario_debecambiarpass = 'S'
+                ```
+        }
+    )
+
+)
+

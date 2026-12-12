@@ -1,0 +1,1082 @@
+page 61 (
+    name: Accion Traslado
+    alias: ACCION-TRASLADO
+    title: Accion Traslado
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 1040
+        height: 800
+        maxWidth: 1300
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region accion-traslado (
+        name: Accion Traslado
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT traslado_id
+                     , tinvent_env_id
+                     , invent_env_id
+                     , tinvent_rec_id
+                     , traslado_cantidad
+                     , usuario_solicita
+                     , UPPER(usuario_usuario_sol) usuario_usuario_sol
+                     , usuario_envia
+                     , usuario_recibe
+                     , fecha_solicitado
+                     , fecha_enviado
+                     , fecha_recibido
+                     , observacion_solicitud
+                     , observacion_enviado
+                     , observacion_recibido
+                     , producto
+                     , existencia_env
+                     , sede_solicita
+                     , invent_rec_id
+                     , existencia_rec
+                     , sede_envia
+                     , estatus
+                     , DECODE(accion, 'Ver', 'Atrás', accion) accion
+                     , created
+                     , created_by
+                     , updated
+                     , updated_by
+                  FROM drm_vtraslado
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+    )
+
+    region region-envio (
+        name: Region Envio
+        type: staticContent
+        layout {
+            sequence: 140
+            parentRegion: @accion-traslado
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region region-recepcion (
+        name: Region Recepcion
+        type: staticContent
+        layout {
+            sequence: 150
+            parentRegion: @accion-traslado
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region region-solicitud (
+        name: Region Solicitud
+        type: staticContent
+        layout {
+            sequence: 130
+            parentRegion: @accion-traslado
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P61_ACCION_1 (
+        type: hidden
+        layout {
+            sequence: 190
+            region: @accion-traslado
+            slot: regionBody
+        }
+        source {
+            formRegion: @accion-traslado
+            column: ACCION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_CREATED (
+        type: displayOnly
+        label {
+            label: Created
+            alignment: left
+        }
+        layout {
+            sequence: 220
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: CREATED
+            dataType: timestamp
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    pageItem P61_CREATED_BY (
+        type: displayOnly
+        label {
+            label: Created By
+            alignment: left
+        }
+        layout {
+            sequence: 230
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: CREATED_BY
+            dataType: varchar2
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    pageItem P61_ESTATUS_1 (
+        type: displayOnly
+        label {
+            label: Estatus
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+            columnSpan: 6
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: ESTATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_EXISTENCIA_ENV (
+        type: displayOnly
+        label {
+            label: Existencia Sede Envia
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: EXISTENCIA_ENV
+            dataType: number
+        }
+    )
+
+    pageItem P61_EXISTENCIA_REC (
+        type: displayOnly
+        label {
+            label: Existencia Sede Recibe
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: EXISTENCIA_REC
+            dataType: number
+        }
+    )
+
+    pageItem P61_FECHA_ENVIADO (
+        type: displayOnly
+        label {
+            label: Fecha Enviado
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @region-envio
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: FECHA_ENVIADO
+            dataType: timestamp
+        }
+    )
+
+    pageItem P61_FECHA_RECIBIDO (
+        type: displayOnly
+        label {
+            label: Fecha Recibido
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @region-recepcion
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: FECHA_RECIBIDO
+            dataType: timestamp
+        }
+    )
+
+    pageItem P61_FECHA_SOLICITADO (
+        type: displayOnly
+        label {
+            label: Fecha Solicitado
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @region-solicitud
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD/MM/YYYY HH:MI:SS
+        }
+        source {
+            formRegion: @accion-traslado
+            column: FECHA_SOLICITADO
+            dataType: timestamp
+        }
+    )
+
+    pageItem P61_INVENT_ENV_ID (
+        type: hidden
+        layout {
+            sequence: 160
+            region: @accion-traslado
+            slot: regionBody
+        }
+        source {
+            formRegion: @accion-traslado
+            column: INVENT_ENV_ID
+            dataType: number
+        }
+    )
+
+    pageItem P61_INVENT_REC_ID (
+        type: hidden
+        layout {
+            sequence: 170
+            region: @accion-traslado
+            slot: regionBody
+        }
+        source {
+            formRegion: @accion-traslado
+            column: INVENT_REC_ID
+            dataType: number
+        }
+    )
+
+    pageItem P61_OBSERVACION_ENVIADO (
+        type: textField
+        label {
+            label: Observacion Enviado
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @region-envio
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @accion-traslado
+            column: OBSERVACION_ENVIADO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_OBSERVACION_RECIBIDO (
+        type: textField
+        label {
+            label: Observacion Recibido
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @region-recepcion
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @accion-traslado
+            column: OBSERVACION_RECIBIDO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_OBSERVACION_SOLICITUD (
+        type: displayOnly
+        label {
+            label: Observacion Solicitud
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @region-solicitud
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: OBSERVACION_SOLICITUD
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_PRODUCTO (
+        type: displayOnly
+        label {
+            label: Producto
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: PRODUCTO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_SEDE_ENVIA (
+        type: displayOnly
+        label {
+            label: Sede Envia
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: SEDE_ENVIA
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_SEDE_SOLICITA (
+        type: displayOnly
+        label {
+            label: Sede Solicita
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: SEDE_SOLICITA
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_TINVENT_ENV_ID (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @accion-traslado
+            slot: regionBody
+        }
+        source {
+            formRegion: @accion-traslado
+            column: TINVENT_ENV_ID
+            dataType: number
+        }
+    )
+
+    pageItem P61_TINVENT_REC_ID (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @accion-traslado
+            slot: regionBody
+        }
+        source {
+            formRegion: @accion-traslado
+            column: TINVENT_REC_ID
+            dataType: number
+        }
+    )
+
+    pageItem P61_TRASLADO_CANTIDAD (
+        type: displayOnly
+        label {
+            label: Cantidad Traslado
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: TRASLADO_CANTIDAD
+            dataType: number
+        }
+    )
+
+    pageItem P61_TRASLADO_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @accion-traslado
+            slot: regionBody
+        }
+        source {
+            formRegion: @accion-traslado
+            column: TRASLADO_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P61_TRASLADO_ID_IN (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @accion-traslado
+            slot: regionBody
+        }
+    )
+
+    pageItem P61_UPDATED (
+        type: displayOnly
+        label {
+            label: Updated
+            alignment: left
+        }
+        layout {
+            sequence: 240
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: UPDATED
+            dataType: timestamp
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    pageItem P61_UPDATED_BY (
+        type: displayOnly
+        label {
+            label: Updated By
+            alignment: left
+        }
+        layout {
+            sequence: 250
+            region: @accion-traslado
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    pageItem P61_USUARIO_ENVIA (
+        type: displayOnly
+        label {
+            label: Usuario Envia
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @region-envio
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: USUARIO_ENVIA
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_USUARIO_RECIBE (
+        type: displayOnly
+        label {
+            label: Usuario Recibe
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @region-recepcion
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: USUARIO_RECIBE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_USUARIO_SOLICITA (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @region-solicitud
+            slot: regionBody
+        }
+        source {
+            formRegion: @accion-traslado
+            column: USUARIO_SOLICITA
+            dataType: varchar2
+        }
+    )
+
+    pageItem P61_USUARIO_USUARIO_SOL (
+        type: displayOnly
+        label {
+            label: Usuario Solicitó
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @region-solicitud
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @accion-traslado
+            column: USUARIO_USUARIO_SOL
+            dataType: varchar2
+        }
+    )
+
+    button eliminar (
+        buttonName: Eliminar
+        label: Eliminar
+        layout {
+            sequence: 210
+            region: @accion-traslado
+            slot: regionBody
+            startNewRow: false
+            column: 9
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--danger
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                BEGIN
+                    IF :P61_FECHA_ENVIADO IS NULL AND UPPER(:P61_USUARIO_USUARIO_SOL) = UPPER(:APP_USER) THEN
+                        RETURN TRUE;
+                    ELSE
+                        RETURN FALSE;
+                    END IF;
+                END;
+                ```
+        }
+    )
+
+    button procesar (
+        buttonName: Procesar
+        label: &P61_ACCION_1.
+        layout {
+            sequence: 200
+            region: @accion-traslado
+            slot: regionBody
+            startNewRow: false
+            column: 7
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--gapLeft
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction enfoca-observacion-enviado (
+        name: Enfoca Observacion Enviado
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @accion-traslado
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P61_OBSERVACION_ENVIADO
+        }
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P61_OBSERVACION_ENVIADO
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction enfoca-observacion-envio (
+        name: Enfoca Observacion Envio
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @region-envio
+        }
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P61_OBSERVACION_ENVIADO
+            }
+            execution {
+                sequence: 10
+            }
+            clientSideCondition {
+                type: item=value
+                item: P61_ESTATUS_1
+                value: Esperando Envío
+            }
+        )
+
+    )
+
+    dynamicAction enfoca-observacion-recibe (
+        name: Enfoca Observacion Recibe
+        execution {
+            sequence: 30
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @region-envio
+        }
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P61_OBSERVACION_RECIBIDO
+            }
+            execution {
+                sequence: 10
+            }
+            clientSideCondition {
+                type: item=value
+                item: P61_ESTATUS_1
+                value: En Tránsito
+            }
+        )
+
+    )
+
+    process eliminar-traslado-solicitado (
+        name: Eliminar Traslado Solicitado
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    DELETE drm_ttraslado
+                    WHERE traslado_id = :P61_TRASLADO_ID
+                      AND traslado_fecha_env IS NULL
+                      AND traslado_fecha_rec IS NULL
+                    ;
+                EXCEPTION
+                    WHEN OTHERS THEN
+                    NULL;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Solicitud Eliminada...
+        }
+        error {
+            errorMessage: Ha ocurrido un error!
+        }
+        advanced {
+            executionMappingIdentifier: 93588315679163005
+        }
+        serverSideCondition {
+            whenButtonPressed: @eliminar
+            type: itemIsNull
+            item: P61_FECHA_ENVIADO
+        }
+    )
+
+    process initialize-form-accion-traslado (
+        name: Initialize form Accion Traslado
+        type: formInitialization
+        formRegion: @accion-traslado
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 66207375870667103
+        }
+    )
+
+    process procesa-paso (
+        name: Procesa Paso
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    v_existencia_actual NUMBER;
+                    v_estado_traslado VARCHAR2(50);
+                BEGIN
+                    
+                    -- Validar estado del traslado
+                    SELECT CASE 
+                               WHEN traslado_fecha_rec IS NOT NULL THEN 'COMPLETADO'
+                               WHEN traslado_fecha_env IS NOT NULL THEN 'EN_TRANSITO'
+                               ELSE 'PENDIENTE'
+                           END
+                      INTO v_estado_traslado
+                      FROM drm_ttraslado
+                     WHERE traslado_id = :P61_TRASLADO_ID;
+                    
+                    IF UPPER(:P61_ACCION_1) = 'ENVIAR' THEN
+                        
+                        -- Validar que esté en estado pendiente
+                        IF v_estado_traslado != 'PENDIENTE' THEN
+                            apex_error.add_error(
+                                p_message => 'Este traslado ya fue enviado anteriormente.',
+                                p_display_location => apex_error.c_inline_in_notification
+                            );
+                            RETURN;
+                        END IF;
+                        
+                        -- Validar cantidad positiva
+                        IF :P61_TRASLADO_CANTIDAD <= 0 THEN
+                            apex_error.add_error(
+                                p_message => 'La cantidad debe ser mayor a cero.',
+                                p_display_location => apex_error.c_inline_in_notification
+                            );
+                            RETURN;
+                        END IF;
+                        
+                        -- Validar existencia
+                        SELECT invent_existencia
+                          INTO v_existencia_actual
+                          FROM drm_tinvent
+                         WHERE invent_id = :P61_INVENT_ENV_ID;
+                        
+                        IF v_existencia_actual < :P61_TRASLADO_CANTIDAD THEN
+                            apex_error.add_error(
+                                p_message => 'Existencia insuficiente. ' ||
+                                            'Disponible: ' || v_existencia_actual || 
+                                            ', Solicitado: ' || :P61_TRASLADO_CANTIDAD,
+                                p_display_location => apex_error.c_inline_in_notification
+                            );
+                            RETURN;
+                        END IF;
+                        
+                        -- Bloquear existencia agregando unidades a inventario en traslado
+                        UPDATE drm_tinvent
+                           SET invent_entraslado = NVL(invent_entraslado, 0) + :P61_TRASLADO_CANTIDAD
+                         WHERE invent_id = :P61_INVENT_ENV_ID;
+                        
+                        -- Registrar envío
+                        UPDATE drm_ttraslado
+                           SET traslado_fecha_env = LOCALTIMESTAMP,
+                               traslado_tusuario_env = DRM_QSYSAPP.get_usuario_id(:APP_USER),
+                               traslado_observacion_env = :P61_OBSERVACION_ENVIADO
+                         WHERE traslado_id = :P61_TRASLADO_ID;
+                        
+                        COMMIT;
+                        
+                        apex_application.g_print_success_message := 
+                            'Traslado enviado. ' || :P61_TRASLADO_CANTIDAD || ' unidades en tránsito. ' ||
+                            'Nueva existencia: ' || (v_existencia_actual - :P61_TRASLADO_CANTIDAD);
+                        
+                    ELSIF UPPER(:P61_ACCION_1) = 'RECIBIR' THEN
+                        
+                        -- Validar que esté en tránsito
+                        IF v_estado_traslado != 'EN_TRANSITO' THEN
+                            apex_error.add_error(
+                                p_message => 'Este traslado debe ser enviado antes de recibirse.',
+                                p_display_location => apex_error.c_inline_in_notification
+                            );
+                            RETURN;
+                        END IF;
+                        
+                        -- Sumar al inventario destino
+                        UPDATE drm_tinvent
+                           SET invent_existencia = invent_existencia + :P61_TRASLADO_CANTIDAD
+                         WHERE invent_id = :P61_INVENT_REC_ID;
+                        
+                        -- Desbloquear existencia disminuyendo unidades en traslado y existencia en inventario origen
+                        UPDATE drm_tinvent
+                           SET invent_entraslado = DECODE(NVL(invent_entraslado, 0) - :P61_TRASLADO_CANTIDAD, 0, NULL, NVL(invent_entraslado, 0) - :P61_TRASLADO_CANTIDAD)
+                             , invent_existencia = invent_existencia - :P61_TRASLADO_CANTIDAD
+                         WHERE invent_id = :P61_INVENT_ENV_ID;
+                        
+                        -- Registrar recepción
+                        UPDATE drm_ttraslado
+                           SET traslado_fecha_rec = LOCALTIMESTAMP,
+                               traslado_tusuario_rec = DRM_QSYSAPP.get_usuario_id(:APP_USER),
+                               traslado_observacion_rec = :P61_OBSERVACION_RECIBIDO
+                         WHERE traslado_id = :P61_TRASLADO_ID;
+                        
+                        COMMIT;
+                        
+                        apex_application.g_print_success_message := 
+                            'Traslado recibido. Agregadas ' || :P61_TRASLADO_CANTIDAD || ' unidades al inventario destino.';
+                        
+                    END IF;
+                    
+                EXCEPTION
+                    WHEN NO_DATA_FOUND THEN
+                        ROLLBACK;
+                        apex_error.add_error(
+                            p_message => 'Registro no encontrado.',
+                            p_display_location => apex_error.c_inline_in_notification
+                        );
+                    WHEN OTHERS THEN
+                        ROLLBACK;
+                        apex_error.add_error(
+                            p_message => 'Error: ' || SQLERRM,
+                            p_display_location => apex_error.c_inline_in_notification
+                        );
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 66210963306667139
+        }
+        serverSideCondition {
+            whenButtonPressed: @procesar
+            type: item!=value
+            item: P61_ACCION_1
+            value: Ver
+        }
+    )
+
+    branch (
+        name: Hacia Traslados
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 60
+                request: 60
+            }
+        }
+    )
+
+)
+

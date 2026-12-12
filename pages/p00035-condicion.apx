@@ -1,0 +1,434 @@
+page 35 (
+    name: Condicion
+    alias: CONDICION
+    title: Condicion
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region condicion (
+        name: Condicion
+        type: form
+        source {
+            location: localDatabase
+            tableName: DRM_TCONDICION
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P35_CONDICION_CONDICION (
+        type: selectList
+        label {
+            label: Tipo Condicion
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Extra;1,Normal;0,Imperfeccion Leve;-1,Imperfeccion Moderada;-2,Imperfeccion Considerable;-3
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @condicion
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @condicion
+            column: CONDICION_CONDICION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P35_CONDICION_DESCRIPCION (
+        type: textarea
+        label {
+            label: Características Tipo Condición
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @condicion
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 2000
+        }
+        source {
+            formRegion: @condicion
+            column: CONDICION_DESCRIPCION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P35_CONDICION_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @condicion
+            slot: regionBody
+        }
+        source {
+            formRegion: @condicion
+            column: CONDICION_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P35_CONDICION_NIVEL (
+        type: selectList
+        label {
+            label: Nivel
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:1;1,0;0,-1;-1,-2;-2,-3;-3
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @condicion
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @condicion
+            column: CONDICION_NIVEL
+            dataType: number
+        }
+    )
+
+    pageItem P35_CREATED (
+        type: displayOnly
+        label {
+            label: Created
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @condicion
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @condicion
+            column: CREATED
+            dataType: timestampWithLocalTimeZone
+        }
+    )
+
+    pageItem P35_CREATED_BY (
+        type: displayOnly
+        label {
+            label: Created By
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @condicion
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @condicion
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P35_UPDATED (
+        type: displayOnly
+        label {
+            label: Updated
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @condicion
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @condicion
+            column: UPDATED
+            dataType: timestampWithLocalTimeZone
+        }
+    )
+
+    pageItem P35_UPDATED_BY (
+        type: displayOnly
+        label {
+            label: Updated By
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @condicion
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @condicion
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P35_CONDICION_ID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P35_CONDICION_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P35_CONDICION_ID
+        }
+    )
+
+    validation p35-created-must-be-timestamp (
+        name: P35_CREATED must be timestamp
+        execution {
+            sequence: 40
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P35_CREATED
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P35_CREATED
+        }
+    )
+
+    validation p35-updated-must-be-timestamp (
+        name: P35_UPDATED must be timestamp
+        execution {
+            sequence: 60
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P35_UPDATED
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P35_UPDATED
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 105598258439043150
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-condicion (
+        name: Initialize form Condicion
+        type: formInitialization
+        formRegion: @condicion
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 105597487685043152
+        }
+    )
+
+    process process-form-condicion (
+        name: Process form Condicion
+        type: formAutoRowProcessing
+        formRegion: @condicion
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 105597897926043151
+        }
+    )
+
+)
+

@@ -1,0 +1,241 @@
+page 880 (
+    name: Productos Vendidos
+    alias: PRODUCTOS-VENDIDOS
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 900
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @drm-rol-superadmin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region productos-vendidos (
+        name: Productos Vendidos
+        title: &P880_TITULO_VENTANA
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT producto_producto            
+                     , SUM(cantidad) Vendidos
+                     , SUM((NVL(subtotal_usd, 0) + NVL(equivalencia_usd, 0)) - (cantidad * precio_costo)) Ganancia
+                  FROM drm_vorden_invent_detalle id
+                 WHERE orden_fecha BETWEEN TO_DATE(:P880_FECHA, 'DD/MM/YYYY') AND TO_DATE(:P880_FECHA, 'DD/MM/YYYY') + 0.99999
+                   AND sede_id = DECODE(:P880_SEDE, 999, sede_id, :P880_SEDE)
+                GROUP BY producto_producto
+                ```
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        download {
+            formats: [
+                csv
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 92013264223725224
+        }
+
+        column GANANCIA (
+            type: plainText
+            heading {
+                heading: Ganancia
+                alignment: center
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column PRODUCTO_PRODUCTO (
+            type: plainText
+            heading {
+                heading: Producto
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column VENDIDOS (
+            type: plainText
+            heading {
+                heading: Vendidos
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        page {
+            size: a4
+            units: millimeters
+            width: 297
+            height: 210
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 934680 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100000
+            }
+
+            displayColumn GANANCIA (
+                sequence: 3
+            )
+
+            displayColumn PRODUCTO_PRODUCTO (
+                sequence: 2
+            )
+
+            displayColumn VENDIDOS (
+                sequence: 1
+            )
+
+            aggregate (
+                column: GANANCIA
+            )
+
+            aggregate (
+                column: VENDIDOS
+            )
+
+            aggregate (
+                column: MONTO_CONTADO
+            )
+
+            aggregate (
+                column: MONTO_PENDIENTE
+            )
+
+        )
+
+    )
+
+    pageItem P880_FECHA (
+        type: hidden
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+    )
+
+    pageItem P880_SEDE (
+        type: selectList
+        label {
+            label: Sede
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tsede-sede-sede
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P880_TITULO_VENTANA (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+        }
+    )
+
+    computation p880-titulo-ventana (
+        itemName: P880_TITULO_VENTANA
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        computation {
+            type: expression
+            plsqlExpression: 'Productos Vendidos  el '||:P880_FECHA||' (Reducido)'
+        }
+    )
+
+)
+

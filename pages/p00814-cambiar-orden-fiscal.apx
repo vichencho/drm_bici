@@ -1,0 +1,395 @@
+page 814 (
+    name: Cambiar Orden Fiscal
+    alias: CAMBIAR-ORDEN-FISCAL
+    title: Cambiar Orden Fiscal
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region cambiar-orden-fiscal (
+        name: Cambiar Orden Fiscal
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select orden_id,
+                       orden_tclasemov,
+                        --(select usuario_usuario from drm_tusuario where usuario_id = orden_tusuario) usuario_usuario,
+                       orden_tusuario,
+                       orden_fecha,
+                       order_observacion,
+                       orden_tcliente,
+                       orden_tsede,
+                       orden_status,
+                       orden_fiscal
+                  from drm_torden
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P814_ORDEN_FECHA (
+        type: datePicker
+        label {
+            label: Fecha
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @cambiar-orden-fiscal
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @cambiar-orden-fiscal
+            column: ORDEN_FECHA
+            dataType: timestamp
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P814_ORDEN_FISCAL (
+        type: selectList
+        label {
+            label: Orden Fiscal
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Si;S,No;N
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @cambiar-orden-fiscal
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @cambiar-orden-fiscal
+            column: ORDEN_FISCAL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P814_ORDEN_ID (
+        type: displayOnly
+        label {
+            label: Orden
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @cambiar-orden-fiscal
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @cambiar-orden-fiscal
+            column: ORDEN_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P814_ORDEN_STATUS (
+        type: hidden
+        layout {
+            sequence: 90
+            region: @cambiar-orden-fiscal
+            slot: regionBody
+        }
+        source {
+            formRegion: @cambiar-orden-fiscal
+            column: ORDEN_STATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P814_ORDEN_TCLASEMOV (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @cambiar-orden-fiscal
+            slot: regionBody
+        }
+        source {
+            formRegion: @cambiar-orden-fiscal
+            column: ORDEN_TCLASEMOV
+            dataType: number
+        }
+    )
+
+    pageItem P814_ORDEN_TCLIENTE (
+        type: hidden
+        layout {
+            sequence: 70
+            region: @cambiar-orden-fiscal
+            slot: regionBody
+        }
+        source {
+            formRegion: @cambiar-orden-fiscal
+            column: ORDEN_TCLIENTE
+            dataType: number
+        }
+    )
+
+    pageItem P814_ORDEN_TSEDE (
+        type: hidden
+        layout {
+            sequence: 80
+            region: @cambiar-orden-fiscal
+            slot: regionBody
+        }
+        source {
+            formRegion: @cambiar-orden-fiscal
+            column: ORDEN_TSEDE
+            dataType: number
+        }
+    )
+
+    pageItem P814_ORDEN_TUSUARIO (
+        type: selectList
+        label {
+            label: Usuario
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT usuario_usuario
+                     , usuario_id
+                  FROM drm_tusuario
+                 WHERE usuario_id = :P814_ORDEN_TUSUARIO 
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 50
+            region: @cambiar-orden-fiscal
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @cambiar-orden-fiscal
+            column: ORDEN_TUSUARIO
+            dataType: number
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P814_ORDER_OBSERVACION (
+        type: textField
+        label {
+            label: Observacion
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @cambiar-orden-fiscal
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 200
+        }
+        source {
+            formRegion: @cambiar-orden-fiscal
+            column: ORDER_OBSERVACION
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P814_ORDEN_ID
+        }
+    )
+
+    validation p814-orden-fecha-must-be-timestamp (
+        name: P814_ORDEN_FECHA must be timestamp
+        execution {
+            sequence: 30
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P814_ORDEN_FECHA
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P814_ORDEN_FECHA
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 74018996023244241
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-cambiar-orden-fiscal (
+        name: Initialize form Cambiar Orden Fiscal
+        type: formInitialization
+        formRegion: @cambiar-orden-fiscal
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 74018188549244239
+        }
+    )
+
+    process process-form-cambiar-orden-fiscal (
+        name: Process form Cambiar Orden Fiscal
+        type: formAutoRowProcessing
+        formRegion: @cambiar-orden-fiscal
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 74018509520244240
+        }
+    )
+
+)
+

@@ -1,0 +1,846 @@
+page 8 (
+    name: Roles y Usuarios
+    alias: ROLES-Y-USUARIOS
+    title: Roles y Usuarios
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @tusuarioes
+            slot: subRegions
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: [
+                #DEFAULT#
+                t-ButtonRegion--noPadding
+                t-ButtonRegion--noUI
+            ]
+        }
+    )
+
+    region trol (
+        name: Trol
+        title: Roles y Usuarios
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT rol_id
+                     , rol_rol
+                     , (select sede_sede from drm_tsede where sede_id = rol_tsede) rol_tsede
+                     , rol_activo
+                     , created
+                     , created_by
+                     , updated
+                     , updated_by
+                  FROM drm_trol
+                  WHERE rol_id <> 1
+                UNION
+                SELECT rol_id
+                     , rol_rol
+                     , (select sede_sede from drm_tsede where sede_id = rol_tsede) rol_tsede
+                     , rol_activo
+                     , created
+                     , created_by
+                     , updated
+                     , updated_by
+                  FROM drm_trol
+                  WHERE rol_id = 1
+                    AND UPPER(:APP_USER) = 'VICHENCHO'
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            show: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                pdf
+                excel
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 42283070070770282
+        }
+
+        savedReport 422835 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @ROL_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @ROL_ROL
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @ROL_ACTIVO
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @CREATED
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED_BY
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @ROL_TSEDE
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 0
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: hidden
+            layout {
+                sequence: 10
+            }
+            source {
+                type: none
+            }
+        )
+
+        column CREATED (
+            type: hidden
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: CREATED
+                dataType: date
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+        )
+
+        column ROL_ACTIVO (
+            type: selectList
+            heading {
+                heading: Activo (S/N)
+                alignment: center
+            }
+            lov {
+                type: sharedComponent
+                lov: @drm-activo-lov
+            }
+            layout {
+                sequence: 60
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ROL_ACTIVO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column ROL_ID (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: ROL_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ROL_ROL (
+            type: displayOnly
+            heading {
+                heading: Rol (Responsabilidad)
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: ROL_ROL
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column ROL_TSEDE (
+            type: displayOnly
+            heading {
+                heading: Sede
+            }
+            lov {
+                type: sharedComponent
+                lov: @drm-tsede-sede-sede
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: ROL_TSEDE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column UPDATED (
+            type: hidden
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: UPDATED
+                dataType: date
+            }
+        )
+
+        column UPDATED_BY (
+            type: hidden
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: UPDATED_BY
+                dataType: varchar2
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: DRM_TROL
+        }
+    )
+
+    region tusuarioes (
+        name: Tusuarioes
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            tableName: DRM_TUSUARIO
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        masterDetail {
+            masterRegion: @trol
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                pdf
+                excel
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 42293997126770439
+        }
+
+        savedReport 422944 (
+            visibility: primary
+            view {
+                default: grid
+                rowsPerPage: 10
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @USUARIO_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_TROL
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_USUARIO
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_PASSWORD
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_SALT
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_PASSFECEXP
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_NOMBRE
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_TELEFONO
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_MIMETYPE
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_FILENAME
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_CHARSET
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_LASTUPDATE
+                layout {
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @USUARIO_ACTIVO
+                layout {
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @CREATED
+                layout {
+                    sequence: 15
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    sequence: 16
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED
+                layout {
+                    sequence: 17
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED_BY
+                layout {
+                    sequence: 18
+                }
+            )
+
+        )
+
+        column CREATED (
+            type: hidden
+            layout {
+                sequence: 170
+            }
+            source {
+                databaseColumn: CREATED
+                dataType: date
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            layout {
+                sequence: 180
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+        )
+
+        column UPDATED (
+            type: hidden
+            layout {
+                sequence: 190
+            }
+            source {
+                databaseColumn: UPDATED
+                dataType: date
+            }
+        )
+
+        column UPDATED_BY (
+            type: hidden
+            layout {
+                sequence: 200
+            }
+            source {
+                databaseColumn: UPDATED_BY
+                dataType: varchar2
+            }
+        )
+
+        column USUARIO_ACTIVO (
+            type: selectList
+            heading {
+                heading: Activo  (S/N)
+                alignment: center
+            }
+            lov {
+                type: sharedComponent
+                lov: @drm-activo-lov
+            }
+            layout {
+                sequence: 110
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: USUARIO_ACTIVO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column USUARIO_CHARSET (
+            type: hidden
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: USUARIO_CHARSET
+                dataType: varchar2
+            }
+        )
+
+        column USUARIO_FILENAME (
+            type: hidden
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: USUARIO_FILENAME
+                dataType: varchar2
+            }
+        )
+
+        column USUARIO_ID (
+            type: hidden
+            heading {
+                heading: Usuario ID
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: USUARIO_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column USUARIO_LASTUPDATE (
+            type: hidden
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: USUARIO_LASTUPDATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column USUARIO_MIMETYPE (
+            type: hidden
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: USUARIO_MIMETYPE
+                dataType: varchar2
+            }
+        )
+
+        column USUARIO_NOMBRE (
+            type: textField
+            heading {
+                heading: Nombres
+                alignment: center
+            }
+            settings {
+                textCase: upper
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                maxLength: 140
+            }
+            source {
+                databaseColumn: USUARIO_NOMBRE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column USUARIO_PASSFECEXP (
+            type: datePicker
+            heading {
+                heading: Fecha Expiracción del Password
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: center
+            }
+            source {
+                databaseColumn: USUARIO_PASSFECEXP
+                dataType: date
+            }
+        )
+
+        column USUARIO_PASSWORD (
+            type: password
+            heading {
+                heading: Password
+                alignment: center
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 128
+            }
+            source {
+                databaseColumn: USUARIO_PASSWORD
+                dataType: varchar2
+            }
+        )
+
+        column USUARIO_SALT (
+            type: hidden
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: USUARIO_SALT
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column USUARIO_TELEFONO (
+            type: textField
+            heading {
+                heading: Teléfono
+                alignment: center
+            }
+            layout {
+                sequence: 100
+            }
+            validation {
+                maxLength: 40
+            }
+            source {
+                databaseColumn: USUARIO_TELEFONO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column USUARIO_TROL (
+            type: hidden
+            heading {
+                heading: Usuario Trol
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: USUARIO_TROL
+                dataType: number
+            }
+            masterDetail {
+                masterColumn: @ROL_ID
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column USUARIO_USUARIO (
+            type: textField
+            heading {
+                heading: Usuario
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                maxLength: 120
+            }
+            source {
+                databaseColumn: USUARIO_USUARIO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: DRM_TUSUARIO
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Guardar
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    process trol-save-interactive-grid-data (
+        name: Trol - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @trol
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 36703626970140128
+        }
+    )
+
+)
+

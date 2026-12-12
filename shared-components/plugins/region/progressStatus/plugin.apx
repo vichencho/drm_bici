@@ -1,0 +1,129 @@
+plugin progressStatus (
+    name: progress-status
+    staticId: GLASGOW-PROGRESS-STATUS
+    type: region
+    component {
+        standardAttributes: regionSourceSupportsDifferentDataSources
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            function render(
+              p_region              in apex_plugin.t_region,
+              p_plugin              in apex_plugin.t_plugin,
+              p_is_printer_friendly in boolean) return apex_plugin.t_region_render_result is
+            
+             begin
+             DECLARE
+                l_app     NUMBER := v ('APP_ID');
+                l_session NUMBER := v ('APP_SESSION');
+            
+                query_result          apex_plugin_util.t_column_value_list;
+            
+                -- get the custon attributes to style the region
+                onBackgroundColor VARCHAR(100) := nvl(p_region.attribute_01, '#008000');
+                onTextColor VARCHAR(100) := nvl(p_region.attribute_02, 'white');
+                offBackgroundColor VARCHAR(100) := nvl(p_region.attribute_03, '#C0C0C0');
+                offTextColor VARCHAR(100) := nvl(p_region.attribute_04, 'black');
+                animationEffect VARCHAR(100) := nvl(p_region.attribute_05, 'shakeX');
+               
+                ---------------------------------------------------------
+                -- Helper function to get URL
+                -- Page - page in this app
+                ---------------------------------------------------------
+                FUNCTION get_url(page VARCHAR) RETURN VARCHAR IS
+                BEGIN
+                    return APEX_UTIL.PREPARE_URL(
+                    p_url => 'f?p=' || l_app || ':'||page||':'||l_session||'::NO::',
+                    p_checksum_type => 'SESSION');
+                END;
+            
+            begin
+            
+              query_result := apex_plugin_util.get_data (
+                p_sql_statement      => p_region.source,
+                p_min_columns        => 1,
+                p_max_columns        => 20,
+                p_component_name     => p_region.name); 
+            
+            HTP.p ('<div class="wizard"');
+            HTP.p ('</br></br></br>');
+            
+            HTP.p ('<div class="arrow-steps clearfix"">');
+            
+            HTP.p ('<style>');
+            HTP.p ('.arrow-steps .stepDone {background-color:'||onBackgroundColor||'}');
+            HTP.p ('.arrow-steps .stepDone:before {border-left: 17px solid '||onBackgroundColor||';}');
+            HTP.p ('.arrow-steps .stepDone:after {border-left: 17px solid '||onBackgroundColor||';}');
+            HTP.p ('.arrow-steps .stepDone:before {border-left: 17px solid #fff;}');
+            
+            HTP.p ('.arrow-steps .step {background-color:'||offBackgroundColor||'}');
+            HTP.p ('.arrow-steps .step:before {border-left: 17px solid '||offBackgroundColor||';}');
+            HTP.p ('.arrow-steps .step:after {border-left: 17px solid '||offBackgroundColor||';}');
+            HTP.p ('.arrow-steps .step:before {border-left: 17px solid #fff;}');
+            
+            HTP.p ('.animate-element {animation: '||animationEffect||';display: inline-block;margin: 0 0.5rem;animation-duration: 2s;}');
+            HTP.p ('</style>');
+            
+            
+            -- query_result(number) refers to the columns in the SQL
+            -- SQL is
+            -- select 'Step 1' as column1,'Tooltip 1' as column2, 1 as column3, '1' as column4, 0 as column 5
+            --
+            -- column1 - name of step
+            -- column2 - tooltip
+            -- column3 - on (1) or off (0)
+            -- column4 - page number
+            -- column5 - animate - on (1) or off (0)
+            
+            for rowNumber in query_result(1).first .. query_result(1).last loop  
+                if (query_result(3)(rowNumber) = 0) then -- off    
+                        if (query_result(5)(rowNumber) = 1) then -- animate?
+                             HTP.p ('<div class="animate-element step current tooltip"><span class="tooltiptext">'||query_result(2)(rowNumber) ||'</span>');
+                        else
+                             HTP.p ('<div class="step current tooltip"><span class="tooltiptext">'||query_result(2)(rowNumber) ||'</span>');
+                        end if;
+                        
+                        HTP.p ('<a style="color: '||offTextColor||';" href="' || get_url(query_result(4)(rowNumber)) || '"><b>'||query_result(1)(rowNumber) ||'</b></a></div>');
+                 else -- on
+                        if (query_result(5)(rowNumber) = 1) then -- animate?
+                             HTP.p ('<div class="animate-element stepDone current tooltip"><span class="tooltiptext">'||query_result(2)(rowNumber) ||'</span>');
+                        else
+                             HTP.p ('<div class="stepDone current tooltip"><span class="tooltiptext">'||query_result(2)(rowNumber) ||'</span>');
+                        end if;
+                        HTP.p ('<a style="color:'||onTextColor||';" href="' || get_url(query_result(4)(rowNumber)) || '"><b>'||query_result(1)(rowNumber) ||' &#10003</b></a></div>');
+                 end if;
+            
+              end loop;   
+            HTP.p ('</div>'); 
+            return null;
+            end;
+            end;
+            ```
+    }
+    callbacks {
+        apiInterface: function
+        renderProcedureName: render
+    }
+    advanced {
+        substituteAttributeValues: true
+    }
+    css {
+        fileUrls: [
+            #PLUGIN_FILES#progress-indicator#MIN#.css
+            https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css
+        ]
+    }
+    information {
+        version: 1.0
+    }
+
+    standardAttributeConfig (
+        name: regionSourceSupportsDifferentDataSources
+        validation {
+            required: true
+        }
+    )
+
+)
+

@@ -1,0 +1,1411 @@
+page 961 (
+    name: Pagar Saldos Ordenes CASHEA
+    alias: PAGAR-SALDOS-ORDENES-CASHEA
+    title: Pagar Saldos Ordenes CASHEA
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function getSelectedSaldos() {
+                // apex.item("P961_COUNT_SELECTED").setValue(0);
+                // apex.item("P961_TOTAL_SALDOS_SELECTED").setValue("0,00");
+                
+                const regionId = "GRID_ORDENES"; 
+                const saldoColumn = "ORDEN_SALDOCASHEA"; 
+                
+                // Ítems destino
+                // const itemCountRango               = 'P961_COUNT_RANGO';
+                const itemTotalSaldosSeleccionados = 'P961_TOTAL_SALDOS_SELECTED';
+                // const itemTotalSaldosRango       = 'P961_TOTAL_SALDOS_RANGO';
+                const itemCountSelected            = 'P961_COUNT_SELECTED';
+            
+                const ordenColumn = "ORDEN_ID"; 
+                const targetOrdenes = 'P961_ORDENES_IN';
+            
+                try {
+                    const igRegion = apex.region(regionId);
+                    const gridView = igRegion.call("getViews", "grid");
+                    const model = gridView.model;
+            /*
+            
+                    // 1. Obtener todos los registros del modelo
+            const allRecords = [];
+            model.forEach(function(record) {
+                allRecords.push(record);
+            });  
+            
+            // 2. Marcar todos los registros como seleccionados
+            gridView.setSelectedRecords(allRecords, false, false);
+            
+            */
+            
+                    const selectedRecords = igRegion.call("getSelectedRecords") || [];
+            
+                    // Función auxiliar para extraer y convertir a número cualquier valor del modelo
+                    const parseValueToNumber = (rawVal) => {
+                        if (rawVal === null || rawVal === undefined) return 0;
+            
+                        if (typeof rawVal === 'object') {
+                            if (rawVal.v !== undefined) rawVal = rawVal.v;
+                            else if (rawVal.d !== undefined) rawVal = rawVal.d;
+                        }
+            
+                        if (typeof rawVal === 'number') return rawVal;
+            
+                        if (typeof rawVal === 'string') {
+                            let cleanStr = rawVal
+                                .replace(/\./g, '')  // Quita puntos de miles
+                                .replace(',', '.');  // Convierte coma decimal a punto
+                            let num = parseFloat(cleanStr);
+                            return isNaN(num) ? 0 : num;
+                        }
+            
+                        return 0;
+                    };
+            
+                    // Función auxiliar para dar formato de moneda/número a los totales
+                    const formatNumber = (num) => {
+                        return num.toLocaleString('es-ES', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    };
+            
+                    // --- 1. Conteo de registros ---
+                    let totalRecordsCount = 0;
+                    let totalSaldosRangoAcc = 0;
+            
+                    // Recorrer TODOS los registros cargados en el Grid (Seleccionados o no)
+                    model.forEach(function(record) {
+                        totalRecordsCount++;
+                        let saldoVal = parseValueToNumber(model.getValue(record, saldoColumn));
+                        totalSaldosRangoAcc += saldoVal;
+                    });
+            
+                    // Conteo de seleccionados
+                    const selectedRecordsCount = selectedRecords.length;
+            
+                    // --- 2. Sumatoria de seleccionados ---
+                    let totalSaldosSeleccionadosAcc = 0;
+                    if (selectedRecordsCount > 0) {
+                        totalSaldosSeleccionadosAcc = selectedRecords
+                            .map(record => parseValueToNumber(model.getValue(record, saldoColumn)))
+                            .reduce((acc, curr) => acc + curr, 0);
+                    }
+            
+                    // ---3. Extraer orden_id (Texto plano)
+                    const ordenes = selectedRecords
+                        .map(record => model.getValue(record, ordenColumn))
+                        .filter(p => p !== null && p !== undefined && String(p).trim() !== '');
+            
+            
+                    // --- 4. Asignación a los Ítems de la Página ---
+                    apex.item(itemTotalSaldosSeleccionados).setValue(formatNumber(totalSaldosSeleccionadosAcc));
+                //    apex.item(itemTotalSaldosRango).setValue(formatNumber(totalSaldosRangoAcc));
+                //    apex.item(itemCountRango).setValue(totalRecordsCount);
+                    apex.item(itemCountSelected).setValue(selectedRecordsCount);
+                    
+                    apex.item(targetOrdenes).setValue(ordenes.join(','));
+            
+                } catch (e) {
+                    console.error("Error en getSelectedSaldos:", e);
+                }
+            }
+            
+            // Define los items a poner en solo lectura
+            var readOnlyItems = [ 
+                , $('#P961_TOTAL_MOVBANCO')
+                , $('#P961_TOTAL_ORDENES')
+                , $('#P961_COUNT_RANGO')
+                , $('#P961_TOTAL_SALDOS_RANGO')
+                , $('#P961_COUNT_SELECTED')
+                , $('#P961_TOTAL_SALDOS_SELECTED')
+            ];
+            readOnlyItems.forEach(function(item) {
+                    // Establecer como solo lectura
+                    item.prop('readonly', true);  
+                    // Opcionalmente, puedes añadir una clase CSS para indicar visualmente el solo lectura
+                    item.addClass('apex-item-readonly');
+            });
+            
+            /*
+            function getSelectedMovBanco() {
+                const regionId = "GRID_MOVIMIENTO";
+                const montoColumn = "MOVBANCO_MONTO";
+                const targetMonto = 'P961_TOTAL_MOVBANCO';
+                //
+                try {
+                    const igRegion = apex.region(regionId);
+                    if (!igRegion || !igRegion.call) {
+                        console.error("Error: La región Interactive Grid '" + regionId + "' no se encontró o no es un IG válido.");
+                        return;
+                    }
+            
+                    const gridView = igRegion.call("getViews", "grid");
+                    if (!gridView) {
+                        console.error("Error: No se pudo obtener la vista de cuadrícula para la región '" + regionId + "'.");
+                        return;
+                    }
+                    
+                    const model = gridView.model;
+                    if (!model) {
+                        console.error("Error: No se pudo obtener el modelo de cuadrícula para la región '" + regionId + "'.");
+                        return;
+                    }
+            
+                    const selectedRecords = igRegion.call("getSelectedRecords");
+                    if (!selectedRecords) {
+                        console.error("Error: No se pudo obtener el selectedRecords de cuadrícula para la región '" + regionId + "'.");
+                        return;
+                    }
+            
+                    if (selectedRecords.length === 0) {
+                        console.error("Nota: No hay registros seleccionados para la región '" + regionId + "'.");
+                        // Si no hay registros seleccionados, limpiar todos los ítems de destino
+                        apex.item(targetId).setValue('');
+                        apex.item(targetMonto).setValue('');
+                        return;
+                    } else {
+                        console.error("Nota: Número sw registros seleccionados para la región '" + regionId + "' es de " + selectedRecords.length + ' registro(s)');
+                    } 
+            
+                    //    console.error("Nota: Número sw registros seleccionados para la región '" + regionId + "' es de " + selectedRecords.length + ' registro(s)');
+            
+                    // Extraer IDs, Movimientos y Montos
+                    const montos = selectedRecords
+                        .map(record => model.getValue(record, montoColumn))
+                        .filter(p => p !== null && p !== undefined && String(p).trim() !== '');
+            
+                    if (!montos) {
+                        console.error("Error: No se pudo obtener el registro montos de cuadrícula para la región '" + regionId + "'.");
+                        return;
+                    } else {
+                        console.error("Nota: const montos =  '" + montos + '***');
+                    }
+            
+                    // Inyectar en los ítems de la página
+                    // Usa el delimitador adecuado para cada ítem.
+                    // Si estos ítems son de tipo "Text Field" o "Hidden Item", la longitud de la cadena no será un problema.
+                    
+            alert('montos ' + montos);
+                    apex.item(targetMonto).setValue(montos.join(':'));
+            
+                } catch (e) {
+                    console.error("Error en getSelectedMovBanco:", e);
+                    // Opcional: mostrar un mensaje de error al usuario
+                    apex.message.alert('Ha ocurrido un error al obtener los movimiento(s) seleccionados.');
+                }
+            }
+            */
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region GRID_ORDENES (
+        name: Ordenes Cashea
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT orden_id
+                     , orden_fecha
+                     , tasa_bcv
+                     , tasa_paralela
+                     , orden_pctcashea
+                     , ves_equivale_usd + monto_total_usd   AS orden_inicashea
+                     , orden_referencia
+                     , saldo_cashea orden_saldocashea
+                     , orden_tmovbanco
+                  FROM drm_vordenes_consolidada
+                 WHERE orden_fecha >= TO_DATE(:P961_FECHA_INICIAL, 'DD/MM/YYYY')
+                   AND orden_fecha <= TO_DATE(:P961_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                   AND orden_cashea = 'S'
+                   AND orden_tmovbanco IS NULL
+                ```
+            pageItemsToSubmit: [
+                P961_FECHA_INICIAL
+                P961_FECHA_FINAL
+            ]
+        }
+        layout {
+            sequence: 50
+            parentRegion: @conciliacion-cashea
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        advanced {
+            htmlDomId: GRID_ORDENES
+        }
+        headerAndFooter {
+            headerText: <h3>Órdenes CASHEA con Saldos Pendientes</h3>
+        }
+        componentAppearance {
+            selectFirstRow: false
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                resetButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 50475500138211428
+        }
+
+        savedReport primary (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @ORDEN_ID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_FECHA
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_PCTCASHEA
+                layout {
+                    sequence: 17
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_INICASHEA
+                layout {
+                    sequence: 18
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_SALDOCASHEA
+                layout {
+                    sequence: 19
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_TMOVBANCO
+                layout {
+                    sequence: 20
+                }
+            )
+
+            displayColumn (
+                column: @TASA_BCV
+                layout {
+                    sequence: 21
+                }
+            )
+
+            displayColumn (
+                column: @TASA_PARALELA
+                layout {
+                    sequence: 22
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_REFERENCIA
+                layout {
+                    sequence: 23
+                }
+            )
+
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            heading {
+                heading: Seleccionar
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column ORDEN_FECHA (
+            type: datePicker
+            heading {
+                heading: Fecha
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ORDEN_FECHA
+                dataType: timestamp
+            }
+        )
+
+        column ORDEN_ID (
+            type: numberField
+            heading {
+                heading: Orden ID
+                alignment: center
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ORDEN_ID
+                dataType: number
+                primaryKey: true
+            }
+            columnFilter {
+                lovType: none
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDEN_INICASHEA (
+            type: numberField
+            heading {
+                heading: Inicial</br>Cancelada
+                alignment: center
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: ORDEN_INICASHEA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ORDEN_PCTCASHEA (
+            type: numberField
+            heading {
+                heading: Porcentaje</br>Inicial
+                alignment: center
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 990D00
+            }
+            source {
+                databaseColumn: ORDEN_PCTCASHEA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDEN_REFERENCIA (
+            type: hidden
+            heading {
+                heading: Referencia</br>Mov Banco
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                databaseColumn: ORDEN_REFERENCIA
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDEN_SALDOCASHEA (
+            type: numberField
+            heading {
+                heading: Saldo</br>Pendiente
+                alignment: center
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: ORDEN_SALDOCASHEA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ORDEN_TMOVBANCO (
+            type: hidden
+            heading {
+                heading: Orden Tmovbanco
+            }
+            layout {
+                sequence: 240
+            }
+            source {
+                databaseColumn: ORDEN_TMOVBANCO
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TASA_BCV (
+            type: hidden
+            heading {
+                heading: Tasa Bcv
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                databaseColumn: TASA_BCV
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TASA_PARALELA (
+            type: hidden
+            heading {
+                heading: Tasa Paralela
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                databaseColumn: TASA_PARALELA
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        page {
+            size: a4
+            units: millimeters
+            width: 297
+            height: 210
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    region conciliacion-cashea (
+        name: Conciliacion Pagos Cashea
+        title: <span><h2>PAGAR SALDOS PENDIENTES ORDENES CASHEA</h2></span>
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region conciliación (
+        name: Totales
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @conciliacion-cashea
+            slot: subRegions
+            startNewRow: false
+            columnSpan: 5
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-lg
+            ]
+        }
+    )
+
+    region conciliación_1 (
+        name: Movimiento que paga las ódenes
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @conciliacion-cashea
+            slot: subRegions
+            startNewRow: false
+            columnSpan: 7
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-lg
+            ]
+        }
+    )
+
+    pageItem P961_COUNT_RANGO (
+        type: numberField
+        label {
+            label: # Órd. Total
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 30
+            region: @GRID_ORDENES
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P961_COUNT_SELECTED (
+        type: numberField
+        label {
+            label: # Órd. Seleccionadas
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 50
+            region: @GRID_ORDENES
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P961_FECHA_FINAL (
+        type: datePicker
+        label {
+            label: Hasta
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @GRID_ORDENES
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: expression
+            plsqlExpression: :FECHA_FORMAT
+        }
+    )
+
+    pageItem P961_FECHA_INICIAL (
+        type: datePicker
+        label {
+            label: Desde
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @GRID_ORDENES
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: expression
+            plsqlExpression: :FECHA_FORMAT
+        }
+    )
+
+    pageItem P961_MOVBANCO_FECHA (
+        type: datePicker
+        label {
+            label: Fecha
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @conciliación_1
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P961_MOVBANCO_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @conciliación_1
+            slot: regionBody
+        }
+    )
+
+    pageItem P961_MOVBANCO_IE (
+        type: hidden
+        layout {
+            sequence: 60
+            region: @conciliación_1
+            slot: regionBody
+        }
+    )
+
+    pageItem P961_MOVBANCO_MONTO (
+        type: numberField
+        label {
+            label: Monto
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 70
+            region: @conciliación_1
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P961_MOVBANCO_MOVBANCO (
+        type: displayOnly
+        label {
+            label: Movimiento
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @conciliación_1
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P961_MOVBANCO_OBSERVACION (
+        type: textField
+        label {
+            label: Observación
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @conciliación_1
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P961_MOVBANCO_REFERENCIA (
+        type: hidden
+        layout {
+            sequence: 40
+            region: @conciliación_1
+            slot: regionBody
+        }
+    )
+
+    pageItem P961_ORDENES_IN (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 70
+            region: @GRID_ORDENES
+            slot: regionBody
+        }
+    )
+
+    pageItem P961_TOTAL_ORDENES (
+        type: numberField
+        label {
+            label: Total Ordenes Seleccionadas
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 20
+            region: @conciliación
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P961_TOTAL_SALDOS_RANGO (
+        type: numberField
+        label {
+            label: Total Saldos Rango
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 40
+            region: @GRID_ORDENES
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P961_TOTAL_SALDOS_SELECTED (
+        type: numberField
+        label {
+            label: Total Saldos Seleccionadas
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 60
+            region: @GRID_ORDENES
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 30
+        }
+    )
+
+    button conciliar (
+        buttonName: Conciliar
+        label: Pagar Saldos de Órdenes Seleccionadas
+        layout {
+            sequence: 40
+            region: @conciliación
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--stretch
+                t-Button--gapTop
+                t-Button--gapBottom
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction cambia-fecha-final (
+        name: Cambia Fecha Final
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P961_FECHA_FINAL
+        }
+
+        action native-execute-plsql-code_1 (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        --
+                        SELECT COUNT(1), NVL(SUM(orden_saldocashea), 0)
+                          INTO :P961_COUNT_RANGO, :P961_TOTAL_SALDOS_RANGO
+                          FROM drm_torden
+                         WHERE orden_fecha >= TO_DATE(:P961_FECHA_INICIAL, 'DD/MM/YYYY')
+                           AND orden_fecha <= TO_DATE(:P961_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                           AND orden_cashea = 'S'
+                           AND orden_tmovbanco IS NULL
+                        ;
+                        --
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P961_FECHA_INICIAL
+                    P961_FECHA_FINAL
+                ]
+                itemsToReturn: [
+                    P961_COUNT_RANGO
+                    P961_TOTAL_SALDOS_RANGO
+                ]
+            }
+            execution {
+                sequence: 50
+            }
+        )
+
+        action native-javascript-code_1 (
+            action: executeJsCode
+            settings {
+                jsCode: getSelectedSaldos();
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-submit-page_1 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @GRID_ORDENES
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambia-fecha-inicial (
+        name: Cambia Fecha Inicial
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P961_FECHA_INICIAL
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        --
+                        SELECT COUNT(1), NVL(SUM(orden_saldocashea), 0)
+                          INTO :P961_COUNT_RANGO, :P961_TOTAL_SALDOS_RANGO
+                          FROM drm_torden
+                         WHERE orden_fecha >= TO_DATE(:P961_FECHA_INICIAL, 'DD/MM/YYYY')
+                           AND orden_fecha <= TO_DATE(:P961_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                           AND orden_cashea = 'S'
+                           AND orden_tmovbanco IS NULL
+                        ;
+                        --
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P961_FECHA_INICIAL
+                    P961_FECHA_FINAL
+                ]
+                itemsToReturn: [
+                    P961_COUNT_RANGO
+                    P961_TOTAL_SALDOS_RANGO
+                ]
+            }
+            execution {
+                sequence: 80
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: getSelectedSaldos();
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-submit-page (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @GRID_ORDENES
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambia-la-seleccion (
+        name: Cambia la Seleccion
+        execution {
+            sequence: 50
+        }
+        when {
+            event: region/interactiveGrid/interactivegridselectionchange
+            selectionType: region
+            region: @GRID_ORDENES
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: getSelectedSaldos();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambia-mono-movimiento (
+        name: Cambia Monto Movimiento
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P961_MOVBANCO_MONTO
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $v('P961_MOVBANCO_MONTO')
+            }
+            affectedElements {
+                selectionType: items
+                items: P961_TOTAL_MOVBANCO
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction cambia-monto-seleccionado (
+        name: Cambia Monto Seleccionado
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P961_TOTAL_SALDOS_SELECTED
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $v('P961_TOTAL_SALDOS_SELECTED')
+            }
+            affectedElements {
+                selectionType: items
+                items: P961_TOTAL_ORDENES
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction confirmar-proceso (
+        name: Confirmar Proceso
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @conciliar
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // 1. Obtener los valores de los ítems de resumen
+                    const totalSaldos = apex.item("P961_TOTAL_SALDOS_SELECTED").getValue() || "0,00";
+                    const countSelected = apex.item("P961_COUNT_SELECTED").getValue() || "0";
+                    const countRango = apex.item("P961_COUNT_RANGO").getValue() || "0";
+                    
+                    const fechaDesde  = apex.item("P961_FECHA_INICIAL").getValue() || "N/A";
+                    const fechaHasta    = apex.item("P961_FECHA_FINAL").getValue() || "N/A";
+                    
+                    // Validar selección
+                    if (parseInt(countSelected, 10) === 0) {
+                        apex.message.showErrors([
+                            {
+                                type:       "error",
+                                location:   "page",
+                                message:    "Debe seleccionar al menos una orden para proceder.",
+                                unsafe:     false
+                            }
+                        ]);
+                        return;
+                    }
+                    
+                    // 2. Crear el contenedor HTML temporal
+                    const $dialogHtml = apex.jQuery("<div></div>").html(
+                        "<p><b>&nbsp&nbsp&nbsp RESUMEN DEL PROCEDIMIENTO</b></p>" +
+                        "<ul style='list-style-type: disc; padding-left: 20px; margin: 10px 0;'>" +
+                            "<li><b>&nbsp Rango de Fechas:</b> " + fechaDesde + " al " + fechaHasta + "</li>" +
+                            "<li><b>&nbsp Órdenes Seleccionadas:</b> " + countSelected + " de " + countRango + "</li>" +
+                            "<li><b>&nbsp Total Saldo Afectado:</b> " + totalSaldos + "</li>" +
+                        "</ul>" +
+                        "<p style='margin-top: 15px;'>&nbsp&nbsp&nbsp&nbsp¿Está seguro de que desea proceder con la ejecución?</p>"
+                    );
+                    
+                    // 3. Abrir la ventana emergente procesando HTML nativamente
+                    $dialogHtml.dialog({
+                        title: "Confirmar Operación Pago Cashea",
+                        modal: true,
+                        dialogClass: "ui-dialog-popover",
+                        width: 400,
+                        resizable: false,
+                        draggable: false,
+                        buttons: [
+                            {
+                                text: "Volver atrás",
+                                class: "t-Button t-Button--noUI",
+                                click: function() {
+                                    apex.jQuery(this).dialog("close");
+                                }
+                            },
+                            {
+                                text: "Proceder",
+                                class: "t-Button t-Button--hot",
+                                click: function() {
+                                    apex.jQuery(this).dialog("close");
+                                    apex.page.submit({
+                                        request: "EJECUTAR_PROCESO",
+                                        showWait: true
+                                    });
+                                }
+                            }
+                        ],
+                        close: function() {
+                            apex.jQuery(this).dialog("destroy").remove();
+                        }
+                    });
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation mayor-o-igual-a-inicial (
+        name: Mayor o Igual a Inicial
+        execution {
+            sequence: 20
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                TO_DATE(:P961_FECHA_FINAL, 'DD/MM/YYYY') >= 
+                TO_DATE(:P961_FECHA_INICIAL, 'DD/MM/YYYY')
+                ```
+        }
+        error {
+            errorMessage: Fecha final debe ser mayor o igual a la fecha inicial, corrija.
+            associatedItem: @P961_FECHA_FINAL
+        }
+    )
+
+    validation menor-o-igual-a-final (
+        name: Menor o Igual a Final
+        execution {
+            sequence: 10
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                TO_DATE(:P961_FECHA_INICIAL, 'DD/MM/YYYY') <= 
+                NVL(TO_DATE(:P961_FECHA_FINAL, 'DD/MM/YYYY'), 
+                    TO_DATE(:P961_FECHA_INICIAL, 'DD/MM/YYYY')
+                )
+                ```
+        }
+        error {
+            errorMessage: Fecha inicial debe ser menor o igual a la fecha final, corrija.
+            associatedItem: @P961_FECHA_INICIAL
+        }
+    )
+
+    process new (
+        name: Poblar Campos
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    :P961_MOVBANCO_ID := 1;
+                    :P961_MOVBANCO_FECHA := SYSDATE;
+                    :P961_MOVBANCO_REFERENCIA := 'CSH000000001';
+                    :P961_MOVBANCO_IE := 'I';
+                    :P961_MOVBANCO_MOVBANCO := 'PAGO DE CASHEA GENERICO';
+                    :P961_MOVBANCO_MONTO := 0;
+                    :P961_MOVBANCO_OBSERVACION := 'Si desea comparar y registrar el monto y la fecha del ingreso CASHEA, rellene los campos "Fecha" y "Monto"';
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 21864776931062544
+        }
+    )
+
+    process proceder (
+        name: Proceder
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    -- Variables para llaves y valores
+                    v_movbanco_id          DRM_TMOVBANCO.MOVBANCO_ID%TYPE;
+                    v_monto_movbanco       NUMBER;
+                    v_total_saldos_select  NUMBER;
+                    v_monto_diferencia     NUMBER;
+                    
+                    -- Variables para la comprobación final
+                    v_sum_saldos_ordenes   NUMBER;
+                    v_diff_comprobacion    NUMBER;
+                    
+                    -- Excepción personalizada
+                    e_diferencia_saldos    EXCEPTION;
+                BEGIN
+                    -- 1. Establecer Savepoint para garantizar la atomicidad total de la transacción
+                    SAVEPOINT sp_procesar_conciliacion;
+                
+                    -- 2. Sanitización y conversión de formatos numéricos (de string hispano a NUMBER)
+                    -- Se asume que los ítems pueden venir como '14.404,39' o '14404.39'
+                    v_monto_movbanco := TO_NUMBER(
+                        REPLACE(REPLACE(:P961_MOVBANCO_MONTO, '.', ''), ',', '.'),
+                        '999999999999D99',
+                        'NLS_NUMERIC_CHARACTERS = ''.,'''
+                    );
+                
+                    v_total_saldos_select := TO_NUMBER(
+                        REPLACE(REPLACE(:P961_TOTAL_SALDOS_SELECTED, '.', ''), ',', '.'),
+                        '999999999999D99',
+                        'NLS_NUMERIC_CHARACTERS = ''.,'''
+                    );
+                
+                    -- 3. Calcular la diferencia (Punto 3.1.8)
+                    v_monto_diferencia := NVL(v_monto_movbanco, 0) - NVL(v_total_saldos_select, 0);
+                
+                    -- 4. INSERT en la tabla DRM_TMOVBANCO (Punto 3.1)
+                    INSERT INTO DRM_TMOVBANCO (
+                        MOVBANCO_MOVBANCO,
+                        MOVBANCO_TCUENTABANCO,
+                        MOVBANCO_FECHA,
+                        MOVBANCO_IE,
+                        MOVBANCO_REFERENCIA,
+                        MOVBANCO_MONTO,
+                        MOVBANCO_CONCILIADO_CASHEA,
+                        MOVBANCO_MONTODIF
+                    ) VALUES (
+                        :P961_MOVBANCO_MOVBANCO,                        -- 3.1.1
+                        1,                                              -- 3.1.2
+                        TO_DATE(:P961_MOVBANCO_FECHA, 'DD/MM/YYYY'),    -- 3.1.3 Adjustar formato de fecha si es necesario
+                        'I',                                            -- 3.1.4
+                        :P961_MOVBANCO_REFERENCIA,                      -- 3.1.5
+                        v_total_saldos_select,                          -- 3.1.6
+                        'S',                                            -- 3.1.7
+                        v_monto_diferencia                              -- 3.1.8
+                    ) 
+                    RETURNING MOVBANCO_ID INTO v_movbanco_id; -- Obtener la PK recién generada
+                
+                    -- 5. UPDATE en la tabla DRM_TORDEN (Punto 3.2)
+                    -- Descomponer la cadena separada por comas del textarea P961_ORDENES_IN
+                    UPDATE DRM_TORDEN
+                       SET ORDEN_TMOVBANCO = v_movbanco_id
+                     WHERE ORDEN_ID IN (
+                         SELECT TO_NUMBER(TRIM(REGEXP_SUBSTR(:P961_ORDENES_IN, '[^,]+', 1, LEVEL)))
+                           FROM DUAL
+                        CONNECT BY REGEXP_SUBSTR(:P961_ORDENES_IN, '[^,]+', 1, LEVEL) IS NOT NULL
+                     );
+                
+                    -- 6. Comprobación final de los saldos asociados (Punto 4)
+                    SELECT NVL(SUM(ORDEN_SALDOCASHEA), 0)
+                      INTO v_sum_saldos_ordenes
+                      FROM DRM_TORDEN
+                     WHERE ORDEN_TMOVBANCO = v_movbanco_id;
+                
+                    v_diff_comprobacion := ABS(v_total_saldos_select - v_sum_saldos_ordenes);
+                
+                    -- Si existe alguna discrepancia (tolerancia > 0.001)
+                    IF v_diff_comprobacion > 0.001 THEN
+                        RAISE e_diferencia_saldos;
+                    END IF;
+                
+                    -- Mensaje de éxito en APEX
+                    -- apex_application.g_print_success_message := 'Movimiento bancario #' || v_movbanco_id || ' registrado y órdenes vinculadas correctamente.';
+                    apex_application.g_print_success_message := 'Se han actualizados las Órdenes Cashea seleccionadas como pagadas correctamente.';
+                
+                EXCEPTION
+                    WHEN e_diferencia_saldos THEN
+                        -- Revertir todos los cambios hasta el savepoint
+                        ROLLBACK TO sp_procesar_conciliacion;
+                        apex_error.add_error(
+                            p_message          => 'Error de Validación: El monto total seleccionado (' || TO_CHAR(v_total_saldos_select, 'FMN999G999G990D00') || 
+                                                  ') no coincide con la suma real de las órdenes asociadas (' || TO_CHAR(v_sum_saldos_ordenes, 'FMN999G999G990D00') || ').' ||
+                                                  ' Diferencia encontrada: ' || TO_CHAR(v_diff_comprobacion, 'FMN999G999G990D00') || '.',
+                            p_display_location => apex_error.c_inline_in_notification
+                        );
+                
+                    WHEN OTHERS THEN
+                        -- Revertir cualquier cambio realizado en la transacción
+                        ROLLBACK TO sp_procesar_conciliacion;
+                        apex_error.add_error(
+                            p_message          => 'Ha ocurrido un error inesperado al procesar la operación: ' || SQLERRM,
+                            p_display_location => apex_error.c_inline_in_notification
+                        );
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 32464752837239011
+        }
+    )
+
+)
+

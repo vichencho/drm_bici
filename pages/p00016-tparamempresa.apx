@@ -1,0 +1,665 @@
+page 16 (
+    name: Parametros de Empresa
+    alias: TPARAMEMPRESA
+    title: Parámetros de Empresa
+    pageGroup: @administration
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @administration-rights
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region parametros (
+        name: Parametros
+        title: Parámetros
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select PARAMEMPRESA_ID
+                     , PARAMEMPRESA_TEMPRESA
+                     , PARAMEMPRESA_PARAMEMPRESA
+                     , PARAMEMPRESA_CODIGO
+                     , PARAMEMPRESA_TIPODATO
+                     , PARAMEMPRESA_NUMBER
+                     , PARAMEMPRESA_CHAR
+                     , PARAMEMPRESA_DATE
+                     , PARAMEMPRESA_DESCRIPCION
+                     , PARAMEMPRESA_ACTIVO
+                     , CREATED
+                     , CREATED_BY
+                     , UPDATED
+                     , UPDATED_BY
+                  from DRM_TPARAMEMPRESA
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P16_CREATED (
+        type: displayOnly
+        label {
+            label: En fecha
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @parametros
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @parametros
+            column: CREATED
+            dataType: date
+        }
+    )
+
+    pageItem P16_CREATED_BY (
+        type: displayOnly
+        label {
+            label: Registro Creado Por
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @parametros
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @parametros
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P16_PARAMEMPRESA_ACTIVO (
+        type: selectList
+        label {
+            label: Habilitado ?
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-activo-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 50
+            region: @parametros
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @parametros
+            column: PARAMEMPRESA_ACTIVO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P16_PARAMEMPRESA_CHAR (
+        type: textarea
+        label {
+            label: Dato VARCHAR2
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @parametros
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 5
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @parametros
+            column: PARAMEMPRESA_CHAR
+            dataType: varchar2
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    pageItem P16_PARAMEMPRESA_CODIGO (
+        type: textField
+        label {
+            label: Código
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 40
+            region: @parametros
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: A5
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 5
+        }
+        source {
+            formRegion: @parametros
+            column: PARAMEMPRESA_CODIGO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P16_PARAMEMPRESA_DATE (
+        type: datePicker
+        label {
+            label: Dato DATE
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @parametros
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @parametros
+            column: PARAMEMPRESA_DATE
+            dataType: date
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    pageItem P16_PARAMEMPRESA_DESCRIPCION (
+        type: textarea
+        label {
+            label: Descripción de Parámetro
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @parametros
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @parametros
+            column: PARAMEMPRESA_DESCRIPCION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P16_PARAMEMPRESA_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @parametros
+            slot: regionBody
+        }
+        source {
+            formRegion: @parametros
+            column: PARAMEMPRESA_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P16_PARAMEMPRESA_NUMBER (
+        type: numberField
+        label {
+            label: Dato NUMBER
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @parametros
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @parametros
+            column: PARAMEMPRESA_NUMBER
+            dataType: number
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    pageItem P16_PARAMEMPRESA_PARAMEMPRESA (
+        type: textField
+        label {
+            label: Parámetro
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 30
+            region: @parametros
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @parametros
+            column: PARAMEMPRESA_PARAMEMPRESA
+            dataType: varchar2
+        }
+    )
+
+    pageItem P16_PARAMEMPRESA_TEMPRESA (
+        type: selectList
+        label {
+            label: Empresa
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tempresa-empresa-empresa
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @parametros
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @parametros
+            column: PARAMEMPRESA_TEMPRESA
+            dataType: number
+        }
+    )
+
+    pageItem P16_PARAMEMPRESA_TIPODATO (
+        type: selectList
+        label {
+            label: Tipo de Dato
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tipodato-lov
+        }
+        layout {
+            sequence: 70
+            region: @parametros
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @parametros
+            column: PARAMEMPRESA_TIPODATO
+            dataType: varchar2
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    pageItem P16_UPDATED (
+        type: displayOnly
+        label {
+            label: En fecha
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @parametros
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @parametros
+            column: UPDATED
+            dataType: date
+        }
+    )
+
+    pageItem P16_UPDATED_BY (
+        type: displayOnly
+        label {
+            label: Registro Actualizado Por
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @parametros
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @parametros
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P16_PARAMEMPRESA_ID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--simple
+            ]
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P16_PARAMEMPRESA_ID
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P16_PARAMEMPRESA_ID
+        }
+    )
+
+    dynamicAction habilitar-desabilitar-items (
+        name: Habilitar Desabilitar Items
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P16_PARAMEMPRESA_TIPODATO
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Obtiene el valor actual del item que dispara el evento.
+                    var tipoDato = $v("P16_PARAMEMPRESA_TIPODATO");
+                    
+                    // Oculta/deshabilita todos los items de datos por defecto.
+                    $s("P16_PARAMEMPRESA_NUMBER", ""); // Limpia el valor y lo oculta/deshabilita.
+                    $s("P16_PARAMEMPRESA_CHAR", "");
+                    $s("P16_PARAMEMPRESA_DATE", "");
+                    
+                    apex.item("P16_PARAMEMPRESA_NUMBER").disable();
+                    apex.item("P16_PARAMEMPRESA_CHAR").disable();
+                    apex.item("P16_PARAMEMPRESA_DATE").disable();
+                    
+                    // Habilita el item correcto basado en el valor de P16_PARAMEMPRESA_TIPODATO.
+                    switch (tipoDato) {
+                      case 'NUMBER':
+                        apex.item("P16_PARAMEMPRESA_NUMBER").enable();
+                        break;
+                      case 'CHAR':
+                        apex.item("P16_PARAMEMPRESA_CHAR").enable();
+                        break;
+                      case 'DATE':
+                        apex.item("P16_PARAMEMPRESA_DATE").enable();
+                        break;
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 42397187637772360
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-tparamempresa (
+        name: Initialize form Tparamempresa
+        type: formInitialization
+        formRegion: @parametros
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 42396367862772358
+        }
+    )
+
+    process process-form-tparamempresa (
+        name: Process form Tparamempresa
+        type: formAutoRowProcessing
+        formRegion: @parametros
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 42396771513772359
+        }
+    )
+
+)
+

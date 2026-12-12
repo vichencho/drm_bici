@@ -1,0 +1,1556 @@
+page 33 (
+    name: Carga Inventarios
+    alias: CARGA-INVENTARIOS
+    title: Carga Inventarios
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 1100
+        height: 800
+        maxWidth: 1200
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            // Define el estilo de resaltado (verde)
+            var highlightStyleVerde = 'border: 3px solid green; color: green; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Azul)
+            var highlightStyleAzul = 'border: 3px solid blue; color: blue; font-weight: bold; font-size: 1.1em; text-align: center;';
+            // Define el estilo de resaltado (Rojo)
+            var highlightStyleRojo = 'border: 3px solid red; color: red; font-weight: bold; font-size: 1.2em; text-align: center;';
+            // Define el estilo de resaltado (Naranja)
+            var highlightStyleNaranja = 'border: 3px solid #b46415; color: #b46415; font-weight: bold; font-size: 1.2em; text-align: center;';
+            //
+            // Define el estilo de resaltado tenue (Azul Claro)
+            var highlightStyleAzulTenue = 'border: 2px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.05em; text-align: center;';
+            //
+            // Define el estilo de Observación Resaltado
+            var highlightStyleObs = 'border: 4px solid #94cff6; color: #0a3e61; background-color: #b6dcf9; font-weight: bold; font-size: 1.4em; text-align: left;';
+            //
+            
+            // Define el estilo normal A
+            var normalStyleA = 'border: none; font-size: 1em; text-align: center;';
+            // Define el estilo normal B
+            var normalStyleB = 'border: none; font-size: 0.9em; text-align: center;';
+            // Define el estilo normal C
+            var normalStyleC = 'border: none; font-size: 0.8em; text-align: center;';
+            // Define el estilo normal D
+            var normalStyleD = 'border: none; font-size: 1em; text-align: center;';
+            //
+            
+            // Define los items que deseas controlar sus estilos
+            //
+            var item_DISTRIBUIR = $('#P33_DISTRIBUIR'); 
+            //
+            var item_TOTAL_UNIDADES_DIS = $('#P33_TOTAL_UNIDADES_DIS'); 
+            var item_TOTAL_EXIS_ACT = $('#P33_TOTAL_EXIS_ACT'); 
+            var item_TOTAL_EXIS_NVA = $('#P33_TOTAL_EXIS_NVA'); 
+            //
+            //
+            var readOnlyItems = [  
+                , $('#P33_TOTAL_UNIDADES_DIS')   
+                , $('#P33_TOTAL_EXIS_ACT')   
+                , $('#P33_TOTAL_EXIS_NVA')   
+                , $('#P33_VALIDADO')   
+            ];
+            readOnlyItems.forEach(function(item) {
+                    // Establecer como solo lectura
+                    item.prop('readonly', true);  
+                    // Opcionalmente, puedes añadir una clase CSS para indicar visualmente el solo lectura
+                    item.addClass('apex-item-readonly');
+            });
+            //
+            //
+            function validarCarga() {
+                var model = apex.region("IG_PRODUCTOS_INVENT").call("getViews", "grid").model;
+                var sumaDis = 0;
+                var sumaExiAct = 0;
+                var sumaExiNva = 0;
+                var errores = [];
+                var registros = [];
+                var swCountPrecio = 0;
+                // Limpiar todos los errores anteriores
+                apex.message.clearErrors(); 
+                model.forEach(function(r) {
+                    // Obtener valores como string primero
+                    var cargarStr = model.getValue(r, "CARGAR") || "0";
+                    var existenciaStr = model.getValue(r, "INVENT_EXISTENCIA") || "0";
+                    // Reemplazar coma por punto para conversión correcta
+                    var cargar = parseInt(String(cargarStr).replace(',', '.')) || 0;
+                    var existencia = parseFloat(String(existenciaStr).replace(',', '.')) || 0;
+                    //var preciouni = parseFloat(String(precioStr).replace(',', '.')) || 0;
+                    // Capturamos sede para mostrar en caso de error
+                    var sede = model.getValue(r, "SEDE_SEDE");   
+                    //
+                    // Manejo del Item INVENT_PROMOCION (Select List)
+                    var promocionRaw = model.getValue(r, "INVENT_PROMOCION");
+                    var promocion = "N";  // Default
+                    // Manejar diferentes tipos de retorno
+                    if (promocionRaw !== null && promocionRaw !== undefined) {
+                        if (typeof promocionRaw === 'object') {
+                            // Si es objeto, intentar obtener el valor
+                            promocion = promocionRaw.v || promocionRaw.d || String(promocionRaw) || "N";
+                        } else {
+                            // Si es primitivo, convertir a string
+                            promocion = String(promocionRaw);
+                        }
+                    }
+                    // Fin Manejo del Item INVENT_PROMOCION (Select List)
+                    //
+                    var pr1 = parseFloat(String(model.getValue(r, "INVENT_PR1")).replace(',', '.')) || 0   
+                    var pr2 = parseFloat(String(model.getValue(r, "INVENT_PR2")).replace(',', '.')) || 0   
+                    var pr3 = parseFloat(String(model.getValue(r, "INVENT_PR3")).replace(',', '.')) || 0   
+                    // 
+                    var pr1a = parseFloat(String(model.getValue(r, "INVENT_PR1A")).replace(',', '.')) || 0   
+                    var pr2a = parseFloat(String(model.getValue(r, "INVENT_PR2A")).replace(',', '.')) || 0   
+                    var pr3a = parseFloat(String(model.getValue(r, "INVENT_PR3A")).replace(',', '.')) || 0   
+                    // 
+                    //
+                    sumaDis += cargar;
+                    sumaExiAct += existencia;
+                    sumaExiNva += existencia + cargar;
+                    //
+                    model.setValue(r, "NUEVA_EXISTENCIA", existencia + cargar);
+                    //
+                    if (pr1 != pr1a || pr2 != pr2a || pr3 != pr3a) {
+                        swCountPrecio += 1;
+                    }
+                    // 
+                    if (cargar < 0) {
+                        errores.push("Valores inválidos en sede: " + sede + " - Cargar: " + cargar + " , y no puede ser negativo ");
+                    } else if (pr1 === 0) {
+                        errores.push("Existe algún valor de Precio en cero (0) para la sede de " + sede + " , Promocion " + promocion);
+                    } else {
+                        registros.push({
+                            invent_id: model.getValue(r, "INVENT_ID")
+                          , cargar: cargar
+                          , existencia_act: existencia
+                          , existencia_nva: existencia + cargar
+                          , swCountPrecio: swCountPrecio
+                          , pr1: pr1
+                          , pr2: pr2
+                          , pr3: pr3
+                          , pr1a: pr1a
+                          , pr2a: pr2a
+                          , pr3a: pr3a
+                          , promocion: promocion
+                          //
+                        });
+                    }
+                });
+                //
+                var distribuir = parseInt($v("P33_DISTRIBUIR")) || 0;
+                var actPcosto = parseInt($v("P33_ACT_PCOSTO")) || 0;
+                //var pcostoNuevo = parseFloat($v("P33_PCOSTO_NUEVO")) || 0;
+                var pcostoNuevo = parseFloat(String($v("P33_PCOSTO_NUEVO")).replace(',', '.')) || 0 
+                if (distribuir === 0 && actPcosto != 3) {  // Captura 0, nulo, vacío y negativos
+                    errores.push("Debe indicar una cantidad a distribuir");
+                    item_DISTRIBUIR.attr('style', highlightStyleRojo);
+                }
+                if (sumaDis === 0 && actPcosto != 3) {
+                    errores.push("No se está distribuyendo ningúna unidad a inventarios");
+                    item_TOTAL_UNIDADES_DIS.attr('style', highlightStyleRojo);
+                }
+                if (distribuir != sumaDis && actPcosto != 3) {  // Captura 0, nulo, vacío y negativos
+                    errores.push("La distribución (" + sumaDis + ") No cuadra con cantidad a distibuir(" + distribuir + ") ");
+                    item_TOTAL_UNIDADES_DIS.attr('style', highlightStyleRojo);
+                }
+                if ((pcostoNuevo === null || pcostoNuevo === undefined || pcostoNuevo === 0) && (actPcosto === 1 || actPcosto === 3)) {
+                    errores.push("Se indica actualizar Precio Costo, pero éste es cero, nulo o mal definido");
+                }
+                if (errores.length > 0) {
+                    apex.item("P33_VALIDADO").setValue('N');
+                    apex.item("BTN_PROCESAR").disable();
+                    apex.message.showErrors([{
+                        type: "error",
+                        location: "page",
+                        message: "Distribución y/o Seteo inválido detectado:<br>" + errores.join("<br>"),
+                        unsafe: false
+                    }]);
+                    //
+                    // Limpiar items
+                    $s("P33_TOTAL_UNIDADES_DIS",'');
+                    $s("P33_TOTAL_EXIS_ACT",'');
+                    $s("P33_TOTAL_EXIS_NVA",'');
+                } else {
+                    apex.item("P33_VALIDADO").setValue('S');
+                    //
+                    // Formatear con separadores de miles y decimales regional
+                    var sumaDisFormateada = sumaDis.toLocaleString('es-CO', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    });
+                    var sumaExiActFormateada = sumaExiAct.toLocaleString('es-CO', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    });
+                    var sumaExiNvaFormateada = sumaExiNva.toLocaleString('es-CO', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    });
+                    //
+                    apex.item("P33_TOTAL_UNIDADES_DIS").setValue(sumaDisFormateada);
+                    apex.item("P33_TOTAL_EXIS_ACT").setValue(sumaExiActFormateada);
+                    apex.item("P33_TOTAL_EXIS_NVA").setValue(sumaExiNvaFormateada);
+                    //
+                    // Da estilos normales a items
+                    item_TOTAL_UNIDADES_DIS.attr('style', normalStyleA);
+                    item_TOTAL_EXIS_ACT.attr('style', normalStyleA);
+                    item_TOTAL_EXIS_NVA.attr('style', normalStyleA);
+                    // Da estilos resaltados condicionalmente a items
+                    if ($v("P33_DISTRIBUIR") !== '0') {
+                        item_TOTAL_UNIDADES_DIS.attr('style', highlightStyleVerde);
+                    } 
+                    if ($v("P33_TOTAL_UNIDADES_DIS") !== '0') {
+                        item_TOTAL_UNIDADES_DIS.attr('style', highlightStyleVerde);
+                    } 
+                    if ($v("P33_TOTAL_EXIS_ACT") !== '0') {
+                        item_TOTAL_EXIS_ACT.attr('style', highlightStyleVerde);
+                    }
+                    if ($v("P33_TOTAL_EXIS_NVA") !== '0') {
+                        item_TOTAL_EXIS_NVA.attr('style', highlightStyleVerde);
+                    } 
+                    //
+                    // Enviar todos los registros de una vez
+                    apex.server.process(
+                        'PROCESS_CARGA_BATCH',
+                        {
+                            x01: JSON.stringify(registros)
+                        },
+                        {
+                            success: function(data) {
+                                var success_mesage = '';
+                                var success_mesage_ini = "Se validaron y prepararon " + data.total_registros + " items para ser cargados con un total de " 
+                                                                                      + data.total_cargar + " unidades a distribuir.<br>"
+                                                                                      + (data.swCountPrecio > 0 ? "Se modificó uno o más precios de venta de " + data.swCountPrecio + " sede(s)." : "No se Modificó ningún precio de venta.");
+                                var success_mesage_ult = "<br>Por favor continúe con 'Procesar'";
+                                if (data.success) {
+                                    if (actPcosto === 3) {
+                                        success_mesage = "Se ha indicado sólo actualizar el Precio de Costo en todas las sedes, No se modificará más nada.";
+                                    } else if (actPcosto === 2) {
+                                        success_mesage = success_mesage_ini
+                                                       + "<br>No se actualizarán los Precio de Costo."
+                                    } else if (actPcosto === 1) {
+                                        success_mesage = success_mesage_ini
+                                                       + "<br>Adicionalmente se actualizarán los Precio de Costo a " + pcostoNuevo + "."
+                                    }
+                                    apex.message.showPageSuccess(success_mesage
+                                                               + success_mesage_ult);
+                                } else {
+                                    apex.message.showErrors([{
+                                        type: "error",
+                                        location: "page",
+                                        message: data.message
+                                    }]);
+                                }
+                            },
+                            error: function(jqXHR, textStatus, errorThrown) {
+                                apex.message.showErrors([{
+                                    type: "error",
+                                    location: "page",
+                                    message: "Error al procesar: " + textStatus
+                                }]);
+                            }
+                        }
+                    );
+                    //
+                    apex.item("BTN_PROCESAR").enable();
+                    //
+                }
+            }
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region producto (
+        name: Producto
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region sedes-inventario (
+        name: Sedes Inventario
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT (select sede_sede from drm_tsede where sede_id = invent_tsede) sede_sede
+                     , invent_id
+                     , invent_pcosto
+                     , invent_pr1
+                     , invent_pr2
+                     , invent_pr3
+                     , invent_pr1 invent_pr1a
+                     , invent_pr2 invent_pr2a
+                     , invent_pr3 invent_pr3a
+                     , invent_existencia
+                     , invent_promocion
+                     , 0 cargar
+                     , (invent_existencia + :CARGAR) nueva_existencia
+                  FROM drm_tinvent
+                 WHERE invent_tproducto = :IN_PRODUCTO_ID_LOC
+                
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: IG_PRODUCTOS_INVENT
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+        toolbar {
+            controls: actionsMenu
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+            download: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 59811150015727411
+        }
+
+        savedReport 598287 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @APEX$ROW_SELECTOR
+                layout {
+                    show: false
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @CARGAR
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_ID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_PCOSTO
+                layout {
+                    width: 187.747
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_PR1
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_PR2
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_PR3
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_EXISTENCIA
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_PROMOCION
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @SEDE_SEDE
+                layout {
+                    frozen: true
+                    width: 140.6406
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @NUEVA_EXISTENCIA
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_PR1A
+                layout {
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_PR2A
+                layout {
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @INVENT_PR3A
+                layout {
+                    sequence: 15
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: hidden
+            layout {
+                sequence: 20
+            }
+            source {
+                type: none
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: hidden
+            layout {
+                sequence: 10
+            }
+            source {
+                type: none
+            }
+        )
+
+        column CARGAR (
+            type: numberField
+            heading {
+                heading: Cargar
+                alignment: end
+            }
+            layout {
+                sequence: 240
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999999990
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: CARGAR
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column INVENT_EXISTENCIA (
+            type: numberField
+            heading {
+                heading: Existencia<br>Actual
+                alignment: center
+            }
+            layout {
+                sequence: 230
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: INVENT_EXISTENCIA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            advanced {
+                htmlDomId: EXISTENCIA
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column INVENT_ID (
+            type: hidden
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: INVENT_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column INVENT_PCOSTO (
+            type: numberField
+            heading {
+                heading: Precio<br>Costo
+                alignment: center
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: INVENT_PCOSTO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            serverSideCondition {
+                type: item=value
+                item: IN_USER_PUEDE_VER_PROD
+                value: S
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column INVENT_PR1 (
+            type: numberField
+            heading {
+                heading: Precio<br>Normal
+                alignment: center
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: INVENT_PR1
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column INVENT_PR1A (
+            type: hidden
+            layout {
+                sequence: 190
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: INVENT_PR1A
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column INVENT_PR2 (
+            type: numberField
+            heading {
+                heading: Precio<br>Mayorista
+                alignment: center
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: INVENT_PR2
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column INVENT_PR2A (
+            type: hidden
+            layout {
+                sequence: 200
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: INVENT_PR2A
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column INVENT_PR3 (
+            type: numberField
+            heading {
+                heading: Precio<br>Especial/Promoción
+                alignment: center
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: INVENT_PR3
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column INVENT_PR3A (
+            type: hidden
+            layout {
+                sequence: 210
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: INVENT_PR3A
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column INVENT_PROMOCION (
+            type: selectList
+            heading {
+                heading: Promocón ?
+                alignment: center
+            }
+            lov {
+                type: sharedComponent
+                lov: @drm-activo-lov
+                displayExtraValues: false
+                displayNullValue: false
+            }
+            layout {
+                sequence: 220
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: INVENT_PROMOCION
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column NUEVA_EXISTENCIA (
+            type: numberField
+            heading {
+                heading: Nueva<br>Existencia
+                alignment: end
+            }
+            layout {
+                sequence: 250
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: NUEVA_EXISTENCIA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            advanced {
+                htmlDomId: NUEVA_EXISTENCIA
+            }
+        )
+
+        column SEDE_SEDE (
+            type: displayOnly
+            heading {
+                heading: Sede
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: SEDE_SEDE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+    )
+
+    region validar-y-procesar (
+        name: Validar y Procesar
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem IN_PRODUCTO_ID_LOC (
+        type: textField
+        label {
+            label: Producto ID
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            type: item
+            item: IN_PRODUCTO_ID
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem IN_PRODUCTO_PRODUCTO (
+        type: textField
+        label {
+            label: Producto
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P33_ACT_PCOSTO (
+        type: radioGroup
+        label {
+            label: <b>Actualiza Precio Costo ?</b>
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Actualizarlo;1,No Actualizarlo;2,Sólo Actualizarlo;3
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 80
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            columnSpan: 6
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--large
+                t-Form-fieldContainer--boldDisplay
+            ]
+        }
+        default {
+            type: static
+            staticValue: 2
+        }
+        serverSideCondition {
+            type: item=value
+            item: IN_USER_PUEDE_VER_PROD
+            value: S
+        }
+    )
+
+    pageItem P33_DISTRIBUIR (
+        type: numberField
+        label {
+            label: Cantidad a Distribuir
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-left-sm
+            ]
+            formatMask: 999999990
+            width: 30
+        }
+    )
+
+    pageItem P33_FECHA (
+        type: displayOnly
+        label {
+            label: Fecha
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P33_PCOSTO_NUEVO (
+        type: numberField
+        label {
+            label: Nuevo Precio Costo
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-right-none
+            ]
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        serverSideCondition {
+            type: item=value
+            item: IN_USER_PUEDE_VER_PROD
+            value: S
+        }
+    )
+
+    pageItem P33_TOTAL_EXIS_ACT (
+        type: numberField
+        label {
+            label: Existencia Actual
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 30
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P33_TOTAL_EXIS_NVA (
+        type: numberField
+        label {
+            label: Existencia Nueva
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 40
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P33_TOTAL_UNIDADES_DIS (
+        type: numberField
+        label {
+            label: Unidades Distribuidas
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 20
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P33_VALIDADO (
+        type: textField
+        label {
+            label: Validado
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 70
+            region: @validar-y-procesar
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            column: 12
+            columnSpan: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+    )
+
+    button cancelar (
+        buttonName: Cancelar
+        label: Cancelar y Volver
+        layout {
+            sequence: 100
+            region: @validar-y-procesar
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--primary
+                t-Button--iconLeft
+            ]
+            icon: fa-lg fa-arrow-circle-o-left
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 901
+                clearCache: 901
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button procesar (
+        buttonName: Procesar
+        label: Procesar
+        layout {
+            sequence: 90
+            region: @validar-y-procesar
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--iconLeft
+                t-Button--padTop
+                t-Button--padBottom
+            ]
+            icon: fa-window-plus
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            htmlDomId: BTN_PROCESAR
+        }
+    )
+
+    button validar (
+        buttonName: Validar
+        label: Validar
+        layout {
+            sequence: 10
+            region: @validar-y-procesar
+            slot: regionBody
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--warning
+                t-Button--iconRight
+                t-Button--stretch
+                t-Button--gapRight
+                t-Button--gapTop
+            ]
+            icon: fa-check
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                        MANAGE_CARGA.clear_carga;
+                    END;
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        triggerAction native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: validarCarga();
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P33_TOTAL_UNIDADES_DIS
+                    P33_VALIDADO
+                    P33_TOTAL_EXIS_ACT
+                    P33_TOTAL_EXIS_NVA
+                ]
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction disable-boton-procesar (
+        name: Disable Boton Procesar
+        execution {
+            sequence: 80
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.item("BTN_PROCESAR").disable();
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction enfocar-cantidad-distribuir (
+        name: Enfocar Cantidad Distribuir
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P33_DISTRIBUIR
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction restable-estilo (
+        name: Restable Estilo
+        execution {
+            sequence: 30
+        }
+        when {
+            event: input
+            selectionType: items
+            items: P33_DISTRIBUIR
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    item_DISTRIBUIR.attr('style', normalStyleA);
+                    item_TOTAL_UNIDADES_DIS.attr('style', normalStyleA);
+                    item_TOTAL_EXIS_ACT.attr('style', normalStyleA);
+                    item_TOTAL_EXIS_NVA.attr('style', normalStyleA);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction valida-numeros-distribuir (
+        name: Valida Numeros Distribuir
+        execution {
+            sequence: 40
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P33_DISTRIBUIR
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Permitir solo dígitos 0-9
+                    var valor = $v('P33_DISTRIBUIR');
+                    var valorLimpio = valor.replace(/[^0-9]/g, '');
+                    
+                    if (valor !== valorLimpio) {
+                        apex.item('P33_DISTRIBUIR').setValue(valorLimpio);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction valida-numeros-positivos (
+        name: Valida Numeros Positivos
+        execution {
+            sequence: 60
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P33_PCOSTO_NUEVO
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Permitir solo dígitos 0-9 y coma
+                    var valor = $v('P33_PCOSTO_NUEVO');
+                    var valorLimpio = valor.replace(/[^0-9,]/g, '');
+                    
+                    if (valor !== valorLimpio) {
+                        apex.item('P33_PCOSTO_NUEVO').setValue(valorLimpio);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p33-fecha (
+        itemName: P33_FECHA
+        execution {
+            sequence: 10
+        }
+        computation {
+            type: expression
+            plsqlExpression: :FECHA_FORMAT
+        }
+    )
+
+    process clear-carga (
+        name: Clear Carga
+        type: invokeApi
+        invoke {
+            package: MANAGE_CARGA
+            procedureOrFunction: CLEAR_CARGA
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 61838613159246011
+        }
+        serverSideCondition {
+            whenButtonPressed: @cancelar
+            type: itemIsNotNull
+            item: IN_PRODUCTO_ID_LOC
+        }
+    )
+
+    process crear-carga (
+        name: Crear Carga
+        type: invokeApi
+        invoke {
+            package: MANAGE_CARGA
+            procedureOrFunction: CREATE_CARGA
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Se ha completado el proceso de carga de inventario simultanea en sedes.
+        }
+        error {
+            errorMessage: Ha ocurrido algún error en el procesamiento, verifique los datos y vuelva a intentar.
+        }
+        advanced {
+            executionMappingIdentifier: 61840113103246026
+        }
+
+        parameter p_act_pcosto (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: item
+                item: P33_ACT_PCOSTO
+            }
+            advanced {
+                displaySequence: 30
+            }
+        )
+
+        parameter p_distribuir (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: item
+                item: P33_DISTRIBUIR
+            }
+            advanced {
+                displaySequence: 20
+            }
+        )
+
+        parameter p_invent_tproducto (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: item
+                item: IN_PRODUCTO_ID_LOC
+            }
+            advanced {
+                displaySequence: 10
+            }
+        )
+
+        parameter p_pcosto_nuevo (
+            parameter {
+                dataType: number
+            }
+            value {
+                type: item
+                item: P33_PCOSTO_NUEVO
+            }
+            advanced {
+                displaySequence: 40
+            }
+        )
+
+    )
+
+    process process-carga-batch (
+        name: PROCESS_CARGA_BATCH
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_registros         APEX_JSON.T_VALUES;
+                    l_count             NUMBER := 0;
+                    l_cantidad          NUMBER := 0;
+                    l_cargar_reg        NUMBER := 0;
+                    l_reg_positivos     NUMBER := 0;
+                    l_existencia_act    NUMBER := 0;
+                    l_existencia_nva    NUMBER := 0;
+                    l_swCountPrecio     NUMBER := 0;
+                    l_pr2               NUMBER := 0;
+                    l_pr3               NUMBER := 0;
+                BEGIN    
+                    --
+                    -- Parsear JSON
+                    APEX_JSON.PARSE(l_registros, apex_application.g_x01);
+                    --
+                    -- Recorrer registros
+                    FOR i IN 1..APEX_JSON.GET_COUNT(p_path => '.', p_values => l_registros) LOOP
+                        --
+                        MANAGE_CARGA.add_carga ( p_invent_id        => APEX_JSON.GET_NUMBER( p_path   => '[%d].invent_id'
+                                                                                           , p0       => i
+                                                                                           , p_values => l_registros) 
+                                               , p_invent_pr1       => APEX_JSON.GET_NUMBER( p_path   => '[%d].pr1'
+                                                                                           , p0       => i
+                                                                                           , p_values => l_registros)
+                                               , p_invent_pr2       => APEX_JSON.GET_NUMBER( p_path   => '[%d].pr2'
+                                                                                           , p0       => i
+                                                                                           , p_values => l_registros)
+                                               , p_invent_pr3       => APEX_JSON.GET_NUMBER( p_path   => '[%d].pr3'
+                                                                                           , p0       => i
+                                                                                           , p_values => l_registros)
+                                               , p_cargar           => APEX_JSON.GET_NUMBER( p_path   => '[%d].cargar'
+                                                                                           , p0       => i
+                                                                                           , p_values => l_registros)
+                                               , p_invent_promocion => APEX_JSON.GET_VARCHAR2( p_path   => '[%d].promocion'
+                                                                                             , p0       => i
+                                                                                             , p_values => l_registros)
+                                               );
+                        --
+                        l_cargar_reg := APEX_JSON.GET_NUMBER( p_path   => '[%d].cargar'
+                                                          , p0       => i
+                                                          , p_values => l_registros);
+                        --     
+                        l_count := l_count + CASE WHEN l_cargar_reg = 0 THEN 0 ELSE 1 END;
+                        --                                     
+                        l_cantidad := l_cantidad + APEX_JSON.GET_NUMBER( p_path   => '[%d].cargar'
+                                                                       , p0       => i
+                                                                       , p_values => l_registros);
+                        --
+                        l_existencia_act := l_existencia_act + APEX_JSON.GET_NUMBER( p_path   => '[%d].existencia_act'
+                                                                                   , p0       => i
+                                                                                   , p_values => l_registros);
+                        --                                                                        
+                        l_existencia_nva := l_existencia_nva + APEX_JSON.GET_NUMBER( p_path   => '[%d].existencia_nva'
+                                                                                   , p0       => i
+                                                                                   , p_values => l_registros);
+                        --                                                                                                              
+                    END LOOP;
+                        --                                                                        
+                    l_swCountPrecio := APEX_JSON.GET_NUMBER( p_path   => '[%d].swCountPrecio'
+                                                           , p0       => APEX_JSON.GET_COUNT(p_path => '.', p_values => l_registros)
+                                                           , p_values => l_registros);
+                    --
+                    --
+                    -- Respuesta exitosa
+                    apex_json.open_object;
+                    apex_json.write('success', true);
+                    apex_json.write('total_registros', l_count);
+                    apex_json.write('total_cargar', l_cantidad);
+                    apex_json.write('total_existencia_act', l_existencia_act);
+                    apex_json.write('total_existencia_nva', l_existencia_nva);
+                    apex_json.write('swCountPrecio', l_swCountPrecio);
+                    apex_json.write('message', 'Procesado correctamente');
+                    apex_json.close_object;
+                    
+                EXCEPTION
+                    WHEN OTHERS THEN
+                        apex_json.open_object;
+                        apex_json.write('success', false);
+                        apex_json.write('message', SQLERRM);
+                        apex_json.close_object;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 59815016865727450
+        }
+    )
+
+    branch (
+        name: Al Menu Anterior
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 901
+                clearCache: 901
+            }
+        }
+    )
+
+)
+

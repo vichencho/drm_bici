@@ -1,0 +1,890 @@
+page 8110 (
+    name: Mantenimiento Inventario Ligero
+    alias: MANTENIMIENTOINVENTARIOLIGERO
+    title: Mantenimiento Inventario Ligero
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            /*
+            function startSpeechRecognition() {
+                var recognition = new webkitSpeechRecognition();
+                recognition.lang = 'es-419';
+                
+                recognition.onresult = function(event) {
+                    var result = event.results[0][0].transcript;
+                    var sanitizedResult = result.replace(/[^a-zA-Z0-9\s]/g, ""); // Removes special characters
+                    document.getElementById('P40_BUSCAR').value = sanitizedResult;
+                    
+                    // Trigger APEX page submission
+                    //apex.submit({request: "P40_BUSCAR"});
+                    apex.event.trigger("#P40_BUSCAR", "keyup");
+                };
+            
+                recognition.start();
+            }
+            */
+            
+            function startSpeechRecognition() { 
+                var recognition = new webkitSpeechRecognition(); 
+                recognition.lang = 'es-419'; 
+                recognition.continuous = false;
+                recognition.interimResults = true;  // Mostrar resultados mientras habla
+                 
+                recognition.onstart = function() {
+                    // Indicar que está escuchando
+                    apex.item("P40_BUSCAR").setValue("🎤 Escuchando...");
+                };
+                
+                recognition.onresult = function(event) { 
+                    var result = event.results[0][0].transcript; 
+                    var sanitizedResult = result.replace(/[^a-zA-Z0-9\sáéíóúÁÉÍÓÚñÑ]/g, ""); 
+                    
+                    // Actualizar el valor mientras habla
+                    apex.item("P40_BUSCAR").setValue(sanitizedResult);
+                    
+                    // Si es el resultado final (dejó de hablar)
+                    if (event.results[0].isFinal) {
+                        // Disparar la búsqueda
+                        apex.event.trigger("#P40_BUSCAR", "keyup");
+                    }
+                }; 
+                
+                recognition.onerror = function(event) {
+                    console.error('Error:', event.error);
+                    apex.item("P40_BUSCAR").setValue("");
+                };
+             
+                recognition.start(); 
+            }
+            
+            ```
+    }
+    security {
+        authorizationScheme: @drm-rol-vendedor
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region inventario (
+        name: Inventario
+        title: Mantenimiento Inventario (Ligero)
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT i.invent_id
+                     , (select sede_sede from drm_tsede where sede_id = i.invent_tsede) sede_sede
+                     , p.producto_id
+                     , p.producto_producto producto_producto
+                     , m.marca_marca
+                     , i.invent_pcosto
+                     , i.invent_pr1
+                     , DRM_QSYSAPP.Get_Precio_N(i.invent_pr1, 1) precio_hablador_usd
+                     , DRM_QSYSAPP.Get_Precio_N(i.invent_pr1, 2) precio_hablador_ves
+                     , i.invent_existencia
+                     , i.invent_consignados
+                     , i.invent_tsede
+                  FROM drm_tinvent i
+                      JOIN drm_tproducto p ON p.producto_id = i.invent_tproducto
+                      JOIN drm_tmarca m ON p.producto_tmarca = m.marca_id
+                 WHERE i.invent_tsede = DECODE(drm_qsysapp.user_sede(:APP_USER), 999,i.invent_tsede, drm_qsysapp.user_sede(:APP_USER)) 
+                 -- WHERE i.invent_tsede = DECODE(drm_qsysapp.is_super_administrator(:APP_USER),TRUE,i.invent_tsede, drm_qsysapp.user_sede(:APP_USER)) 
+                   AND UPPER(p.producto_producto) LIKE '%' ||   REPLACE(
+                                                                        REGEXP_REPLACE(
+                                                                                        UPPER(:P8110_BUSCAR),
+                                                                                        '\b(EL|LOS|LA|LAS|DE|DEL|Y)\b',
+                                                                                        '',
+                                                                                        1,
+                                                                                        0,
+                                                                                        'i'
+                                                                                    ),
+                                                                                    ' ', '%'
+                                                                        ) || '%'
+                 ;
+                
+                ```
+            pageItemsToSubmit: P8110_BUSCAR
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--scrollBody
+                margin-top-none
+            ]
+        }
+        security {
+            authorizationScheme: @drm-rol-vendedor
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+            savePublicReport: true
+        }
+        advanced {
+            savedReportMappingIdentifier: 136841289469502948
+        }
+
+        column INVENT_CONSIGNADOS (
+            type: plainText
+            heading {
+                heading: Existencia<br>Consignados
+                alignment: end
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AN
+            }
+        )
+
+        column INVENT_EXISTENCIA (
+            type: plainText
+            heading {
+                heading: Existencia<br>Invent. Regular
+                alignment: end
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AM
+            }
+        )
+
+        column INVENT_ID (
+            type: hidden
+            heading {
+                heading: Invent ID
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column INVENT_PCOSTO (
+            type: plainText
+            heading {
+                heading: Precio Costo
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+            security {
+                authorizationScheme: @drm-rol-superadmin
+            }
+        )
+
+        column INVENT_PR1 (
+            type: plainText
+            heading {
+                heading: Precio<br>Normal
+                alignment: center
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column INVENT_TSEDE (
+            type: hidden
+            heading {
+                heading: Invent Tsede
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column MARCA_MARCA (
+            type: plainText
+            heading {
+                heading: Marca
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AO
+            }
+        )
+
+        column PRECIO_HABLADOR_USD (
+            type: plainText
+            heading {
+                heading: Precio<br>Hablador Usd
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column PRECIO_HABLADOR_VES (
+            type: plainText
+            heading {
+                heading: Precio<br>Hablador Ves
+                alignment: center
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        column PRODUCTO_ID (
+            type: plainText
+            heading {
+                heading: ID Producto
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column PRODUCTO_PRODUCTO (
+            type: link
+            heading {
+                heading: Producto
+            }
+            layout {
+                sequence: 80
+            }
+            link {
+                target: {
+                    page: 41
+                    items: {
+                        P41_INVENT_ID: #INVENT_ID#
+                    }
+                    clearCache: 41
+                }
+                linkText: #PRODUCTO_PRODUCTO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column SEDE_SEDE (
+            type: plainText
+            heading {
+                heading: Sede Inventario
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Ventas
+        }
+
+        savedReport 476354 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn INVENT_CONSIGNADOS (
+                sequence: 9
+            )
+
+            displayColumn INVENT_EXISTENCIA (
+                sequence: 10
+            )
+
+            displayColumn INVENT_PCOSTO (
+                sequence: 5
+            )
+
+            displayColumn INVENT_PR1 (
+                sequence: 8
+            )
+
+            displayColumn MARCA_MARCA (
+                sequence: 4
+            )
+
+            displayColumn PRECIO_HABLADOR_USD (
+                sequence: 6
+            )
+
+            displayColumn PRECIO_HABLADOR_VES (
+                sequence: 7
+            )
+
+            displayColumn PRODUCTO_ID (
+                sequence: 2
+            )
+
+            displayColumn PRODUCTO_PRODUCTO (
+                sequence: 3
+            )
+
+            displayColumn SEDE_SEDE (
+                sequence: 1
+            )
+
+            sort (
+                column: PRODUCTO_PRODUCTO
+                sort {
+                    sequence: 1
+                }
+            )
+
+            controlBreak (
+                column: SEDE_SEDE
+                layout {
+                    sequence: 1
+                }
+            )
+
+            highlight ir-condition (
+                condition {
+                    column: INVENT_EXISTENCIA
+                    value: 0
+                }
+                colors {
+                    background: #fc7993
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P8110_BUSCAR (
+        type: textField
+        label {
+            label: Búsqueda Dinámica
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 10
+            region: @inventario
+            slot: edit
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+                margin-right-none
+            ]
+            width: 30
+        }
+    )
+
+    button cesta (
+        buttonName: Cesta
+        label: Ir a la Cesta
+        layout {
+            sequence: 40
+            region: @inventario
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--primary
+                t-Button--iconLeft
+                t-Button--gapLeft
+                t-Button--gapRight
+                t-Button--gapTop
+                t-Button--padBottom
+            ]
+            icon: fa-cart-check
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 42
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: itemIsNotNullAndNotZero
+            item: SHOPPING_CART_ITEMS
+        }
+    )
+
+    button limpiar (
+        buttonName: Limpiar
+        label: Limpiar
+        layout {
+            sequence: 30
+            region: @inventario
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--gapLeft
+                t-Button--gapRight
+                t-Button--gapTop
+                t-Button--padBottom
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button microfono (
+        buttonName: Microfono
+        label: Microfono
+        layout {
+            sequence: 20
+            region: @inventario
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--gapRight
+            ]
+            icon: fa-microphone
+        }
+        behavior {
+            action: triggerAction
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+
+        triggerAction escuchar (
+            name: Escuchar
+            action: executeJsCode
+            settings {
+                jsCode: startSpeechRecognition();
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction a-la-cesta (
+        name: A la Cesta
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cesta
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: P8110_BUSCAR
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction boton-click (
+        name: Boton Click
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @limpiar
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P8110_BUSCAR
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: P8110_BUSCAR
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @inventario
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P8110_BUSCAR
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @inventario
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @inventario
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction enfocar-busqueda (
+        name: Enfocar Busqueda
+        execution {
+            sequence: 90
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @inventario
+        }
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P8110_BUSCAR
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction limpiar-buffer-cambios (
+        name: Limpiar Buffer Cambios
+        execution {
+            sequence: 70
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Limpiar cualquier cambio detectado
+                    $('[data-changed="true"]').removeAttr('data-changed');
+                    
+                    // Alternativamente, resetear el estado de la página
+                    apex.page.submitProcessed = true;
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction refrescar-busqueda (
+        name: Refrescar Busqueda
+        execution {
+            sequence: 40
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P8110_BUSCAR
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @inventario
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction refresco-inicial (
+        name: Refresco Inicial
+        execution {
+            sequence: 60
+        }
+        when {
+            event: ready
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P8110_BUSCAR
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @inventario
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-success-message (
+        name: Show Success Message
+        execution {
+            sequence: 30
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @inventario
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var productAction   = this.data.P41_ACTION,
+                    productQuantity = this.data.P41_CANTIDAD,
+                    productCard$  = apex.jQuery("#message_" + this.data.P41_INVENT_ID);
+                    
+                    if (productAction === 'ADD') {
+                            productCard$.text("Added " + productQuantity + " to cart!");
+                    } else if (productAction === 'EDIT') {
+                            productCard$.text("Updated quantity to " + productQuantity + "!");
+                    } else if (productAction === 'DELETE') {
+                            productCard$.text("Removed from cart!");
+                     }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-shopping-cart-header (
+        name: Update Shopping Cart Header
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @inventario
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: parseInt(this.data.P41_SHOPPING_CART_ITEMS) > 0
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Update Badge Text
+                    apex.jQuery(".js-shopping-cart-item .t-Button-badge").text('');
+                    
+                    // Update Icon
+                    apex.jQuery(".js-shopping-cart-item .t-Icon").removeClass('fa-cart-full').addClass('fa-cart-empty');
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Update Badge Text
+                    apex.jQuery(".js-shopping-cart-item .t-Button-badge").text(this.data.P41_SHOPPING_CART_ITEMS);
+                    
+                    // Update Icon
+                    apex.jQuery(".js-shopping-cart-item .t-Icon").removeClass('fa-cart-empty').addClass('fa-cart-full');
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

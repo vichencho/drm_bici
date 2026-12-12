@@ -1,0 +1,54 @@
+page 803 (
+    name: Órdenes Venta Motos
+    alias: ÓRDENES-VENTA-MOTOS
+    title: Órdenes Venta Motos
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @drm-rol-sedeadmin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region page-navigation-ordenes (
+        name: Page Navigation Ordenes
+        type: list
+        source {
+            list: @gestion-de-órdenes-venta-motos
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        headerAndFooter {
+            headerText: <h1>Gestión de Órdenes de Venta Motos</h1>
+        }
+        security {
+            authorizationScheme: @drm-rol-sedeadmin
+        }
+        componentAppearance {
+            listTemplate: @/cards
+            templateOptions: [
+                #DEFAULT#
+                u-colors
+                t-Cards--displaySubtitle
+                t-Cards--featured t-Cards--block force-fa-lg
+                t-Cards--displayIcons
+                t-Cards--4cols
+                t-Cards--hideBody
+                t-Cards--animColorFill
+            ]
+        }
+    )
+
+)
+

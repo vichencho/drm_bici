@@ -1,0 +1,71 @@
+buildOption commented-out (
+    name: Commented Out
+)
+
+buildOption feature-about-page (
+    name: Feature: About Page
+    status {
+        status: include
+    }
+    advanced {
+        featureIdentifier: APPLICATION_ABOUT_PAGE
+    }
+)
+
+buildOption feature-activity-reporting (
+    name: Feature: Activity Reporting
+    advanced {
+        featureIdentifier: APPLICATION_ACTIVITY_REPORTING
+    }
+)
+
+buildOption feature-configuration-options (
+    name: Feature: Configuration Options
+    status {
+        status: include
+    }
+    advanced {
+        featureIdentifier: APPLICATION_CONFIGURATION
+    }
+)
+
+buildOption feature-feedback (
+    name: Feature: Feedback
+    status {
+        status: include
+    }
+    advanced {
+        featureIdentifier: APPLICATION_FEEDBACK
+    }
+)
+
+buildOption feature-push-notifications (
+    name: Feature: Push Notifications
+    status {
+        status: include
+    }
+    advanced {
+        featureIdentifier: APPLICATION_PUSH_NOTIFICATIONS
+    }
+)
+
+buildOption feature-theme-style-selection (
+    name: Feature: Theme Style Selection
+    status {
+        status: include
+    }
+    advanced {
+        featureIdentifier: APPLICATION_THEME_STYLE_SELECTION
+    }
+)
+
+buildOption feature-user-settings (
+    name: Feature: User Settings
+    status {
+        status: include
+    }
+    advanced {
+        featureIdentifier: APPLICATION_USER_SETTINGS
+    }
+)
+

@@ -1,0 +1,13 @@
+authentication drm-custom-authentication (
+    name: drm_custom_authentication
+    type: custom
+    settings {
+        authFunctionName: DRM_QUSUARIO.PASS_AUTHENTICATION
+    }
+)
+
+authentication oracle-apex-accounts (
+    name: Oracle APEX Accounts
+    type: oracleApexAccounts
+)
+

@@ -1,0 +1,584 @@
+page 10061 (
+    name: Auditoria Inventario Detalle
+    alias: AUDITORIA-INVENTARIO-DETALLE
+    title: Auditoria Inventario Detalle
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region auditoria-inventario-detalle (
+        name: Auditoria Inventario Detalle
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select AUDIT_ID,
+                       AUDIT_TUSUARIO,
+                       AUDIT_TABLA,
+                       AUDIT_IDTABLA,
+                       AUDIT_TIPOPER,
+                       AUDIT_MODULO,
+                       AUDIT_PROCESO,
+                       AUDIT_TIMESTAMP,
+                       AUDIT_COLUMNA,
+                       AUDIT_OLDVALUE,
+                       AUDIT_NEWVALUE,
+                       AUDIT_LOG,
+                       CREATED,
+                       CREATED_BY,
+                       UPDATED,
+                       UPDATED_BY
+                  from DRM_TAUDIT
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    pageItem P10061_AUDIT_COLUMNA (
+        type: displayOnly
+        label {
+            label: Columna
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_COLUMNA
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10061_AUDIT_ID (
+        type: displayOnly
+        label {
+            label: Audit_ID
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P10061_AUDIT_IDTABLA (
+        type: displayOnly
+        label {
+            label: ID Tabla
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_IDTABLA
+            dataType: number
+        }
+    )
+
+    pageItem P10061_AUDIT_LOG (
+        type: displayOnly
+        label {
+            label: Log
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_LOG
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10061_AUDIT_MODULO (
+        type: displayOnly
+        label {
+            label: Módulo
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_MODULO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10061_AUDIT_NEWVALUE (
+        type: displayOnly
+        label {
+            label: Valor Nuevo
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_NEWVALUE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10061_AUDIT_OLDVALUE (
+        type: displayOnly
+        label {
+            label: Valor Anterior
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_OLDVALUE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10061_AUDIT_PROCESO (
+        type: displayOnly
+        label {
+            label: Proceso
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_PROCESO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10061_AUDIT_TABLA (
+        type: displayOnly
+        label {
+            label: Tabla
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_TABLA
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10061_AUDIT_TIMESTAMP (
+        type: displayOnly
+        label {
+            label: Time Stamp
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_TIMESTAMP
+            dataType: timestamp
+        }
+    )
+
+    pageItem P10061_AUDIT_TIPOPER (
+        type: displayOnly
+        label {
+            label: Operación
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_TIPOPER
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10061_AUDIT_TUSUARIO (
+        type: selectList
+        label {
+            label: Usuario
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tusuario-usuario-usuario
+        }
+        layout {
+            sequence: 20
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: AUDIT_TUSUARIO
+            dataType: number
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P10061_CREATED (
+        type: displayOnly
+        label {
+            label: Created
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: CREATED
+            dataType: timestamp
+        }
+    )
+
+    pageItem P10061_CREATED_BY (
+        type: displayOnly
+        label {
+            label: Created By
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P10061_UPDATED (
+        type: displayOnly
+        label {
+            label: Updated
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: UPDATED
+            dataType: timestamp
+        }
+    )
+
+    pageItem P10061_UPDATED_BY (
+        type: displayOnly
+        label {
+            label: Updated By
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @auditoria-inventario-detalle
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @auditoria-inventario-detalle
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P10061_AUDIT_ID
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    validation p10061-audit-timestamp-must-be-timestamp (
+        name: P10061_AUDIT_TIMESTAMP must be timestamp
+        execution {
+            sequence: 70
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P10061_AUDIT_TIMESTAMP
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P10061_AUDIT_TIMESTAMP
+        }
+    )
+
+    validation p10061-created-must-be-timestamp (
+        name: P10061_CREATED must be timestamp
+        execution {
+            sequence: 120
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P10061_CREATED
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P10061_CREATED
+        }
+    )
+
+    validation p10061-updated-must-be-timestamp (
+        name: P10061_UPDATED must be timestamp
+        execution {
+            sequence: 140
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P10061_UPDATED
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P10061_UPDATED
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 115091857013553387
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-auditoria-inventario-detalle (
+        name: Initialize form Auditoria Inventario Detalle
+        type: formInitialization
+        formRegion: @auditoria-inventario-detalle
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 115091035558553385
+        }
+    )
+
+)
+

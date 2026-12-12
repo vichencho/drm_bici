@@ -1,0 +1,127 @@
+page 12000 (
+    name: Enviar Notificacion Push
+    alias: ENVIAR-NOTIFICACION-PUSH
+    title: Enviar Notificacion Push
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region notificacion-push (
+        name: Notificacion Push
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P12000_DESTINATARIO (
+        type: textField
+        label {
+            label: Destinatario
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @notificacion-push
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P12000_MENSAJE (
+        type: textField
+        label {
+            label: Mensaje
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @notificacion-push
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P12000_TITULO (
+        type: textField
+        label {
+            label: Titulo
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @notificacion-push
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button notificacion (
+        buttonName: Notificacion
+        label: Enviar Notificacion
+        layout {
+            sequence: 40
+            region: @notificacion-push
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process enviar-notificacion (
+        name: Enviar Notificacion
+        type: sendPushNotification
+        settings {
+            to: &P12000_DESTINATARIO.
+            title: &P12000_TITULO.
+            body: &P12000_MENSAJE.
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 82591852463655945
+        }
+        serverSideCondition {
+            whenButtonPressed: @notificacion
+        }
+    )
+
+)
+

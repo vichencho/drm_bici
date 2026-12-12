@@ -1,0 +1,128 @@
+page 10041 (
+    name: Feedback Submitted
+    alias: FEEDBACK-SUBMITTED
+    title: Envío de Comentario
+    pageGroup: @administration
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    config {
+        buildOption: @feature-feedback
+    }
+
+    region comentario-enviado (
+        name: Comentario Enviado
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/alert
+            templateOptions: [
+                #DEFAULT#
+                t-Alert--wizard
+                t-Alert--customIcons
+                t-Alert--success
+            ]
+            icon: fa-check-circle
+        }
+    )
+
+    button close (
+        buttonName: CLOSE
+        label: Cerrar
+        layout {
+            sequence: 20
+            region: @comentario-enviado
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+            cssClasses: w40p
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction dialog-closed (
+        name: Dialog Closed
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: jsExpression
+            javaScriptExpression: window
+        }
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @close
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    process close-mi-dialog (
+        name: Close mi Dialog
+        type: closeDialog
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 89394815455187449
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    branch (
+        name: Go To Page 70
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 70
+                clearCache: 70
+                action: clearRegions
+            }
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+)
+

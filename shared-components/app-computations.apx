@@ -1,0 +1,110 @@
+appComputation br (
+    itemName: BR
+    execution {
+        sequence: 5
+        point: afterAuthentication
+    }
+    computation {
+        staticValue: <br>
+    }
+)
+
+appComputation fecha-format (
+    itemName: FECHA_FORMAT
+    execution {
+        sequence: 20
+        point: beforeHeader
+    }
+    computation {
+        type: expression
+        plsqlExpression: TO_DATE(TO_CHAR(LOCALTIMESTAMP, 'DD/MM/YYYY'), 'DD/MM/YYYY')
+    }
+)
+
+appComputation g-notif-no-vistas (
+    itemName: G_NOTIF_NO_VISTAS
+    execution {
+        sequence: 10
+        point: beforeHeader
+    }
+    computation {
+        type: sqlQuerySingleValue
+        sqlQuery:
+            ```sql
+            SELECT COUNT(*)
+            FROM drm_tnotificacion
+            WHERE notif_tusuario_destino = (
+                SELECT usuario_id
+                FROM drm_tusuario
+                WHERE UPPER(usuario_usuario) = UPPER(:APP_USER)
+            )
+            AND notif_estatus = 'NO_VISTA'
+            AND NVL(notif_expirada, 'N') = 'N'
+            ```
+    }
+)
+
+appComputation sede-usuario (
+    itemName: SEDE_USUARIO
+    execution {
+        sequence: 30
+        point: afterAuthentication
+    }
+    computation {
+        type: expression
+        plsqlExpression: DRM_QSYSAPP.get_sede_sede(:APP_USER)
+    }
+)
+
+appComputation sede-usuario-num (
+    itemName: SEDE_USUARIO_NUM
+    execution {
+        sequence: 40
+        point: afterAuthentication
+    }
+    computation {
+        type: expression
+        plsqlExpression: DRM_QSYSAPP.user_sede(:APP_USER)
+    }
+)
+
+appComputation tasa-bcv (
+    itemName: TASA_BCV
+    execution {
+        sequence: 50
+        point: afterAuthentication
+    }
+    computation {
+        type: sqlQuerySingleValue
+        sqlQuery:
+            ```sql
+            SELECT paramempresa_number
+              FROM drm_tparamempresa 
+             WHERE paramempresa_codigo = 'TDBCV'
+            ```
+    }
+    error {
+        errorMessage: Error en definición de tasa BCV.
+    }
+)
+
+appComputation tasa-paralela (
+    itemName: TASA_PARALELA
+    execution {
+        sequence: 60
+        point: afterAuthentication
+    }
+    computation {
+        type: sqlQuerySingleValue
+        sqlQuery:
+            ```sql
+            SELECT paramempresa_number
+              FROM drm_tparamempresa 
+             WHERE paramempresa_codigo = 'TDPAR'
+            ```
+    }
+    error {
+        errorMessage: Error en definición de tasa Paralela.
+    }
+)
+

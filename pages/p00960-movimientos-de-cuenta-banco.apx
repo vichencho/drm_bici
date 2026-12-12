@@ -1,0 +1,1276 @@
+page 960 (
+    name: Movimientos de Cuenta Banco
+    alias: MOVIMIENTOS-DE-CUENTA-BANCO
+    title: Movimientos de Cuenta Banco
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function getSelectedMovBanco() {
+                const regionId = "movimientos-de-cuenta-banco";
+                const idColumn = "MOVBANCO_ID";
+                const targetId = 'P960_MOVBANCO_ID';
+                const montoColumn = "MOVBANCO_MONTO";
+                const targetMonto = 'P960_TOTAL_MOVBANCO';
+                
+                try {
+                    const igRegion = apex.region(regionId);
+                    if (!igRegion || !igRegion.call) {
+                        console.error("Error: La región Interactive Grid '" + regionId + "' no se encontró o no es un IG válido.");
+                        return;
+                    }
+            
+                    const gridView = igRegion.call("getViews", "grid");
+                    if (!gridView) {
+                        console.error("Error: No se pudo obtener la vista de cuadrícula para la región '" + regionId + "'.");
+                        return;
+                    }
+            
+                    const model = gridView.model;
+                    const selectedRecords = igRegion.call("getSelectedRecords");
+            
+                    if (selectedRecords.length === 0) {
+                        // Si no hay registros seleccionados, limpiar todos los ítems de destino
+                        apex.item(targetId).setValue('');
+                        apex.item(targetMonto).setValue('');
+                        return;
+                    }
+            
+                    // Extraer IDs, Movimientos y Precios Normales
+                    const ids = selectedRecords
+                        .map(record => model.getValue(record, idColumn))
+                        .filter(p => p !== null && p !== undefined && String(p).trim() !== '');
+            
+                    const montos = selectedRecords
+                        .map(record => model.getValue(record, montoColumn))
+                        .filter(p => p !== null && p !== undefined && String(p).trim() !== '');
+            
+                    // Inyectar en los ítems de la página
+                    // Usa el delimitador adecuado para cada ítem.
+                    // Si estos ítems son de tipo "Text Field" o "Hidden Item", la longitud de la cadena no será un problema.
+                    apex.item(targetId).setValue(ids.join(':'));
+                    apex.item(targetMonto).setValue(montos.join(':'));
+            
+                   // apex.item(targetSelprecio).setValue(preciosReturnDisplays.join(':'));
+            
+                    
+            /*
+                    //  ************************************************************************
+                    // Log the retrieved values for debugging
+                    console.log(`Debug: Values retrieved for record ID :
+                    Product Name: '${productos}'
+                    preciosReturnValues: '${preciosReturnValues}'
+                    descriprecios: '${descriprecios}'
+                    `);
+                    console.log(`Debug: Values retrieved for record ID :
+                    Item :` + $v('P762_PRECIO_SELECCIONADO_DES')
+                    );
+                    //  ************************************************************************
+            */
+                } catch (e) {
+                    console.error("Error en getSelectedMovBanco:", e);
+                    // Opcional: mostrar un mensaje de error al usuario
+                    apex.message.alert('Ha ocurrido un error al obtener los movimiento(s) seleccionados.');
+                }
+            }
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region conciliacion-cashea (
+        name: Conciliacion Pagos Cashea
+        title: <span><h2>CONCILIACIÓN PAGOS CASHEA</h2></span>
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region conciliación (
+        name: Conciliación
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @conciliacion-cashea
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                margin-top-lg
+            ]
+        }
+    )
+
+    region movimientos-de-cuenta-banco (
+        name: Movimientos de Cuenta Banco
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT banco_id
+                     , banco_codigo
+                     , banco_banco
+                     , cuentabanco_id
+                     , cuentabanco_cuentabanco
+                     , movbanco_id
+                     , movbanco_fecha
+                     , movbanco_referencia
+                     , movbanco_movbanco
+                     , movbanco_ie
+                     , movbanco_monto
+                     , movbanco_conciliado_cashea
+                     , movbanco_montodif
+                     , movbanco_montodif_obs
+                  FROM drm_vbancocuentamov
+                 WHERE banco_id = :P960_BANCO_ID
+                   AND movbanco_ie = 'I'
+                ```
+            pageItemsToSubmit: P960_BANCO_ID
+        }
+        layout {
+            sequence: 10
+            parentRegion: @conciliacion-cashea
+            slot: subRegions
+            columnSpan: 10
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Form--slimPadding
+                margin-top-none
+                margin-bottom-md
+            ]
+        }
+        headerAndFooter {
+            headerText: <h3>Movimientos Banco</h3>
+        }
+        componentAppearance {
+            selectFirstRow: false
+        }
+        toolbar {
+            show: false
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+            download: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 20212309280002506
+        }
+
+        savedReport primary (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @BANCO_ID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @BANCO_CODIGO
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @BANCO_BANCO
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @CUENTABANCO_ID
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @CUENTABANCO_CUENTABANCO
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @MOVBANCO_ID
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @MOVBANCO_FECHA
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @MOVBANCO_REFERENCIA
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @MOVBANCO_MOVBANCO
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @MOVBANCO_IE
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @MOVBANCO_MONTO
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @MOVBANCO_CONCILIADO_CASHEA
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @MOVBANCO_MONTODIF
+                layout {
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @MOVBANCO_MONTODIF_OBS
+                layout {
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_SELECTOR
+                layout {
+                    sequence: 15
+                }
+            )
+
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            heading {
+                heading: Seleccionar</br>Movimiento
+            }
+            settings {
+                enableMultiSelect: false
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column BANCO_BANCO (
+            type: hidden
+            heading {
+                heading: Banco Banco
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: BANCO_BANCO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column BANCO_CODIGO (
+            type: hidden
+            heading {
+                heading: Código</br>Banco
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: BANCO_CODIGO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column BANCO_ID (
+            type: hidden
+            heading {
+                heading: Banco Id
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: BANCO_ID
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CUENTABANCO_CUENTABANCO (
+            type: textField
+            heading {
+                heading: Cuenta</br>Banco
+                alignment: center
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                valueRequired: true
+                maxLength: 20
+            }
+            source {
+                databaseColumn: CUENTABANCO_CUENTABANCO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column CUENTABANCO_ID (
+            type: hidden
+            heading {
+                heading: Cuentabanco Id
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: CUENTABANCO_ID
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column MOVBANCO_CONCILIADO_CASHEA (
+            type: selectList
+            heading {
+                heading: Movimiento</br>Conciliado ?
+                alignment: center
+            }
+            lov {
+                type: sharedComponent
+                lov: @drm-activo-lov
+            }
+            layout {
+                sequence: 130
+                columnAlignment: center
+            }
+            source {
+                databaseColumn: MOVBANCO_CONCILIADO_CASHEA
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column MOVBANCO_FECHA (
+            type: datePicker
+            heading {
+                heading: Fecha</br>Movimiento
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: MOVBANCO_FECHA
+                dataType: date
+            }
+        )
+
+        column MOVBANCO_ID (
+            type: hidden
+            heading {
+                heading: Movbanco Id
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: MOVBANCO_ID
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column MOVBANCO_IE (
+            type: hidden
+            heading {
+                heading: Ingreso /<br>Egreso
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: MOVBANCO_IE
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column MOVBANCO_MONTO (
+            type: numberField
+            heading {
+                heading: Monto</br>Movimiento
+                alignment: center
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: MOVBANCO_MONTO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column MOVBANCO_MONTODIF (
+            type: numberField
+            heading {
+                heading: Diferencia</br>Pre Conciliación
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: MOVBANCO_MONTODIF
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column MOVBANCO_MONTODIF_OBS (
+            type: textField
+            heading {
+                heading: Observación</br>Concciliación
+                alignment: center
+            }
+            layout {
+                sequence: 150
+            }
+            validation {
+                maxLength: 255
+            }
+            source {
+                databaseColumn: MOVBANCO_MONTODIF_OBS
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column MOVBANCO_MOVBANCO (
+            type: textField
+            heading {
+                heading: Descripción</br>Movimiento
+                alignment: center
+            }
+            layout {
+                sequence: 100
+            }
+            validation {
+                valueRequired: true
+                maxLength: 255
+            }
+            source {
+                databaseColumn: MOVBANCO_MOVBANCO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column MOVBANCO_REFERENCIA (
+            type: textField
+            heading {
+                heading: Referencia</br>Movimiento
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                maxLength: 20
+            }
+            source {
+                databaseColumn: MOVBANCO_REFERENCIA
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+    )
+
+    region ordenes-cashea (
+        name: Ordenes Cashea
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                /*
+                SELECT orden_id
+                     , orden_tsede
+                     , orden_fecha
+                     , orden_status
+                     , orden_fiscal
+                     , orden_tasabcv
+                     , orden_tasaparalela
+                     , orden_cashea
+                     , orden_pctcashea
+                     , orden_inicashea
+                     , orden_saldocashea
+                     , orden_tmovbanco
+                  FROM drm_torden
+                 WHERE orden_cashea = 'S' 
+                   AND orden_fecha >= TO_DATE(:P960_FECHA_INICIAL, 'DD/MM/YYYY')
+                   AND orden_fecha <= TO_DATE(:P960_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                */
+                 SELECT orden_id
+                     , orden_fecha
+                     , tasa_bcv
+                     , tasa_paralela
+                     , orden_pctcashea
+                     , ves_equivale_usd + monto_total_usd   AS orden_inicashea
+                     , orden_referencia
+                     , saldo_cashea orden_saldocashea
+                     , orden_tmovbanco
+                  FROM drm_vordenes_consolidada
+                 WHERE orden_fecha >= TO_DATE(:P960_FECHA_INICIAL, 'DD/MM/YYYY')
+                   AND orden_fecha <= TO_DATE(:P960_FECHA_FINAL, 'DD/MM/YYYY') + 0.99999
+                   AND orden_cashea = 'S'
+                ```
+        }
+        layout {
+            sequence: 30
+            parentRegion: @conciliacion-cashea
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        headerAndFooter {
+            headerText: <h3>Órdenes CASHEA con Saldos Pendientes</h3>
+        }
+        componentAppearance {
+            selectFirstRow: false
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 20214690843002529
+        }
+
+        savedReport primary (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @ORDEN_ID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_FECHA
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_PCTCASHEA
+                layout {
+                    sequence: 17
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_INICASHEA
+                layout {
+                    sequence: 18
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_SALDOCASHEA
+                layout {
+                    sequence: 19
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_TMOVBANCO
+                layout {
+                    sequence: 20
+                }
+            )
+
+            displayColumn (
+                column: @TASA_BCV
+                layout {
+                    sequence: 21
+                }
+            )
+
+            displayColumn (
+                column: @TASA_PARALELA
+                layout {
+                    sequence: 22
+                }
+            )
+
+            displayColumn (
+                column: @ORDEN_REFERENCIA
+                layout {
+                    sequence: 23
+                }
+            )
+
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column ORDEN_FECHA (
+            type: datePicker
+            heading {
+                heading: Fecha
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ORDEN_FECHA
+                dataType: timestamp
+            }
+        )
+
+        column ORDEN_ID (
+            type: hidden
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: ORDEN_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDEN_INICASHEA (
+            type: numberField
+            heading {
+                heading: Inicial</br>Cancelada
+                alignment: center
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: ORDEN_INICASHEA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ORDEN_PCTCASHEA (
+            type: numberField
+            heading {
+                heading: Porcentaje</br>Inicial
+                alignment: center
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 990D00
+            }
+            source {
+                databaseColumn: ORDEN_PCTCASHEA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ORDEN_REFERENCIA (
+            type: textField
+            heading {
+                heading: Referencia</br>Mov Banco
+            }
+            layout {
+                sequence: 230
+            }
+            validation {
+                maxLength: 20
+            }
+            source {
+                databaseColumn: ORDEN_REFERENCIA
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column ORDEN_SALDOCASHEA (
+            type: numberField
+            heading {
+                heading: Saldo</br>Pendiente
+                alignment: center
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: ORDEN_SALDOCASHEA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ORDEN_TMOVBANCO (
+            type: hidden
+            heading {
+                heading: Orden Tmovbanco
+            }
+            layout {
+                sequence: 240
+            }
+            source {
+                databaseColumn: ORDEN_TMOVBANCO
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TASA_BCV (
+            type: numberField
+            heading {
+                heading: Tasa Bcv
+                alignment: end
+            }
+            layout {
+                sequence: 210
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: TASA_BCV
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column TASA_PARALELA (
+            type: numberField
+            heading {
+                heading: Tasa Paralela
+                alignment: end
+            }
+            layout {
+                sequence: 220
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: TASA_PARALELA
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        page {
+            size: a4
+            units: millimeters
+            width: 297
+            height: 210
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    pageItem P960_BANCO_ID (
+        type: selectList
+        label {
+            label: Banco
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tbanco-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @movimientos-de-cuenta-banco
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-sm
+                t-Form-fieldContainer--noPadding
+                t-Form-fieldContainer--boldDisplay
+            ]
+            height: 1
+        }
+        default {
+            type: sqlQuerySingleValue
+            sqlQuerySingleValue:
+                ```sql
+                SELECT MIN(banco_id)
+                  FROM drm_tbanco
+                ```
+        }
+    )
+
+    pageItem P960_FECHA_FINAL (
+        type: datePicker
+        label {
+            label: Desde
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @ordenes-cashea
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: expression
+            plsqlExpression: :FECHA_FORMAT
+        }
+    )
+
+    pageItem P960_FECHA_INICIAL (
+        type: datePicker
+        label {
+            label: Desde
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @ordenes-cashea
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: expression
+            plsqlExpression: :FECHA_FORMAT
+        }
+    )
+
+    pageItem P960_MOVBANCO_ID (
+        type: textField
+        label {
+            label: Movbanco Id
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @movimientos-de-cuenta-banco
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P960_TOTAL_MOVBANCO (
+        type: numberField
+        label {
+            label: Total Movbanco
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @conciliación
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P960_TOTAL_ORDENES (
+        type: numberField
+        label {
+            label: Total Ordenes
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @conciliación
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+    )
+
+    button conciliar (
+        buttonName: Conciliar
+        label: Conciliar
+        layout {
+            sequence: 30
+            region: @conciliación
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--stretch
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction cambia-fecha-final (
+        name: Cambia Fecha Final
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P960_FECHA_FINAL
+        }
+
+        action native-submit-page_1 (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambia-fecha-inicial (
+        name: Cambia Fecha Inicial
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P960_FECHA_INICIAL
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cambia-seleccion-mov-banco (
+        name: Cambia Seleccion Mov Banco
+        execution {
+            sequence: 50
+        }
+        when {
+            event: region/interactiveGrid/interactivegridselectionchange
+            selectionType: region
+            region: @movimientos-de-cuenta-banco
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $v('MOVBANCO_MONTO')
+            }
+            affectedElements {
+                selectionType: items
+                items: P960_TOTAL_MOVBANCO
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction cambio-de-banco (
+        name: Cambio de Banco
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P960_BANCO_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @movimientos-de-cuenta-banco
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation mayor-o-igual-a-inicial (
+        name: Mayor o Igual a Inicial
+        execution {
+            sequence: 20
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                TO_DATE(:P960_FECHA_FINAL, 'DD/MM/YYYY') >= 
+                TO_DATE(:P960_FECHA_INICIAL, 'DD/MM/YYYY')
+                ```
+        }
+        error {
+            errorMessage: Fecha final debe ser mayor o igual a la fecha inicial, corrija.
+            associatedItem: @P960_FECHA_FINAL
+        }
+    )
+
+    validation menor-o-igual-a-final (
+        name: Menor o Igual a Final
+        execution {
+            sequence: 10
+        }
+        validation {
+            plsqlExpression:
+                ```plsql
+                TO_DATE(:P960_FECHA_INICIAL, 'DD/MM/YYYY') <= 
+                NVL(TO_DATE(:P960_FECHA_FINAL, 'DD/MM/YYYY'), 
+                    TO_DATE(:P960_FECHA_INICIAL, 'DD/MM/YYYY')
+                )
+                ```
+        }
+        error {
+            errorMessage: Fecha inicial debe ser menor o igual a la fecha final, corrija.
+            associatedItem: @P960_FECHA_INICIAL
+        }
+    )
+
+)
+

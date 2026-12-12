@@ -1,0 +1,124 @@
+page 26 (
+    name: Categorias
+    alias: CATEGORIAS
+    title: Categorias
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region categorias (
+        name: Categorias
+        type: tree
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select case when connect_by_isleaf = 1 then 0
+                            when level = 1             then 1
+                            else                           -1
+                       end as status, 
+                       level, 
+                       "CATEGORIA_CATEGORIA" as title, 
+                       null as icon, 
+                       "CATEGORIA_ID" as value, 
+                       null as tooltip, 
+                       null as link 
+                from "#OWNER#"."DRM_TCATEGORIA"
+                start with "CATEGORIA_CATEGORIA" is null
+                connect by prior "CATEGORIA_ID" = "CATEGORIA_TCATEGORIA"
+                order siblings by "CATEGORIA_CATEGORIA"
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        settings {
+            nodeLabelColumn: TITLE
+            nodeValueColumn: VALUE
+            hierarchy: notComputed
+            nodeStatusColumn: STATUS
+            hierarchyLevelColumn: LEVEL
+            linkColumn: LINK
+            iconCssClassColumn: ICON
+            defaultIconCssClass: icon-tree-folder
+            iconTypeCssClass: a-Icon
+        }
+    )
+
+    button contract-all (
+        buttonName: CONTRACT_ALL
+        label: Collapse All
+        layout {
+            sequence: 10
+            region: @categorias
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-tree-collapse (
+            action: collapseTree
+            affectedElements {
+                selectionType: region
+                region: @categorias
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button expand-all (
+        buttonName: EXPAND_ALL
+        label: Expand All
+        layout {
+            sequence: 10
+            region: @categorias
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-tree-expand (
+            action: expandTree
+            affectedElements {
+                selectionType: region
+                region: @categorias
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

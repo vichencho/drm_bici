@@ -1,0 +1,2470 @@
+page 753 (
+    name: Producto MM
+    alias: PRODUCTO-MM
+    title: Producto MultiMarcas
+    pageGroup: @administration
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 960
+        height: 760
+        maxWidth: 1200
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            img {
+               width: 100%; 
+               max-width: 100%; 
+               height: auto;
+            }
+            
+            .imgItem::before { 
+               content: 'DRM'; 
+               position: absolute; 
+               top: 120px; 
+               left: 80px; 
+               color: #000; 
+               opacity: 0.1; 
+               font-size: 6em; 
+               font-weight: 800; 
+               z-index: 10;
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @administration-rights
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region detalle-del-producto (
+        name: Detalle del Producto
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT producto_id
+                     , producto_tcategoria
+                     , producto_tmarca
+                     , producto_producto
+                     , producto_pcosto
+                     , producto_pnormal
+                     , producto_pcliente
+                     , producto_aprueba_pcliente
+                     , producto_pjefe
+                     , producto_aprueba_pjefe
+                     , producto_ppor2
+                     , producto_ppor3
+                     , producto_ppor4
+                     , producto_ppor5
+                     , producto_existencia_la
+                     , producto_enventa_la
+                     , producto_apartados_la
+                     , producto_entraslado_la
+                     , producto_consignados_la
+                     , producto_existencia_vr
+                     , producto_enventa_vr
+                     , producto_apartados_vr
+                     , producto_entraslado_vr
+                     , producto_consignados_vr
+                     , producto_existencia_lv
+                     , producto_enventa_lv
+                     , producto_apartados_lv
+                     , producto_entraslado_lv
+                     , producto_consignados_lv
+                     , producto_existencia_ee
+                     , producto_enventa_ee
+                     , producto_apartados_ee
+                     , producto_entraslado_ee
+                     , producto_consignados_ee
+                    -- , producto_descri
+                     , producto_image
+                     , producto_mimetype
+                     , producto_filename
+                     , producto_charset
+                     , producto_lastupdate
+                     , producto_activo
+                     , (select count(*) from dmm_tunidadmoto where unidadmoto_tproducto = producto_id) unidades
+                     , created
+                     , created_by
+                     , updated
+                     , updated_by
+                  FROM dmm_tproducto
+                
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region existencias-sedes (
+        name: Existencias Sedes
+        type: staticContent
+        layout {
+            sequence: 420
+            parentRegion: @detalle-del-producto
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noBorder
+                t-Region--scrollBody
+                t-Form--slimPadding
+                t-Form--leftLabels
+                t-Form--labelsAbove
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+    )
+
+    region imagen-de-producto (
+        name: Imagen de Producto
+        title: Imagen de Producto
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            columnSpan: 5
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+            cssClasses: imgItem
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                begin
+                  if :P753_PRODUCTO_ID is not null then
+                    for c1 in (select nvl(dbms_lob.getlength(producto_image),0) A from dmm_tproducto where producto_id = :P753_PRODUCTO_ID)
+                    loop
+                       if c1.A > 0 then
+                          return true;
+                       end if;
+                    end loop;
+                  end if;
+                  return false;
+                end;
+                ```
+        }
+    )
+
+    region unidades (
+        name: Unidades
+        title: Unidades
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT unidadmoto_id
+                     , unidadmoto_tproducto
+                     , unidadmoto_tsede
+                     , unidadmoto_tcondicion
+                     , unidadmoto_tcolor
+                     , unidadmoto_testatus
+                     , unidadmoto_placa
+                     , unidadmoto_detallecondicion
+                     , unidadmoto_descuento
+                     , created
+                     , created_by
+                     , updated
+                     , updated_by
+                  FROM dmm_tunidadmoto
+                 WHERE unidadmoto_tproducto = :p753_producto_id
+                ```
+            pageItemsToSubmit: P753_PRODUCTO_ID
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        toolbar {
+            controls: [
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: [
+                pdf
+                excel
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 104796397174617731
+        }
+
+        savedReport 1060251 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @UNIDADMOTO_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_TPRODUCTO
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_TSEDE
+                layout {
+                    show: false
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_TCONDICION
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_TCOLOR
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_TESTATUS
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_PLACA
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_DESCUENTO
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @CREATED
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED
+                layout {
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @UPDATED_BY
+                layout {
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @UNIDADMOTO_DETALLECONDICION
+                layout {
+                    sequence: 8
+                }
+            )
+
+            controlBreak (
+                column: @UNIDADMOTO_TSEDE
+                sort {
+                    nulls: last
+                }
+                layout {
+                    sequence: 1
+                }
+            )
+
+            highlight con-detalles (
+                name: Con Detalles
+                condition {
+                    column: @UNIDADMOTO_TCONDICION
+                    operator: notIn
+                    value: NormalExtra
+                }
+                colors {
+                    background: #fbfbdb
+                }
+                execution {
+                    sequence: 5
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CREATED (
+            type: hidden
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: CREATED
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column UNIDADMOTO_DESCUENTO (
+            type: numberField
+            heading {
+                heading: Descuento ($)
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
+            }
+            source {
+                databaseColumn: UNIDADMOTO_DESCUENTO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            security {
+                authorizationScheme: @drm-rol-superadmin
+            }
+        )
+
+        column UNIDADMOTO_DETALLECONDICION (
+            type: textarea
+            heading {
+                heading: Detalle Condición
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                maxLength: 1400
+            }
+            source {
+                databaseColumn: UNIDADMOTO_DETALLECONDICION
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column UNIDADMOTO_ID (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: UNIDADMOTO_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column UNIDADMOTO_PLACA (
+            type: textField
+            heading {
+                heading: Placa
+                alignment: center
+            }
+            settings {
+                textCase: upper
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 12
+            }
+            source {
+                databaseColumn: UNIDADMOTO_PLACA
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column UNIDADMOTO_TCOLOR (
+            type: selectList
+            heading {
+                heading: Color
+                alignment: center
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT color_color DISPLAY
+                         , color_id VALUE
+                      FROM dmm_tcolor
+                    ORDER BY color_id
+                    ```
+                displayExtraValues: false
+                displayNullValue: false
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: UNIDADMOTO_TCOLOR
+                dataType: number
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column UNIDADMOTO_TCONDICION (
+            type: selectList
+            heading {
+                heading: Condición
+                alignment: center
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT condicion_condicion DISPLAY
+                         , condicion_id VALUE
+                      FROM dmm_tcondicion
+                    ORDER BY condicion_condicion desc
+                    ```
+                displayExtraValues: false
+                displayNullValue: false
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: UNIDADMOTO_TCONDICION
+                dataType: number
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column UNIDADMOTO_TESTATUS (
+            type: selectList
+            heading {
+                heading: Estatus
+                alignment: center
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT estatus_estatus DISPLAY
+                         , estatus_id VALUE
+                      FROM dmm_testatus
+                    ORDER BY estatus_id
+                    ```
+                displayExtraValues: false
+                displayNullValue: false
+            }
+            layout {
+                sequence: 110
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: UNIDADMOTO_TESTATUS
+                dataType: number
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column UNIDADMOTO_TPRODUCTO (
+            type: hidden
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: UNIDADMOTO_TPRODUCTO
+                dataType: number
+            }
+            default {
+                type: item
+                item: P753_PRODUCTO_ID
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column UNIDADMOTO_TSEDE (
+            type: selectList
+            heading {
+                heading: Sede
+                alignment: center
+            }
+            lov {
+                type: sharedComponent
+                lov: @drm-tsede-sede-conteo
+                displayExtraValues: false
+                displayNullValue: false
+            }
+            layout {
+                sequence: 50
+                columnAlignment: center
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: UNIDADMOTO_TSEDE
+                dataType: number
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column UPDATED (
+            type: hidden
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: UPDATED
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column UPDATED_BY (
+            type: hidden
+            layout {
+                sequence: 160
+            }
+            source {
+                databaseColumn: UPDATED_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        page {
+            size: a4
+            units: millimeters
+            width: 297
+            height: 210
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Unidades
+        }
+    )
+
+    pageItem P753_CREATED (
+        type: displayOnly
+        label {
+            label: Creado el
+            alignment: left
+        }
+        layout {
+            sequence: 310
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: CREATED
+            dataType: date
+        }
+    )
+
+    pageItem P753_CREATED_BY (
+        type: displayOnly
+        label {
+            label: Creado por
+            alignment: left
+        }
+        layout {
+            sequence: 320
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P753_IMAGE (
+        type: displayImage
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @imagen-de-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            customAttributes: Style="background: #006bdc;"
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_IMAGE
+            dataType: blob
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                SELECT producto_mimetype 
+                  FROM dmm_tproducto 
+                 WHERE producto_id = :P753_PRODUCTO_ID 
+                   AND producto_mimetype like 'image%'
+                ```
+        }
+    )
+
+    pageItem P753_PRODUCTO_ACTIVO (
+        type: selectList
+        label {
+            label: Activo?
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-activo-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ACTIVO
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: S
+        }
+    )
+
+    pageItem P753_PRODUCTO_APARTADOS_EE (
+        type: hidden
+        layout {
+            sequence: 160
+            region: @existencias-sedes
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_APARTADOS_EE
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_APARTADOS_LA (
+        type: hidden
+        layout {
+            sequence: 130
+            region: @existencias-sedes
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_APARTADOS_LA
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_APARTADOS_LV (
+        type: hidden
+        layout {
+            sequence: 150
+            region: @existencias-sedes
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_APARTADOS_LV
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_APARTADOS_VR (
+        type: hidden
+        layout {
+            sequence: 140
+            region: @existencias-sedes
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_APARTADOS_VR
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_APRUEBA_PCLIENTE (
+        type: selectList
+        label {
+            label: Aprobado Prc Cliente
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-activo-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 230
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_APRUEBA_PCLIENTE
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    pageItem P753_PRODUCTO_APRUEBA_PJEFE (
+        type: selectList
+        label {
+            label: Aprobado Prc Jefe
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-activo-lov
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 250
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_APRUEBA_PJEFE
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    pageItem P753_PRODUCTO_CHARSET (
+        type: hidden
+        layout {
+            sequence: 380
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_CHARSET
+            dataType: varchar2
+        }
+    )
+
+    pageItem P753_PRODUCTO_CONSIGNADOS_EE (
+        type: hidden
+        layout {
+            sequence: 210
+            region: @existencias-sedes
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_CONSIGNADOS_EE
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_CONSIGNADOS_LA (
+        type: hidden
+        layout {
+            sequence: 180
+            region: @existencias-sedes
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_CONSIGNADOS_LA
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_CONSIGNADOS_LV (
+        type: hidden
+        layout {
+            sequence: 200
+            region: @existencias-sedes
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_CONSIGNADOS_LV
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_CONSIGNADOS_VR (
+        type: hidden
+        layout {
+            sequence: 190
+            region: @existencias-sedes
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_CONSIGNADOS_VR
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_ENTRASLADO_EE (
+        type: displayOnly
+        label {
+            label: En Traslado EE
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ENTRASLADO_EE
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_ENTRASLADO_LA (
+        type: displayOnly
+        label {
+            label: En Traslado LA
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ENTRASLADO_LA
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_ENTRASLADO_LV (
+        type: displayOnly
+        label {
+            label: En Traslado LV
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ENTRASLADO_LV
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_ENTRASLADO_VR (
+        type: displayOnly
+        label {
+            label: En Traslado VR
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ENTRASLADO_VR
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_ENVENTA_EE (
+        type: displayOnly
+        label {
+            label: En Venta EE
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ENVENTA_EE
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_ENVENTA_LA (
+        type: displayOnly
+        label {
+            label: En Venta LA
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ENVENTA_LA
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_ENVENTA_LV (
+        type: displayOnly
+        label {
+            label: En Venta LV
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ENVENTA_LV
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_ENVENTA_VR (
+        type: displayOnly
+        label {
+            label: En Venta VR
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ENVENTA_VR
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_EXISTENCIA_EE (
+        type: numberField
+        label {
+            label: El Espinal
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 40
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_EXISTENCIA_EE
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_EXISTENCIA_LA (
+        type: numberField
+        label {
+            label: La Asunción
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 10
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_EXISTENCIA_LA
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_EXISTENCIA_LV (
+        type: numberField
+        label {
+            label: La Vecindad
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 30
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_EXISTENCIA_LV
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_EXISTENCIA_VR (
+        type: numberField
+        label {
+            label: Villa Rosa
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 20
+            region: @existencias-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_EXISTENCIA_VR
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_FILENAME (
+        type: hidden
+        layout {
+            sequence: 370
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_FILENAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P753_PRODUCTO_ID (
+        type: displayOnly
+        label {
+            label: ID de Producto
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999999999
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P753_PRODUCTO_IMAGE (
+        type: fileUpload
+        label {
+            label: Imagen de Producto
+            alignment: left
+        }
+        storage {
+            mimeTypeColumn: PRODUCTO_MIMETYPE
+            filenameColumn: PRODUCTO_FILENAME
+            bobLastUpdatedColumn: PRODUCTO_LASTUPDATE
+        }
+        layout {
+            sequence: 300
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_IMAGE
+            dataType: blob
+        }
+    )
+
+    pageItem P753_PRODUCTO_LASTUPDATE (
+        type: hidden
+        layout {
+            sequence: 390
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_LASTUPDATE
+            dataType: date
+        }
+    )
+
+    pageItem P753_PRODUCTO_MIMETYPE (
+        type: hidden
+        layout {
+            sequence: 360
+            region: @detalle-del-producto
+            slot: regionBody
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_MIMETYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P753_PRODUCTO_PCLIENTE (
+        type: numberField
+        label {
+            label: Precio Cliente Especial
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 220
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_PCLIENTE
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_PCOSTO (
+        type: numberField
+        label {
+            label: Precio Costo
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 190
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_PCOSTO
+            dataType: number
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    pageItem P753_PRODUCTO_PJEFE (
+        type: numberField
+        label {
+            label: Precio Jefe
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 240
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_PJEFE
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_PNORMAL (
+        type: numberField
+        label {
+            label: Precio Venta Normal
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 200
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_PNORMAL
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_PPOR2 (
+        type: numberField
+        label {
+            label: Precio Cuando 2 Unidades
+            alignment: left
+        }
+        layout {
+            sequence: 260
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_PPOR2
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_PPOR3 (
+        type: numberField
+        label {
+            label: Precio Cuando 3 Unidades
+            alignment: left
+        }
+        layout {
+            sequence: 270
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_PPOR3
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_PPOR4 (
+        type: numberField
+        label {
+            label: Precio Cuando 4 Unidades
+            alignment: left
+        }
+        layout {
+            sequence: 280
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_PPOR4
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_PPOR5 (
+        type: numberField
+        label {
+            label: Precio Cuando 5 Unidades
+            alignment: left
+        }
+        layout {
+            sequence: 290
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
+            width: 30
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_PPOR5
+            dataType: number
+        }
+    )
+
+    pageItem P753_PRODUCTO_PRODUCTO (
+        type: textField
+        label {
+            label: Descripción del Producto
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 60
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 120
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_PRODUCTO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P753_PRODUCTO_TCATEGORIA (
+        type: selectList
+        label {
+            label: Categoría del Producto
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @dmm-categoria-mm
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 7
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_TCATEGORIA
+            dataType: number
+        }
+        readOnly {
+            type: itemIsNotNullAndNotZero
+            item: P753_UNIDADES
+        }
+    )
+
+    pageItem P753_PRODUCTO_TMARCA (
+        type: selectList
+        label {
+            label: Marca del Producto
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tmarca-marca
+        }
+        layout {
+            sequence: 50
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: PRODUCTO_TMARCA
+            dataType: number
+        }
+    )
+
+    pageItem P753_UNIDADES (
+        type: displayOnly
+        label {
+            label: Unidades
+            alignment: left
+        }
+        layout {
+            sequence: 210
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: UNIDADES
+            dataType: number
+            queryOnly: true
+        }
+    )
+
+    pageItem P753_UPDATED (
+        type: displayOnly
+        label {
+            label: Actualizado el
+            alignment: left
+        }
+        layout {
+            sequence: 330
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: UPDATED
+            dataType: date
+        }
+    )
+
+    pageItem P753_UPDATED_BY (
+        type: displayOnly
+        label {
+            label: Actualizado por
+            alignment: left
+        }
+        layout {
+            sequence: 340
+            region: @detalle-del-producto
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @detalle-del-producto
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P753_VIENE_DE (
+        type: hidden
+        layout {
+            sequence: 190
+            region: @buttons
+            slot: regionBody
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancelar
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+            ]
+        }
+        behavior {
+            action: triggerAction
+        }
+
+        triggerAction native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button compra (
+        buttonName: Compra
+        label: Cargar (Compra) y Distribuir Inventarios
+        layout {
+            sequence: 350
+            region: @detalle-del-producto
+            slot: regionBody
+            column: 1
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--primary
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-window-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 33
+                items: {
+                    P33_PRODUCTO_ID: &P753_PRODUCTO_ID.
+                    P33_PRODUCTO_PRODUCTO: &P753_PRODUCTO_PRODUCTO.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item=value
+            item: P753_VIENE_DE
+            value: 901
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Crear
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P753_PRODUCTO_ID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Eliminar
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            action: triggerAction
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Este proceso requiere que el producto que se desea eliminar, si es venta motos, no tenga unidades en existencia y además no se haya realizado ninguna venta del mismo.
+            style: warning
+        }
+        serverSideCondition {
+            type: noRowsReturned
+            sqlQuery:
+                ```sql
+                SELECT 1
+                  FROM dmm_tproducto p
+                 WHERE p.producto_id = :P753_PRODUCTO_ID
+                   AND ( -- Motivo 1: Tiene stock en alguna sede/estado
+                        (NVL(p.producto_existencia_vr, 0) + NVL(p.producto_enventa_vr, 0) + NVL(p.producto_apartados_vr, 0) + NVL(p.producto_entraslado_vr, 0) + NVL(p.producto_consignados_vr, 0) +
+                         NVL(p.producto_existencia_la, 0) + NVL(p.producto_enventa_la, 0) + NVL(p.producto_apartados_la, 0) + NVL(p.producto_entraslado_la, 0) + NVL(p.producto_consignados_la, 0) +
+                         NVL(p.producto_existencia_lv, 0) + NVL(p.producto_enventa_lv, 0) + NVL(p.producto_apartados_lv, 0) + NVL(p.producto_entraslado_lv, 0) + NVL(p.producto_consignados_lv, 0) +
+                         NVL(p.producto_existencia_ee, 0) + NVL(p.producto_enventa_ee, 0) + NVL(p.producto_apartados_ee, 0) + NVL(p.producto_entraslado_ee, 0) + NVL(p.producto_consignados_ee, 0)
+                        ) > 0 
+                        -- Motivo 2: Tiene Unidades (motos)
+                        OR EXISTS (
+                            SELECT 1 
+                              FROM dmm_tunidadmoto um 
+                             WHERE um.unidadmoto_tproducto = p.producto_id
+                        )
+                        -- Motivo 3: Tiene historial en órdenes de venta
+                        OR EXISTS (
+                            SELECT 1 
+                              FROM dmm_tordendetalle od 
+                             WHERE od.ordendetalle_tproducto = p.producto_id
+                        )
+                       )
+                ```
+        }
+        security {
+            authorizationScheme: @drm-rol-superadmin
+        }
+
+        triggerAction native-alert (
+            action: alert
+            settings {
+                message: Producto eliminado exitosamente.
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        triggerAction native-confirm (
+            action: confirm
+            settings {
+                message: ¿Está seguro de que desea eliminar este producto? Esta acción no se puede deshacer.
+                style: warning
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        triggerAction native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 40
+            }
+        )
+
+        triggerAction native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        v_stock_total NUMBER;
+                        v_ventas      NUMBER;
+                    BEGIN
+                        -- 1. Validación de Stock
+                        SELECT COUNT(1) 
+                          INTO v_stock_total
+                          FROM dmm_tunidadmoto
+                         WHERE unidadmoto_tproducto = :P753_PRODUCTO_ID;
+                    
+                        IF v_stock_total > 0 THEN
+                            raise_application_error(-20530, 'No se puede eliminar: El producto aún tiene ' || v_stock_total || ' unidades en inventario.');
+                        END IF;
+                    /*
+                        -- 2. Validación de Ventas
+                        SELECT COUNT(1)
+                          INTO v_ventas
+                          FROM drm_tordeninvent oi
+                          JOIN drm_tinvent i ON oi.ordeninvent_tinvent = i.invent_id
+                         WHERE i.invent_tproducto = :P753_PRODUCTO_ID;
+                    
+                        IF v_ventas > 0 THEN
+                            raise_application_error(-20530, 'No se puede eliminar: Este producto tiene un historial de ' || v_ventas || ' ventas.');
+                        END IF;
+                    */
+                        -- 3. Si pasa las validaciones, procedemos al borrado
+                        DELETE FROM dmm_tproducto WHERE producto_id = :P753_PRODUCTO_ID;
+                    END;
+                    ```
+                itemsToSubmit: P753_PRODUCTO_ID
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    button delete-image (
+        buttonName: DELETE_IMAGE
+        label: Quitar Imagen
+        layout {
+            sequence: 20
+            region: @imagen-de-producto
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/icon
+            hot: true
+            templateOptions: #DEFAULT#
+            icon: fa-cut
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:apex.confirm('Are you sure you want to delete this image? It will no longer be available for others to see if you continue.','DELETE_IMAGE');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Aplicar Cambios
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P753_PRODUCTO_ID
+        }
+    )
+
+    dynamicAction actualizar-unidades (
+        name: Actualizar Unidades
+        execution {
+            sequence: 50
+        }
+        when {
+            event: region/interactiveGrid/interactivegridsave
+            selectionType: region
+            region: @unidades
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @detalle-del-producto
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction edit-report (
+        name: Edit Report
+        execution {
+            sequence: 30
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @unidades
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @unidades
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction esconder-unidades (
+        name: Esconder Unidades
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P753_PRODUCTO_TCATEGORIA
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P753_PRODUCTO_TCATEGORIA
+            value: 1
+        }
+
+        action esconde-existencia-sedes (
+            name: Esconde Existencia Sedes
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @existencias-sedes
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action esconde-items (
+            name: Esconde Items
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P753_PRODUCTO_PPOR2
+                    P753_PRODUCTO_PPOR3
+                    P753_PRODUCTO_PPOR4
+                    P753_PRODUCTO_PPOR5
+                    P753_UNIDADES
+                ]
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action esconde-unidades (
+            name: Esconde Unidades
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @unidades
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action muestra-existencia-sedes (
+            name: Muestra Existencia Sedes
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @existencias-sedes
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action muestra-items (
+            name: Muestra Items
+            action: show
+            affectedElements {
+                selectionType: items
+                items: [
+                    P753_PRODUCTO_PPOR2
+                    P753_PRODUCTO_PPOR3
+                    P753_PRODUCTO_PPOR4
+                    P753_PRODUCTO_PPOR5
+                    P753_UNIDADES
+                ]
+            }
+            execution {
+                sequence: 40
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action muestra-unidades (
+            name: Muestra Unidades
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @unidades
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+    )
+
+    validation placa-no-nula (
+        name: Placa No Nula
+        execution {
+            sequence: 10
+        }
+        validation {
+            editableRegion: @unidades
+            type: columnIsNotNull
+            column: UNIDADMOTO_PLACA
+        }
+        error {
+            errorMessage: #COLUMN_HEADER# debe tener algún valor.
+            associatedColumn: UNIDADMOTO_PLACA
+        }
+    )
+
+    validation placa-sin-espacios (
+        name: Placa Sin Espacios
+        execution {
+            sequence: 20
+        }
+        validation {
+            editableRegion: @unidades
+            type: columnContainsNoSpaces
+            column: UNIDADMOTO_PLACA
+        }
+        error {
+            errorMessage: #COLUMN_HEADER# tiene espacio(s) no permitidos.
+            associatedColumn: UNIDADMOTO_PLACA
+        }
+    )
+
+    validation placa-unica (
+        name: Placa Unica
+        execution {
+            sequence: 30
+        }
+        validation {
+            editableRegion: @unidades
+            type: noRowsReturned
+            sqlQuery:
+                ```sql
+                SELECT 1 
+                  FROM DMM_TUNIDADMOTO 
+                 WHERE UNIDADMOTO_PLACA = :UNIDADMOTO_PLACA 
+                   AND UNIDADMOTO_ID != :UNIDADMOTO_ID -- Para permitir que el registro actual se guarde sin cambios
+                ```
+        }
+        error {
+            errorMessage: Atención: Esta placa ya existe en otra unidad.
+            associatedColumn: UNIDADMOTO_PLACA
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 70
+        }
+        advanced {
+            executionMappingIdentifier: 105708064479554725
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+            type: requestIsContainedInValue
+            value: SAVE,DELETE
+        }
+    )
+
+    process delete-imahe (
+        name: Delete Imahe
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                update drm_tproducto 
+                set producto_image = null, producto_mimetype = null, producto_filename=null, producto_lastupdate=null
+                where producto_id = :P753_PRODUCTO_ID;
+                ```
+        }
+        execution {
+            sequence: 15
+        }
+        successMessage {
+            successMessage: Imagen de Producto Eliminada
+        }
+        advanced {
+            executionMappingIdentifier: 105708467470554724
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete-image
+        }
+    )
+
+    process initialize-form-tproducto (
+        name: Initialize form Tproducto
+        type: formInitialization
+        formRegion: @detalle-del-producto
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 105704937238554734
+        }
+    )
+
+    process process-form-tproducto (
+        name: Process form Tproducto
+        type: formAutoRowProcessing
+        formRegion: @detalle-del-producto
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 105705350296554733
+        }
+    )
+
+    process unidades-save-interactive-grid-data (
+        name: Unidades - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @unidades
+        execution {
+            sequence: 60
+        }
+        advanced {
+            executionMappingIdentifier: 104797968590617747
+        }
+    )
+
+    branch (
+        name: Go To Page 753
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 753
+                items: {
+                    P753_PRODUCTO_ID: &P753_PRODUCTO_ID.
+                }
+                clearCache: 753
+            }
+        }
+    )
+
+)
+

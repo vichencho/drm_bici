@@ -1,0 +1,335 @@
+page 511 (
+    name: Productos Vendidos Expandido
+    alias: PRODUCTOS-VENDIDOS-EXPANDIDO1
+    title: Productos Vendidos Expandido
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 900
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @drm-rol-superadmin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region productos-vendidos (
+        name: Productos Vendidos
+        title: Productos Vendidos  el &P881_FECHA_DIA. (Expandido)
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT producto_producto
+                     /*, LISTAGG(DECODE(existencia_actual, 0, DRM_QSYSAPP.get_sede_sigla(sede_id) || ' : ' || existencia_actual, ''), ' / ') 
+                              WITHIN GROUP (ORDER BY DRM_QSYSAPP.get_sede_sigla(sede_id)) Existencia_Sedes
+                     
+                     */
+                     , DRM_QSYSAPP.get_sede_sigla(sede_id) sede_siglas                                  
+                     , SUM(cantidad) Vendidos
+                     , SUM(existencia_actual) Existencia_Actual
+                     , SUM((NVL(subtotal_usd, 0) + NVL(equivalencia_usd, 0)) - (cantidad * precio_costo)) Ganancia 
+                   --  , orden_fecha
+                   --  , existencia_actual
+                   --  , divisa
+                   --  , precio_unitario
+                   --  , precio_costo
+                   --  , subtotal
+                   --  , subtotal_usd
+                   --  , subtotal_ves
+                   --  , equivalencia_usd
+                  FROM hao_vorden_invent_detalle id
+                 -- JOIN drm_tsede s ON id.sede_id = s.sede_id
+                  WHERE orden_fecha BETWEEN TO_DATE(:P511_FECHA_START, 'DD/MM/YYYY') AND TO_DATE(:P511_FECHA_END, 'DD/MM/YYYY') + 0.99999
+                    AND sede_id = DECODE(:P510_SEDE_10, 999, sede_id, :P510_SEDE_10)
+                   -- AND sede_id = DECODE(:P800_SEDE_10, 999, sede_id, :P800_SEDE_10)
+                GROUP BY producto_producto, sede_siglas
+                ```
+            pageItemsToSubmit: P511_FECHA_START
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--removeHeader js-removeLandmark
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            includeActionsMenu: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 231673043130613102
+        }
+
+        columnGroup sede-que-vendió (
+            name: Sede que vendió
+            layout {
+                sequence: 10
+            }
+        )
+
+        column EXISTENCIA_ACTUAL (
+            type: hidden
+            heading {
+                heading: Quedan
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column GANANCIA (
+            type: plainText
+            heading {
+                heading: Ganancia
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: W
+            }
+            enableUsersTo {
+                hide: false
+            }
+        )
+
+        column PRODUCTO_PRODUCTO (
+            type: plainText
+            heading {
+                heading: Producto
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+            enableUsersTo {
+                hide: false
+            }
+        )
+
+        column SEDE_SIGLAS (
+            type: plainText
+            heading {
+                heading: En Sede
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: center
+                group: @sede-que-vendió
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Z
+            }
+            enableUsersTo {
+                hide: false
+            }
+        )
+
+        column VENDIDOS (
+            type: plainText
+            heading {
+                heading: Vendidos
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+            enableUsersTo {
+                hide: false
+                controlBreak: false
+            }
+        )
+
+        savedReport 934680 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100000
+            }
+
+            displayColumn EXISTENCIA_ACTUAL (
+                sequence: 4
+            )
+
+            displayColumn GANANCIA (
+                sequence: 5
+            )
+
+            displayColumn PRODUCTO_PRODUCTO (
+                sequence: 2
+            )
+
+            displayColumn SEDE_SIGLAS (
+                sequence: 3
+            )
+
+            displayColumn VENDIDOS (
+                sequence: 1
+            )
+
+            aggregate (
+                column: GANANCIA
+            )
+
+            aggregate (
+                column: VENDIDOS
+            )
+
+            highlight ir-condition (
+                name: Se agotó la existencia en la sede
+                condition {
+                    column: EXISTENCIA_ACTUAL
+                    value: 0
+                }
+                colors {
+                    background: #f1d7da
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P511_FECHA_END (
+        type: hidden
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+    )
+
+    pageItem P511_FECHA_START (
+        type: hidden
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+    )
+
+    pageItem P511_SEDE (
+        type: selectList
+        label {
+            label: Sede
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @drm-tsede-sede-sede
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P511_TITULO_VENTANA (
+        type: displayOnly
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+        }
+    )
+
+    computation p881-sede (
+        itemName: P511_SEDE
+        execution {
+            sequence: 10
+        }
+        computation {
+            type: item
+            itemName: P800_SEDE_10
+        }
+    )
+
+    computation p881-titulo-ventana (
+        itemName: P511_TITULO_VENTANA
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        computation {
+            type: expression
+            plsqlExpression: 'Productos Vendidos  el '||:P511_FECHA_END||' (Expandido Sede)'
+        }
+    )
+
+)
+
