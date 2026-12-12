@@ -1209,6 +1209,9 @@ page 56 (
             templateOptions: #DEFAULT#
             width: 30
         }
+        readOnly {
+            type: always
+        }
     )
 
     pageItem P56_BADGE_SELEC (
@@ -1255,6 +1258,10 @@ page 56 (
             value3: 4
             label4: Cinco
             value4: 5
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P56_DIVISA_EDITAR
         }
     )
 
@@ -1351,6 +1358,28 @@ page 56 (
             sequence: 30
             region: @buttons
             slot: regionBody
+        }
+    )
+
+    pageItem P56_DIVISA_EDITAR (
+        type: textField
+        label {
+            label: Divisa Editar
+            alignment: left
+        }
+        layout {
+            sequence: 360
+            region: @detalles-divisa-pago
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
         }
     )
 
@@ -2027,6 +2056,10 @@ page 56 (
             templateOptions: #DEFAULT#
             width: 30
         }
+        serverSideCondition {
+            type: itemIsNull
+            item: P56_DIVISA_EDITAR
+        }
     )
 
     pageItem P56_TIPOS_CLIENTES (
@@ -2236,6 +2269,8 @@ page 56 (
                 AND manage_orders.product_exists(p_invent => :P56_INVENT_ID
                                            , p_divisa => :P56_DIVISA_PAGO) < 1
                 AND :P56_PR1_EXISTE > 0
+                --AND :P56_ACTION != 'EDIT'
+                AND :P56_DIVISA_EDITAR IS NULL
                 ```
         }
     )
@@ -2273,6 +2308,8 @@ page 56 (
                 AND manage_orders.product_exists(p_invent => :P56_INVENT_ID
                                            , p_divisa => :P56_DIVISA_PAGO) < 1
                 AND :P56_PR1_EXISTE > 0
+                --AND :P56_ACTION != 'EDIT'
+                AND :P56_DIVISA_EDITAR IS NULL
                 ```
         }
     )
@@ -2332,7 +2369,7 @@ page 56 (
             plsqlExpression:
                 ```plsql
                 manage_orders.product_exists(p_invent => :P56_INVENT_ID
-                                           , p_divisa => :P56_DIVISA_PAGO) > 0
+                                           , p_divisa => :P56_DIVISA_EDITAR) > 0
                 ```
         }
         security {
@@ -3310,6 +3347,10 @@ page 56 (
         error {
             errorMessage: Cantidad NO puede ser Cero (0) o Nula
         }
+        serverSideCondition {
+            type: itemIsNull
+            item: P56_DIVISA_EDITAR
+        }
     )
 
     validation cantidad-no-mayor-a-existencia (
@@ -3391,14 +3432,18 @@ page 56 (
         }
     )
 
-    computation p46-divisa-edit (
+    computation p56-divisa-edit (
         itemName: P56_DIVISA_EDIT
         execution {
-            sequence: 10
+            sequence: 40
         }
         computation {
             type: item
-            itemName: P56_DIVISA_PAGO
+            itemName: P56_DIVISA_EDITAR
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P56_DIVISA_EDITAR
         }
     )
 
@@ -3604,12 +3649,14 @@ page 56 (
                 BEGIN
                     --
                     IF manage_orders.product_exists( p_invent => :P56_INVENT_ID
-                                                   , p_divisa => TRIM(:P56_DIVISA_PAGO)
+                                                   , p_divisa => TRIM(:P56_DIVISA_EDITAR)
+                                                -- , p_divisa => TRIM(:P56_DIVISA_PAGO)
                                                    ) > 0 
                     THEN
                     
                         manage_orders.remove_product( p_invent => :P56_INVENT_ID
-                                                    , p_divisa => TRIM(:P56_DIVISA_PAGO)
+                                                   , p_divisa => TRIM(:P56_DIVISA_EDITAR)
+                                                -- , p_divisa => TRIM(:P56_DIVISA_PAGO)
                                                     );
                     END IF;
                     --

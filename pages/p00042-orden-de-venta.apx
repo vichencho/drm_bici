@@ -263,6 +263,7 @@ page 42 (
                         P56_INVENT_ID: &INVENT_ID.
                         P56_TIPOS_CLIENTES: &TIPO_CLIENTE.
                         P56_CANTIDAD: &CANTIDAD.
+                        P56_DIVISA_EDITAR: &DIVISA.
                     }
                     clearCache: 56
                 }
