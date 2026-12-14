@@ -120,9 +120,13 @@ page 40 (
                        c003 AS tipo_cliente,
                        
                        CASE c003
-                            WHEN '1' THEN 'Minorista'
-                            WHEN '2' THEN 'Mayorista'
-                            WHEN '3' THEN 'Inter DRM'
+                            WHEN '1' THEN 'Cashea'
+                            WHEN '2' THEN 'Minorista(VES)'
+                            WHEN '3' THEN 'Minorista(USD)'
+                            WHEN '5' THEN 'Mayorista(VES)'
+                            WHEN '6' THEN 'Mayorista(USD)'
+                            WHEN '8' THEN 'Inter DRM(VES)'
+                            WHEN '9' THEN 'Inter DRM(USD)'
                        END AS tipo_cliente_des,
                        
                        c001 AS divisa_pago,
@@ -254,14 +258,12 @@ page 40 (
         )
 
         column DIVISA_PAGO (
-            type: plainText
+            type: hidden
             heading {
                 heading: Divisa Pago
-                alignment: center
             }
             layout {
                 sequence: 270
-                columnAlignment: center
             }
             source {
                 dataType: STRING
@@ -391,12 +393,17 @@ page 40 (
         )
 
         column INVENT_PCOSTO (
-            type: hidden
+            type: plainText
             heading {
-                heading: Precio Costo
+                heading: Precio<br>Costo
+                alignment: center
             }
             layout {
                 sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G990D00
             }
             source {
                 dataType: NUMBER
@@ -405,7 +412,7 @@ page 40 (
                 endUserAlias: D
             }
             security {
-                authorizationScheme: @drm-rol-superadmin
+                authorizationScheme: @drm-rol-subgerente
             }
         )
 
@@ -457,7 +464,7 @@ page 40 (
         column INVENT_PR3 (
             type: plainText
             heading {
-                heading: Precio<br>Especial/Promoción
+                heading: Precio<br>Inter DRM
                 alignment: center
             }
             layout {
@@ -657,7 +664,7 @@ page 40 (
         )
 
         column TIPO_CLIENTE (
-            type: plainText
+            type: hidden
             heading {
                 heading: Tipo Cliente
             }
@@ -734,19 +741,19 @@ page 40 (
                 rowsPerPage: 50
             }
 
-            displayColumn DIVISA_PAGO (
-                sequence: 13
-            )
-
             displayColumn ENLAORDEN (
-                sequence: 12
+                sequence: 14
             )
 
             displayColumn INVENT_DISPONIBILIDAD (
-                sequence: 10
+                sequence: 12
             )
 
             displayColumn INVENT_ENVENTA (
+                sequence: 13
+            )
+
+            displayColumn INVENT_PCOSTO (
                 sequence: 11
             )
 
@@ -754,8 +761,12 @@ page 40 (
                 sequence: 8
             )
 
-            displayColumn INVENT_PR3 (
+            displayColumn INVENT_PR2 (
                 sequence: 9
+            )
+
+            displayColumn INVENT_PR3 (
+                sequence: 10
             )
 
             displayColumn MARCA_MARCA (
@@ -787,7 +798,7 @@ page 40 (
             )
 
             displayColumn TIPO_CLIENTE_DES (
-                sequence: 14
+                sequence: 15
             )
 
             sort (
@@ -839,22 +850,6 @@ page 40 (
                 }
             )
 
-            highlight ir-condition-4 (
-                condition {
-                    column: INVENT_PROMOCION
-                    value: SI
-                }
-                highlight {
-                    type: cell
-                }
-                colors {
-                    background: #fcea9f
-                }
-                execution {
-                    sequence: 10
-                }
-            )
-
             highlight ir-condition-5 (
                 name: Precio Hablador USD
                 condition {
@@ -874,6 +869,7 @@ page 40 (
             )
 
             highlight ir-condition-6 (
+                name: Precio Hablador VES
                 condition {
                     column: PRECIO_HABLADOR_VES
                     operator: doesNotContain

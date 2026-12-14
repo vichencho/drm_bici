@@ -1240,7 +1240,10 @@ page 56 (
         }
         appearance {
             template: @/optional-floating
-            templateOptions: #DEFAULT#
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+            ]
             width: 30
         }
         source {
