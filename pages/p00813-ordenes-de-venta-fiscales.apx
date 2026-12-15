@@ -171,12 +171,13 @@ page 813 (
             savedReportMappingIdentifier: 126947989140333837
         }
 
-        savedReport 541514 (
+        savedReport primary (
             visibility: primary
             view {
                 default: grid
                 rowsPerPage: 10
                 stretchColumns: false
+                settingsAreaExpanded: false
             }
             singleRowView {
                 displayedColumns: true

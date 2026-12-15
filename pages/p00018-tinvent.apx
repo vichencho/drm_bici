@@ -874,7 +874,7 @@ page 18 (
     pageItem P18_INVENT_PR3_PCT (
         type: numberField
         label {
-            label: % Ganancia(Promoción)
+            label: % Ganancia(IInter DRM)
             alignment: left
         }
         settings {
@@ -2151,7 +2151,7 @@ page 18 (
             plsqlExpression: TO_NUMBER(NVL(:P18_INVENT_PR3, '0')) >= 0
         }
         error {
-            errorMessage: El Precio Promoción (&P18_INVENT_PR3.) No puede ser negativo.
+            errorMessage: El Precio Inter DRM (&P18_INVENT_PR3.) No puede ser negativo.
             associatedItem: @P18_INVENT_PR3
         }
     )
@@ -2165,7 +2165,7 @@ page 18 (
             plsqlExpression: TO_NUMBER(NVL(:P18_INVENT_PR3, '0')) >= TO_NUMBER(NVL(:P18_INVENT_PCOSTO, '0'))
         }
         error {
-            errorMessage: El Precio de Venta Promoción (&P18_INVENT_PR3.) no puede ser menor al valor del costo (&P18_INVENT_PCOSTO.).
+            errorMessage: El Precio de Venta Inter DRM (&P18_INVENT_PR3.) no puede ser menor al valor del costo (&P18_INVENT_PCOSTO.).
             associatedItem: @P18_INVENT_PR3
         }
         serverSideCondition {
@@ -2207,7 +2207,7 @@ page 18 (
             plsqlExpression: NVL(:P18_INVENT_PR3, 0) != 0
         }
         error {
-            errorMessage: Si se promociona el artículo, debe existir un monto de promoción
+            errorMessage: Si aplica Precio Inter DRM el artículo, debe existir un valor en campo Precio Inter DRM
             associatedItem: @P18_INVENT_PROMOCION
         }
         serverSideCondition {
@@ -2226,7 +2226,7 @@ page 18 (
             plsqlExpression: TO_NUMBER(NVL(:P18_INVENT_PR1, '0')) >= TO_NUMBER(NVL(:P18_INVENT_PCOSTO, '0'))
         }
         error {
-            errorMessage: El Precio de Venta Normal (&P18_INVENT_PR1.) no puede ser menor al valor del costo (&P18_INVENT_PCOSTO.).
+            errorMessage: El Precio de Venta Minorista (&P18_INVENT_PR1.) no puede ser menor al valor del costo (&P18_INVENT_PCOSTO.).
             associatedItem: @P18_INVENT_PR1
         }
         serverSideCondition {

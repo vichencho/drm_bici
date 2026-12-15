@@ -365,7 +365,7 @@ lov drm-columna-campo (
 
     entry invent-pr (
         sequence: 2
-        display: Precio Normal (Principal)
+        display: Precio Minorista
         return: INVENT_PR1
     )
 
@@ -377,7 +377,7 @@ lov drm-columna-campo (
 
     entry invent-pr-3 (
         sequence: 4
-        display: Precio Promoción/Cliente Especial
+        display: Precio Inter DRM
         return: INVENT_PR3
     )
 
