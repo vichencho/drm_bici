@@ -78,7 +78,7 @@ page 56 (
                 , $('#P56_DIVISA_FINAL')  
                 , $('#P56_PRODUCT_STATE')  
                 , $('#P56_PRECIO_FINAL')  
-                , $('#P56_SUBTOTAL')  
+              //  , $('#P56_SUBTOTAL')      -- 20261214 Solicitud de cliente para modificar en caliente el monto final de la orden
                 , $('#P56_FRACCION_USD')  
                 , $('#P56_FRACCION_VES')  
                 , $('#P56_MAXIMO_DESCUENTO')  
@@ -3562,6 +3562,13 @@ page 56 (
                                                       || v_complemento || ' <' ||  v_existencia_final ||'>, corrija');
                         
                     end if;
+                    --
+                    case trim(:P56_DIVISA_PAGO)
+                        when 'VES' then
+                            :P56_FRACCION_VES := :P56_SUBTOTAL;
+                        when 'USD' then
+                            :P56_FRACCION_USD := :P56_SUBTOTAL;
+                    end case;
                     --
                     if manage_orders.product_exists(p_invent => :p56_invent_id
                                                   , p_divisa => trim(:p56_divisa_pago)
