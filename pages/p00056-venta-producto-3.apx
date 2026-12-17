@@ -229,7 +229,7 @@ page 56 (
             
                 if (cardId === '1') {
                     var cashea = 'Y';
-                    $s('P56_DIVISA_PAGO', 'VES');
+                    $s('P56_DIVISA_PAGO', 'USD');
                     $s('P56_FRACCION_USD', subtotalNumerico);
                     $s('P56_FRACCION_VES', casheaTexto);
                 } else {
@@ -372,7 +372,7 @@ page 56 (
                     }
                     var casheaTextoQty = formatear(casheaTotalQty, subDecimalSep, subDecimales);
             
-                    $s('P56_DIVISA_PAGO', 'VES');
+                    $s('P56_DIVISA_PAGO', 'USD');
                     $s('P56_FRACCION_USD', subtotalNumerico);
                     $s('P56_FRACCION_VES', casheaTextoQty);
             
@@ -405,6 +405,168 @@ page 56 (
                 $s('P56_SUBTOTAL', subtotalTexto);
                 $('#P56_SUBTOTAL').trigger('change');
             }
+            
+            
+            
+            
+            /**
+             * Formatea un número o cadena numérica con miles separadores por '.'
+             * y decimales separados por ',' (ej: "12658.2" -> "12.658,20").
+             */
+            function formatearMilesYComaDecimal(valor, decimalesMax = 2, rellenarCeros = true) {
+                if (valor === null || valor === undefined) return "";
+            
+                let texto = String(valor).trim();
+                if (!texto || texto === "-") return "";
+            
+                // Dejar solo dígitos, puntos, comas y signo menos
+                let limpio = texto.replace(/[^0-9.,-]/g, "");
+                if (!limpio || limpio === "-") return "";
+            
+                const esNegativo = limpio.startsWith("-");
+                limpio = limpio.replace(/-/g, "");
+            
+                // Determinar el último separador (. o ,) como separador decimal
+                const ultimoPunto = limpio.lastIndexOf(".");
+                const ultimaComa = limpio.lastIndexOf(",");
+                const idxDecimal = Math.max(ultimoPunto, ultimaComa);
+            
+                let parteEntera = "";
+                let parteDecimal = "";
+            
+                if (idxDecimal !== -1) {
+                    parteEntera = limpio.slice(0, idxDecimal).replace(/[.,]/g, "");
+                    parteDecimal = limpio.slice(idxDecimal + 1).replace(/[.,]/g, "");
+                } else {
+                    parteEntera = limpio.replace(/[.,]/g, "");
+                    parteDecimal = "";
+                }
+            
+                // Evitar enteros vacíos si empieza con separador (ej: ",5" -> "0,5")
+                if (!parteEntera) {
+                    parteEntera = "0";
+                } else {
+                    // Quitar ceros a la izquierda innecesarios conservando al menos un dígito
+                    parteEntera = parteEntera.replace(/^0+(?=\d)/, "");
+                }
+            
+                if (typeof decimalesMax === "number" && decimalesMax >= 0) {
+                    parteDecimal = parteDecimal.slice(0, decimalesMax);
+                    if (rellenarCeros) {
+                        parteDecimal = parteDecimal.padEnd(decimalesMax, "0");
+                    }
+                }
+            
+                // Formatear miles con punto (ej: 12658 -> 12.658)
+                const parteEnteraMiles = parteEntera.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                const prefijoSigno = esNegativo ? "-" : "";
+            
+                if (typeof decimalesMax === "number" && decimalesMax === 0) {
+                    return `${prefijoSigno}${parteEnteraMiles}`;
+                }
+            
+                if (rellenarCeros || parteDecimal.length > 0) {
+                    return `${prefijoSigno}${parteEnteraMiles},${parteDecimal}`;
+                }
+            
+                return `${prefijoSigno}${parteEnteraMiles}`;
+            }
+            
+            /**
+             * Normaliza en vivo mientras se escribe/pega para que '.' y ',' actúen
+             * como coma decimal sin interferir con el cursor.
+             */
+            function normalizarEntradaComaDecimal(elemento, decimalesMax = 2) {
+                if (!elemento) return;
+            
+                const input = elemento.nodeType ? elemento : document.getElementById(elemento);
+                if (!input) return;
+            
+                const valorOriginal = input.value;
+                if (!valorOriginal) return;
+            
+                const posCursor = input.selectionStart ?? valorOriginal.length;
+            
+                let limpio = valorOriginal.replace(/[^0-9.,-]/g, "");
+                const esNegativo = limpio.startsWith("-");
+                limpio = limpio.replace(/-/g, "");
+                if (esNegativo) {
+                    limpio = "-" + limpio;
+                }
+            
+                const ultimoPunto = limpio.lastIndexOf(".");
+                const ultimaComa = limpio.lastIndexOf(",");
+                const idxDecimal = Math.max(ultimoPunto, ultimaComa);
+            
+                if (idxDecimal !== -1) {
+                    const parteEnteraRaw = limpio.slice(0, idxDecimal).replace(/[.,]/g, "");
+                    let parteDecimalRaw = limpio.slice(idxDecimal + 1).replace(/[.,]/g, "");
+            
+                    if (typeof decimalesMax === "number" && decimalesMax >= 0) {
+                        parteDecimalRaw = parteDecimalRaw.slice(0, decimalesMax);
+                    }
+            
+                    const tieneSeparadorAlFinal = idxDecimal === limpio.length - 1;
+                    limpio = tieneSeparadorAlFinal
+                        ? `${parteEnteraRaw || "0"},`
+                        : `${parteEnteraRaw || "0"},${parteDecimalRaw}`;
+                } else {
+                    limpio = limpio.replace(/[.,]/g, "");
+                }
+            
+                if (limpio !== valorOriginal) {
+                    input.value = limpio;
+                    const delta = limpio.length - valorOriginal.length;
+                    const nuevaPos = Math.max(0, Math.min(limpio.length, posCursor + delta));
+                    if (typeof input.setSelectionRange === "function") {
+                        input.setSelectionRange(nuevaPos, nuevaPos);
+                    }
+                }
+            }
+            
+            /**
+             * Aplica la normalización en escritura y el formateo de miles ('.') +
+             * decimales (',') al perder el foco (blur) sobre uno o varios ítems.
+             */
+            function aplicarComaDecimalAItems(selectoresItems, decimalesMax = 2, rellenarCeros = true) {
+                const lista = Array.isArray(selectoresItems) ? selectoresItems : [selectoresItems];
+            
+                lista.forEach((sel) => {
+                    const idLimpio = String(sel).replace(/^#/, "");
+                    const $el = $("#" + idLimpio);
+                    if (!$el.length) return;
+            
+                    $el.off(".comaDecimal");
+            
+                    // Formateo inicial si el ítem ya trae valor al cargar o refrescar
+                    if ($el.val()) {
+                        $el.val(formatearMilesYComaDecimal($el.val(), decimalesMax, rellenarCeros));
+                    }
+            
+                    // Durante la escritura o pegado
+                    $el.on("input.comaDecimal paste.comaDecimal", function () {
+                        const self = this;
+                        requestAnimationFrame(() => normalizarEntradaComaDecimal(self, decimalesMax));
+                    });
+            
+                    // Al salir del campo: miles con '.' y decimales con ','
+                    $el.on("blur.comaDecimal", function () {
+                        const formateado = formatearMilesYComaDecimal(this.value, decimalesMax, rellenarCeros);
+                        if (formateado !== "") {
+                            this.value = formateado;
+                        } else if (rellenarCeros) {
+                            this.value = decimalesMax > 0 ? "0," + "0".repeat(decimalesMax) : "0";
+                        }
+                    });
+                });
+            }
+            //
+            
+            //
+            
+            aplicarComaDecimalAItems([
+                "P56_SUBTOTAL"
+            ], 2);
             ```
     }
     css {
@@ -1353,6 +1515,10 @@ page 56 (
             region: @detalles-divisa-pago
             slot: regionBody
         }
+        default {
+            type: static
+            staticValue: 1
+        }
     )
 
     pageItem P56_DIVISA_EDIT (
@@ -2057,11 +2223,20 @@ page 56 (
         appearance {
             template: @/optional-floating
             templateOptions: #DEFAULT#
+            formatMask: 999G999G999G990D00
             width: 30
         }
         serverSideCondition {
             type: itemIsNull
             item: P56_DIVISA_EDITAR
+        }
+    )
+
+    pageItem P56_TASA_BCV (
+        type: hidden
+        layout {
+            sequence: 60
+            slot: contentBody
         }
     )
 
@@ -2855,7 +3030,8 @@ page 56 (
                         item_SUBTOTAL.attr('style', highlightStyleNaranja);
                         //
                         $('#P56_FRACCION_USD').prop('readonly', true);  
-                      //  $('#P56_FRACCION_VES').prop('readonly', false);     //   202611170600  
+                    //  $('#P56_FRACCION_VES').prop('readonly', false);     // Se comenta 202612160055
+                        $('#P56_FRACCION_VES').prop('readonly', true);      // Se agrega  202612160055
                         //
                     } else if (itemFormaDivisa === 'USD') {
                         //
@@ -2864,7 +3040,8 @@ page 56 (
                         item_SUBTOTAL.attr('style', highlightStyleVerde);
                         //
                         $('#P56_FRACCION_USD').prop('readonly', true);
-                        $('#P56_FRACCION_VES').prop('readonly', false);
+                    //  $('#P56_FRACCION_VES').prop('readonly', false);     // Se comenta 202612160055
+                        $('#P56_FRACCION_VES').prop('readonly', true);      // Se agrega  202612160055
                         //
                     } else if (itemFormaDivisa === 'USD-VES') {
                         //
@@ -3061,6 +3238,138 @@ page 56 (
             affectedElements {
                 selectionType: items
                 items: P56_OBSERVACION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction modificca-subtotal (
+        name: Modificca Subtotal
+        execution {
+            sequence: 170
+        }
+        when {
+            selectionType: items
+            items: P56_SUBTOTAL
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P56_SUBTOTAL
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    function limpiarUnidadMoneda(valor) {
+                        if (valor === null || valor === undefined) {
+                            return "";
+                        }
+                        return String(valor)
+                            .trim()
+                            .replace(/\s*(?:\$|bs\.?)\s*$/i, "")
+                            .trim();
+                    }
+                    
+                    function parseNumeroFlexibleLocal(valor) {
+                        if (typeof parseNumeroFlexible === "function") {
+                            return parseNumeroFlexible(valor);
+                        }
+                        if (valor === null || valor === undefined) return 0;
+                        if (typeof valor === "number") return Number.isFinite(valor) ? valor : 0;
+                    
+                        var limpio = String(valor).trim().replace(/[^0-9,.-]/g, "");
+                        if (!limpio || limpio === "-" || limpio === "." || limpio === ",") return 0;
+                    
+                        var tieneComa  = limpio.indexOf(",") !== -1;
+                        var tienePunto = limpio.indexOf(".") !== -1;
+                    
+                        if (tieneComa && tienePunto) {
+                            if (limpio.lastIndexOf(",") > limpio.lastIndexOf(".")) {
+                                limpio = limpio.replace(/\./g, "").replace(",", ".");
+                            } else {
+                                limpio = limpio.replace(/,/g, "");
+                            }
+                        } else if (tieneComa) {
+                            var partesComa = limpio.split(",");
+                            limpio = (partesComa.length === 2)
+                                ? partesComa[0] + "." + partesComa[1]
+                                : limpio.replace(/,/g, "");
+                        } else if (tienePunto) {
+                            var partesPunto = limpio.split(".");
+                            if (partesPunto.length > 2) {
+                                var dec = partesPunto.pop();
+                                limpio = partesPunto.join("") + "." + dec;
+                            }
+                        }
+                    
+                        var num = parseFloat(limpio);
+                        return Number.isFinite(num) ? num : 0;
+                    }
+                    
+                    function formatearMilesYComaDecimalLocal(valor, decimalesMax, rellenarCeros) {
+                        if (typeof formatearMilesYComaDecimal === "function") {
+                            return formatearMilesYComaDecimal(valor, decimalesMax, rellenarCeros);
+                        }
+                        var dec = (typeof decimalesMax === "number") ? decimalesMax : 2;
+                        var fill = (typeof rellenarCeros === "boolean") ? rellenarCeros : true;
+                        var num = parseNumeroFlexibleLocal(valor);
+                        var esNeg = num < 0;
+                        var absStr = Math.abs(num).toFixed(dec);
+                        var partes = absStr.split(".");
+                        var ent = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                        var frac = partes[1] || "";
+                        if (!fill && dec > 0) {
+                            frac = frac.replace(/0+$/, "");
+                        }
+                        var sign = esNeg ? "-" : "";
+                        return (dec > 0 && (fill || frac.length > 0)) ? `${sign}${ent},${frac}` : `${sign}${ent}`;
+                    }
+                    
+                    var $fracUsd = $("#P56_FRACCION_USD");
+                    var $fracVes = $("#P56_FRACCION_VES");
+                    
+                    $fracUsd.prop("readonly", false);
+                    $fracVes.prop("readonly", false);
+                    
+                    try {
+                        var divisaPago = $v("P56_DIVISA_PAGO");
+                        var subtotalTextoLimpio = limpiarUnidadMoneda($v("P56_SUBTOTAL"));
+                        var subtotalNum = parseNumeroFlexibleLocal(subtotalTextoLimpio);
+                    
+                        if (divisaPago === "USD") {
+                            var usdFormateado = subtotalTextoLimpio
+                                ? formatearMilesYComaDecimalLocal(subtotalNum, 2, true)
+                                : "";
+                            apex.item("P56_FRACCION_USD").setValue(usdFormateado, null, true);
+                    
+                            if (String($v("P56_DATA_ID")) === "1") {
+                                var tasaBcv = parseNumeroFlexibleLocal($v("P56_TASA_BCV"));
+                                var casheaBolivaresNum = subtotalNum * tasaBcv;
+                                var vesFormateado = formatearMilesYComaDecimalLocal(casheaBolivaresNum, 2, true);
+                    
+                                apex.item("P56_FRACCION_VES").setValue(vesFormateado, null, true);
+                    
+                                if (tasaBcv <= 0) {
+                                    console.warn("Application Item TASA_BCV vacío o <= 0; P56_FRACCION_VES quedó en 0,00.");
+                                }
+                            }
+                        } else if (divisaPago === "VES") {
+                            var vesDirectoFormateado = subtotalTextoLimpio
+                                ? formatearMilesYComaDecimalLocal(subtotalNum, 2, true)
+                                : "";
+                            apex.item("P56_FRACCION_VES").setValue(vesDirectoFormateado, null, true);
+                        }
+                    } finally {
+                        $fracUsd.prop("readonly", true);
+                        $fracVes.prop("readonly", true);
+                    }
+                    ```
             }
             execution {
                 sequence: 10
@@ -3563,12 +3872,12 @@ page 56 (
                         
                     end if;
                     --
-                    case trim(:P56_DIVISA_PAGO)
+                /*    case trim(:P56_DIVISA_PAGO)
                         when 'VES' then
-                            :P56_FRACCION_VES := :P56_SUBTOTAL;
+                            :P56_FRACCION_VES := TO_NUMBER(:P56_SUBTOTAL, '999G999G999G990D00');
                         when 'USD' then
-                            :P56_FRACCION_USD := :P56_SUBTOTAL;
-                    end case;
+                            :P56_FRACCION_USD := TO_NUMBER(:P56_SUBTOTAL, '999G999G999G990D00');
+                    end case; */
                     --
                     if manage_orders.product_exists(p_invent => :p56_invent_id
                                                   , p_divisa => trim(:p56_divisa_pago)
@@ -3750,6 +4059,8 @@ page 56 (
                     v_fraccion_usd NUMBER;
                     v_fraccion_ves NUMBER;
                 BEGIN
+                    --
+                    :P56_TASA_BCV := :TASA_BCV;
                     --
                     :P56_COUNT_SOLREPO := DRM_QPRODUCTO.Get_Count_SolRepo_Invent ( p_invent_id => :P56_INVENT_ID );
                     :P56_COUNT_SOLREPO := CASE :P56_COUNT_SOLREPO

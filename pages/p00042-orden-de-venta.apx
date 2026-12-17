@@ -756,6 +756,10 @@ page 42 (
             formatMask: 999G999G999G990D00
             width: 30
         }
+        default {
+            type: static
+            staticValue: 0
+        }
     )
 
     pageItem P42_ORDEN_CASHEA (
