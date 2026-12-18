@@ -28,6 +28,19 @@ page 18 (
             var item_PR3_PCT = $('#P18_INVENT_PR3_PCT'); 
             //
             
+            // Define los items a poner en solo lectura
+            var readOnlyItems = [
+                  $('#P18_PRECIO_CASHEA')  
+                , $('#P18_PRECIO_CACSHEA_PCT')  
+            ];
+            readOnlyItems.forEach(function(item) {
+                    // Establecer como solo lectura
+                    item.prop('readonly', true);  
+                    // Opcionalmente, puedes añadir una clase CSS para indicar visualmente el solo lectura
+                    item.addClass('apex-item-readonly');
+            });
+            //
+            
             /**
              * Formatea un número o cadena numérica con miles separadores por '.'
              * y decimales separados por ',' (ej: "12658.2" -> "12.658,20").
@@ -192,6 +205,8 @@ page 18 (
                 "P18_INVENT_PR2_PCT",
                 "P18_INVENT_PR3_PCT",
             ], 2);
+            
+            
             ```
     }
     security {
@@ -275,7 +290,7 @@ page 18 (
             alignment: left
         }
         layout {
-            sequence: 240
+            sequence: 260
             region: @inventario-sedes
             slot: regionBody
             alignment: left
@@ -301,7 +316,7 @@ page 18 (
             alignment: left
         }
         layout {
-            sequence: 250
+            sequence: 270
             region: @inventario-sedes
             slot: regionBody
             alignment: left
@@ -683,13 +698,13 @@ page 18 (
             numberAlignment: center
         }
         layout {
-            sequence: 210
+            sequence: 220
             region: @inventario-sedes
             slot: regionBody
             alignment: left
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
             formatMask: 999G999G990D00
             width: 30
@@ -782,14 +797,14 @@ page 18 (
             numberAlignment: center
         }
         layout {
-            sequence: 220
+            sequence: 230
             region: @inventario-sedes
             slot: regionBody
             alignment: left
             startNewRow: false
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
             formatMask: 999G999G990D00
             width: 30
@@ -881,14 +896,14 @@ page 18 (
             numberAlignment: center
         }
         layout {
-            sequence: 230
+            sequence: 240
             region: @inventario-sedes
             slot: regionBody
             alignment: left
             startNewRow: false
         }
         appearance {
-            template: @/optional-floating
+            template: @/optional-above
             templateOptions: #DEFAULT#
             formatMask: 999G999G990D00
             width: 30
@@ -1060,6 +1075,58 @@ page 18 (
         }
     )
 
+    pageItem P18_PRECIO_CACSHEA_PCT (
+        type: numberField
+        label {
+            label: % Ganancia (Precio Cashea)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 250
+            region: @inventario-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        sessionState {
+            storage: request
+        }
+        security {
+            authorizationScheme: @drm-rol-developer
+        }
+    )
+
+    pageItem P18_PRECIO_CASHEA (
+        type: numberField
+        label {
+            label: Precio Cashea (USD)
+            alignment: left
+        }
+        settings {
+            numberAlignment: center
+        }
+        layout {
+            sequence: 210
+            region: @inventario-sedes
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
     pageItem P18_PRODUCTO_PRODUCTO (
         type: selectList
         label {
@@ -1103,7 +1170,7 @@ page 18 (
             alignment: left
         }
         layout {
-            sequence: 260
+            sequence: 280
             region: @inventario-sedes
             slot: regionBody
             alignment: left
@@ -1130,7 +1197,7 @@ page 18 (
             alignment: left
         }
         layout {
-            sequence: 270
+            sequence: 290
             region: @inventario-sedes
             slot: regionBody
             alignment: left
@@ -1580,6 +1647,26 @@ page 18 (
             }
         )
 
+        action native-set-value_1 (
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: MANAGE_ORDERS.Get_Monto_Incremento(ROUND(:P18_INVENT_PR1 * :TASA_PARALELA / :TASA_BCV, 2), DRM_QSYSAPP.get_parametro_empresa_num ( 1, 'CSHEA', 'NUMBER'))
+                itemsToSubmit: [
+                    P18_INVENT_PR1
+                    " TASA_BCV"
+                    TASA_PARALELA
+                ]
+            }
+            affectedElements {
+                selectionType: items
+                items: P18_PRECIO_CASHEA
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
     )
 
     dynamicAction recalcula-pct-pr-2 (
@@ -1680,6 +1767,59 @@ page 18 (
             affectedElements {
                 selectionType: items
                 items: P18_INVENT_PR3_PCT
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction recalcula-porcentaje-ganancia-cashea (
+        name: Recalcula Porcentaje Ganancia Cashea
+        execution {
+            sequence: 110
+        }
+        when {
+            selectionType: items
+            items: P18_PRECIO_CASHEA
+        }
+
+        action native-set-value_1_1 (
+            action: setValue
+            settings {
+                type: plsqlFunctionBody
+                plsqlFunctionBody:
+                    ```plsql
+                    DECLARE
+                        v_costo    NUMBER := NVL(TO_NUMBER(:P18_INVENT_PCOSTO, '999G999G999G990D00'), 0);
+                        v_venta    NUMBER := TO_NUMBER(:P18_PRECIO_CASHEA, '999G999G999G990D00');
+                        v_pct      NUMBER;
+                    BEGIN
+                        IF v_costo > 0 THEN
+                            -- Fórmula estándar
+                            v_pct := ROUND(((v_venta - v_costo)  * 100 ) / v_costo, 2);
+                        ELSIF v_costo = 0 AND v_venta > 0 THEN
+                            -- Interpretación: Si el costo e s 0, la ganancia es "total"
+                            -- Puedes asignar NULL o 100 según tu política contable
+                            v_pct := 100; 
+                        ELSE
+                            v_pct := 0;
+                        END IF;
+                        --
+                        RETURN v_pct;
+                        --
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P18_PRECIO_CASHEA
+                    " P18_INVENT_PCOSTO"
+                ]
+                suppressChangeEvent: true
+            }
+            affectedElements {
+                selectionType: items
+                items: P18_PRECIO_CACSHEA_PCT
             }
             execution {
                 sequence: 10
@@ -1841,7 +1981,6 @@ page 18 (
                     P18_INVENT_PR1_PCT
                     " P18_INVENT_PCOSTO"
                 ]
-                suppressChangeEvent: true
             }
             affectedElements {
                 selectionType: items
