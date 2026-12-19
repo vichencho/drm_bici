@@ -1203,16 +1203,16 @@ page 765 (
                     P765_UNIDADES_USD
                     P765_TOTAL_VES
                     P765_TOTAL_USD
-                    " P765_PAGOMOVIL"
-                    " P765_PAGOMOVIL_VES"
-                    " P765_BIOPAGO"
-                    " P765_BIOPAGO_VES"
-                    " P765_EFECTIVO"
-                    " P765_EFECTIVO_VES"
-                    " P765_ZELLE"
-                    " P765_ZELLE_USD"
-                    " P765_CRYPTO"
-                    " P765_CRYPTO_USD"
+                    P765_PAGOMOVIL
+                    P765_PAGOMOVIL_VES
+                    P765_BIOPAGO
+                    P765_BIOPAGO_VES
+                    P765_EFECTIVO
+                    P765_EFECTIVO_VES
+                    P765_ZELLE
+                    P765_ZELLE_USD
+                    P765_CRYPTO
+                    P765_CRYPTO_USD
                 ]
                 showProcessing: true
             }

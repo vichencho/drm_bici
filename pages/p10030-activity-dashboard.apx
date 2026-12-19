@@ -512,7 +512,7 @@ page 10030 (
     )
 
     button view-activity-by-user-2 (
-        buttonName: VIEW_ACTIVITY_BY_USER
+        buttonName: VIEW_ACTIVITY_BY_USER_2
         label: View Details
         layout {
             sequence: 10

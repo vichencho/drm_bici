@@ -28,6 +28,11 @@ file "JavaScript/JS_Estilo_Notif_Bell.min.js" (
     charSet: utf-8
 )
 
+file "JavaScript/coma-decimal.js" (
+    mimeType: text/javascript
+    charSet: utf-8
+)
+
 file "JavaScript/solo-numeros.js" (
     mimeType: text/javascript
     charSet: utf-8

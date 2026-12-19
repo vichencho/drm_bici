@@ -1877,15 +1877,15 @@ page 41 (
                     ```
                 itemsToSubmit: [
                     P41_DIVISA_PAGO
-                    " P41_PCTDSCT_USER_VES"
-                    " P41_SUBTOTAL"
-                    " P41_FRACCION_USD"
-                    " P41_FRACCION_VES"
+                    P41_PCTDSCT_USER_VES
+                    P41_SUBTOTAL
+                    P41_FRACCION_USD
+                    P41_FRACCION_VES
                 ]
                 itemsToReturn: [
                     P41_PCTDSCT_USER
-                    " P41_FRACCION_VES"
-                    " P41_MAXIMO_DESCUENTO"
+                    P41_FRACCION_VES
+                    P41_MAXIMO_DESCUENTO
                 ]
                 showProcessing: true
             }
@@ -1979,23 +1979,23 @@ page 41 (
                     ```
                 itemsToSubmit: [
                     P41_DIVISA_PAGO
-                    " P41_TIPOS_CLIENTES"
-                    " P41_CANTIDAD"
-                    " P41_C1_PVP_FULL_VES"
-                    " P41_C2_PVP_FULL_VES"
-                    " P41_C3_PVP_FULL_VES"
-                    " P41_C1_PVP_DIV_USD"
-                    " P41_C2_PVP_DIV_USD"
-                    " P41_C3_PVP_DIV_USD"
-                    " P41_PCTDSCT_USER_VES"
-                    " P41_PCTDSCT_USER_USD"
-                    " P41_PCTDSCT_USER"
+                    P41_TIPOS_CLIENTES
+                    P41_CANTIDAD
+                    P41_C1_PVP_FULL_VES
+                    P41_C2_PVP_FULL_VES
+                    P41_C3_PVP_FULL_VES
+                    P41_C1_PVP_DIV_USD
+                    P41_C2_PVP_DIV_USD
+                    P41_C3_PVP_DIV_USD
+                    P41_PCTDSCT_USER_VES
+                    P41_PCTDSCT_USER_USD
+                    P41_PCTDSCT_USER
                 ]
                 itemsToReturn: [
                     P41_MAXIMO_DESCUENTO
-                    " P41_SUBTOTAL"
-                    " P41_FRACCION_VES"
-                    " P41_PCTDSCT_USER"
+                    P41_SUBTOTAL
+                    P41_FRACCION_VES
+                    P41_PCTDSCT_USER
                 ]
                 showProcessing: true
             }
@@ -2011,8 +2011,8 @@ page 41 (
                 selectionType: items
                 items: [
                     P41_FRACCION_VES
-                    " P41_FRACCION_VES_2"
-                    " P41_FRACCION_USD P41_MAXIMO_DESCUENTO"
+                    P41_FRACCION_VES_2
+                    P41_FRACCION_USD P41_MAXIMO_DESCUENTO
                 ]
             }
             execution {
@@ -2110,24 +2110,24 @@ page 41 (
                     ```
                 itemsToSubmit: [
                     P41_DIVISA_PAGO
-                    " P41_TIPOS_CLIENTES"
-                    " P41_CANTIDAD"
-                    " P41_C1_PVP_FULL_VES"
-                    " P41_C2_PVP_FULL_VES"
-                    " P41_C3_PVP_FULL_VES"
-                    " P41_PCTDSCT_USER"
-                    " P41_INVENT_PR1"
-                    " P41_INVENT_PR2"
-                    " P41_INVENT_PR3"
-                    " P41_SUBTOTAL"
-                    " P41_INVENT_PCOSTO_2"
+                    P41_TIPOS_CLIENTES
+                    P41_CANTIDAD
+                    P41_C1_PVP_FULL_VES
+                    P41_C2_PVP_FULL_VES
+                    P41_C3_PVP_FULL_VES
+                    P41_PCTDSCT_USER
+                    P41_INVENT_PR1
+                    P41_INVENT_PR2
+                    P41_INVENT_PR3
+                    P41_SUBTOTAL
+                    P41_INVENT_PCOSTO_2
                 ]
                 itemsToReturn: [
                     P41_MAXIMO_DESCUENTO
-                    " P41_SUBTOTAL"
-                    " P41_FRACCION_VES"
-                    " P41_PCTDSCT_USER"
-                    " P41_PCTDSCT_USER_VES"
+                    P41_SUBTOTAL
+                    P41_FRACCION_VES
+                    P41_PCTDSCT_USER
+                    P41_PCTDSCT_USER_VES
                 ]
                 showProcessing: true
             }
@@ -2386,8 +2386,8 @@ page 41 (
                     P41_PVP_DIV_USD
                     P41_SUBTOTAL
                     P41_PRECIO_FINAL
-                    " P41_FRACCION_USD"
-                    " P41_FRACCION_VES"
+                    P41_FRACCION_USD
+                    P41_FRACCION_VES
                 ]
                 showProcessing: true
             }
@@ -2484,23 +2484,23 @@ page 41 (
                     ```
                 itemsToSubmit: [
                     P41_DIVISA_PAGO
-                    " P41_TIPOS_CLIENTES"
-                    " P41_CANTIDAD"
-                    " P41_C1_PVP_FULL_VES"
-                    " P41_C2_PVP_FULL_VES"
-                    " P41_C3_PVP_FULL_VES"
-                    " P41_C1_PVP_DIV_USD"
-                    " P41_C2_PVP_DIV_USD"
-                    " P41_C3_PVP_DIV_USD"
-                    " P41_INVENT_PCOSTO_2"
-                    " P41_INVENT_PR1"
-                    " P41_INVENT_PR2"
-                    " P41_INVENT_PR3"
-                    " P41_PCTDSCT_USER"
+                    P41_TIPOS_CLIENTES
+                    P41_CANTIDAD
+                    P41_C1_PVP_FULL_VES
+                    P41_C2_PVP_FULL_VES
+                    P41_C3_PVP_FULL_VES
+                    P41_C1_PVP_DIV_USD
+                    P41_C2_PVP_DIV_USD
+                    P41_C3_PVP_DIV_USD
+                    P41_INVENT_PCOSTO_2
+                    P41_INVENT_PR1
+                    P41_INVENT_PR2
+                    P41_INVENT_PR3
+                    P41_PCTDSCT_USER
                 ]
                 itemsToReturn: [
                     P41_MAXIMO_DESCUENTO
-                    " :P41_PCTDSCT_USER"
+                    :P41_PCTDSCT_USER
                 ]
                 showProcessing: true
             }

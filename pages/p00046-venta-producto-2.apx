@@ -2104,13 +2104,13 @@ page 46 (
                     ```
                 itemsToSubmit: [
                     P46_SUBTOTAL
-                    " P46_FRACCION_USD"
-                    " P46_PCTDSCT_USER"
-                    " P46_DIVISA_PAGO"
+                    P46_FRACCION_USD
+                    P46_PCTDSCT_USER
+                    P46_DIVISA_PAGO
                 ]
                 itemsToReturn: [
                     P46_FRACCION_VES
-                    " P46_MAXIMO_DESCUENTO"
+                    P46_MAXIMO_DESCUENTO
                 ]
                 showProcessing: true
             }
@@ -2265,20 +2265,20 @@ page 46 (
                 ]
                 itemsToReturn: [
                     P46_DIVISA_PAGO
-                    " P46_INVENT_PRX"
-                    " P46_PVP_FULL_USD"
-                    " P46_PVP_FULL_VES"
-                    " P46_PVP_DIV_USD"
-                    " P46_SUBTOTAL"
-                    " P46_FRACCION_USD"
-                    " P46_FRACCION_VES"
-                    " P46_DIVISA_FINAL"
-                    " P46_PCTDSCT_USER"
-                    " P46_MAXIMO_DESCUENTO"
-                    " P46_PRECIO_FINAL"
-                    " P46_PRODUCT_STATE"
-                    " P46_OTRAS_SEDES"
-                    " P46_LABEL_TIPOCLI"
+                    P46_INVENT_PRX
+                    P46_PVP_FULL_USD
+                    P46_PVP_FULL_VES
+                    P46_PVP_DIV_USD
+                    P46_SUBTOTAL
+                    P46_FRACCION_USD
+                    P46_FRACCION_VES
+                    P46_DIVISA_FINAL
+                    P46_PCTDSCT_USER
+                    P46_MAXIMO_DESCUENTO
+                    P46_PRECIO_FINAL
+                    P46_PRODUCT_STATE
+                    P46_OTRAS_SEDES
+                    P46_LABEL_TIPOCLI
                 ]
                 suppressChangeEvent: true
                 showProcessing: true
@@ -2573,12 +2573,12 @@ page 46 (
                     ```
                 itemsToSubmit: [
                     P46_SUBTOTAL
-                    " P46_FRACCION_USD"
-                    " P46_PCTDSCT_USER"
+                    P46_FRACCION_USD
+                    P46_PCTDSCT_USER
                 ]
                 itemsToReturn: [
                     P46_FRACCION_VES
-                    " P46_MAXIMO_DESCUENTO"
+                    P46_MAXIMO_DESCUENTO
                 ]
                 showProcessing: true
             }
@@ -2730,27 +2730,27 @@ page 46 (
                     ```
                 itemsToSubmit: [
                     P46_INVENT_ID
-                    " P46_TIPOS_CLIENTES"
-                    " P46_DIVISA_PAGO"
-                    " P46_CANTIDAD"
+                    P46_TIPOS_CLIENTES
+                    P46_DIVISA_PAGO
+                    P46_CANTIDAD
                 ]
                 itemsToReturn: [
                     P46_DIVISA_PAGO
-                    " P46_INVENT_PRX"
-                    " P46_PVP_FULL_USD"
-                    " P46_PVP_FULL_VES"
-                    " P46_PVP_DIV_USD"
-                    " P46_SUBTOTAL"
-                    " P46_FRACCION_USD"
-                    " P46_FRACCION_VES"
-                    " P46_DIVISA_FINAL"
-                    " P46_PCTDSCT_USER"
-                    " P46_MAXIMO_DESCUENTO"
-                    " P46_PRECIO_FINAL"
-                    " P46_PRODUCT_STATE"
-                    " P46_OTRAS_SEDES"
-                    " P46_LABEL_TIPOCLI"
-                    " P46_CASHEA"
+                    P46_INVENT_PRX
+                    P46_PVP_FULL_USD
+                    P46_PVP_FULL_VES
+                    P46_PVP_DIV_USD
+                    P46_SUBTOTAL
+                    P46_FRACCION_USD
+                    P46_FRACCION_VES
+                    P46_DIVISA_FINAL
+                    P46_PCTDSCT_USER
+                    P46_MAXIMO_DESCUENTO
+                    P46_PRECIO_FINAL
+                    P46_PRODUCT_STATE
+                    P46_OTRAS_SEDES
+                    P46_LABEL_TIPOCLI
+                    P46_CASHEA
                 ]
                 suppressChangeEvent: true
                 showProcessing: true
@@ -3077,26 +3077,26 @@ page 46 (
                     ```
                 itemsToSubmit: [
                     P46_INVENT_ID
-                    " P46_TIPOS_CLIENTES"
-                    " P46_DIVISA_PAGO"
-                    " P46_CANTIDAD"
+                    P46_TIPOS_CLIENTES
+                    P46_DIVISA_PAGO
+                    P46_CANTIDAD
                 ]
                 itemsToReturn: [
                     P46_INVENT_PRX
-                    " P46_PVP_FULL_USD"
-                    " P46_PVP_FULL_VES"
-                    " P46_PVP_DIV_USD"
-                    " P46_SUBTOTAL"
-                    " P46_FRACCION_USD"
-                    " P46_FRACCION_VES"
-                    " P46_DIVISA_FINAL"
-                    " P46_PCTDSCT_USER"
-                    " P46_MAXIMO_DESCUENTO"
-                    " P46_PRECIO_FINAL"
-                    " P46_PRODUCT_STATE"
-                    " P46_OTRAS_SEDES"
-                    " P46_LABEL_TIPOCLI"
-                    " P46_CASHEA"
+                    P46_PVP_FULL_USD
+                    P46_PVP_FULL_VES
+                    P46_PVP_DIV_USD
+                    P46_SUBTOTAL
+                    P46_FRACCION_USD
+                    P46_FRACCION_VES
+                    P46_DIVISA_FINAL
+                    P46_PCTDSCT_USER
+                    P46_MAXIMO_DESCUENTO
+                    P46_PRECIO_FINAL
+                    P46_PRODUCT_STATE
+                    P46_OTRAS_SEDES
+                    P46_LABEL_TIPOCLI
+                    P46_CASHEA
                 ]
                 showProcessing: true
             }
@@ -3275,26 +3275,26 @@ page 46 (
                     ```
                 itemsToSubmit: [
                     P46_INVENT_ID
-                    " P46_TIPOS_CLIENTES"
-                    " P46_DIVISA_PAGO"
-                    " P46_CANTIDAD"
+                    P46_TIPOS_CLIENTES
+                    P46_DIVISA_PAGO
+                    P46_CANTIDAD
                 ]
                 itemsToReturn: [
                     P46_INVENT_PRX
-                    " P46_PVP_FULL_USD"
-                    " P46_PVP_FULL_VES"
-                    " P46_PVP_DIV_USD"
-                    " P46_SUBTOTAL"
-                    " P46_FRACCION_USD"
-                    " P46_FRACCION_VES"
-                    " P46_DIVISA_FINAL"
-                    " P46_PCTDSCT_USER"
-                    " P46_MAXIMO_DESCUENTO"
-                    " P46_PRECIO_FINAL"
-                    " P46_PRODUCT_STATE"
-                    " P46_OTRAS_SEDES"
-                    " P46_LABEL_TIPOCLI"
-                    " P46_CASHEA"
+                    P46_PVP_FULL_USD
+                    P46_PVP_FULL_VES
+                    P46_PVP_DIV_USD
+                    P46_SUBTOTAL
+                    P46_FRACCION_USD
+                    P46_FRACCION_VES
+                    P46_DIVISA_FINAL
+                    P46_PCTDSCT_USER
+                    P46_MAXIMO_DESCUENTO
+                    P46_PRECIO_FINAL
+                    P46_PRODUCT_STATE
+                    P46_OTRAS_SEDES
+                    P46_LABEL_TIPOCLI
+                    P46_CASHEA
                 ]
                 suppressChangeEvent: true
                 showProcessing: true

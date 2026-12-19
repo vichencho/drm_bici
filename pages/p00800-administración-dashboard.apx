@@ -786,7 +786,7 @@ page 800 (
                     P800_SEDE_8
                     P800_FECHA_INICIAL
                     P800_FECHA_FINAL
-                    " P800_ENE_8"
+                    P800_ENE_8
                 ]
             }
             columnMapping {
@@ -871,7 +871,7 @@ page 800 (
                     P800_SEDE_9
                     P800_FECHA_INICIAL
                     P800_FECHA_FINAL
-                    " P800_ENE_9"
+                    P800_ENE_9
                 ]
             }
             columnMapping {

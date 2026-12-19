@@ -162,10 +162,10 @@ page 100 (
                     estatus_texto as estatus,
                     notif_prioridad as prioridad,
                     tiempo_transcurrido,
-                    creador_nombre,
-                    CASE WHEN tiene_adjunto = 'S' THEN 
+                 --   creador_nombre,                   -- Comentado 202612190110
+                 /*   CASE WHEN tiene_adjunto = 'S' THEN 
                         '<span class="fa fa-paperclip" title="' || notif_adjunto_nombre || '"></span>' 
-                    ELSE NULL END as adjunto,
+                    ELSE NULL END as adjunto,   */      -- Comentado 202612190045
                     -- Link para ver detalle
                     APEX_PAGE.GET_URL(
                         p_page => 101,
@@ -264,47 +264,6 @@ page 100 (
                 chart: false
                 groupBy: false
                 pivot: false
-            }
-        )
-
-        column ADJUNTO (
-            type: themeTemplateComponent/avatar
-            heading {
-                heading: Adjunto
-                alignment: center
-            }
-            settings {
-                type: image
-            }
-            layout {
-                sequence: 9
-                columnAlignment: center
-            }
-            source {
-                dataType: STRING
-            }
-            advanced {
-                endUserAlias: I
-            }
-            enableUsersTo {
-                sort: false
-                filter: false
-            }
-        )
-
-        column CREADOR_NOMBRE (
-            type: plainText
-            heading {
-                heading: De
-            }
-            layout {
-                sequence: 8
-            }
-            source {
-                dataType: STRING
-            }
-            advanced {
-                endUserAlias: H
             }
         )
 
@@ -534,16 +493,8 @@ page 100 (
                 sequence: 4
             )
 
-            displayColumn ADJUNTO (
-                sequence: 9
-            )
-
-            displayColumn CREADOR_NOMBRE (
-                sequence: 8
-            )
-
             displayColumn CSS_CLASS (
-                sequence: 14
+                sequence: 12
             )
 
             displayColumn ESTATUS (
@@ -551,7 +502,7 @@ page 100 (
             )
 
             displayColumn NOTIF_FECHA_CREACION (
-                sequence: 13
+                sequence: 11
             )
 
             displayColumn NOTIF_ID (
@@ -563,11 +514,11 @@ page 100 (
             )
 
             displayColumn ORDEN_ESTATUS (
-                sequence: 11
+                sequence: 9
             )
 
             displayColumn ORDEN_PRIORIDAD (
-                sequence: 12
+                sequence: 10
             )
 
             displayColumn PRIORIDAD (
@@ -583,7 +534,7 @@ page 100 (
             )
 
             displayColumn VER_LINK (
-                sequence: 10
+                sequence: 8
             )
 
         )

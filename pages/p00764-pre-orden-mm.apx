@@ -1210,7 +1210,7 @@ page 764 (
                     ```
                 itemsToSubmit: [
                     P764_SUBTOTAL
-                    " P764_FRACCION_USD"
+                    P764_FRACCION_USD
                 ]
                 itemsToReturn: P764_FRACCION_VES
                 showProcessing: true

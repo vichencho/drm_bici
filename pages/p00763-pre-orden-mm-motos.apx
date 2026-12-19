@@ -1019,7 +1019,7 @@ page 763 (
                     ```
                 itemsToSubmit: [
                     P763_SUBTOTAL
-                    " P763_FRACCION_USD"
+                    P763_FRACCION_USD
                 ]
                 itemsToReturn: P763_FRACCION_VES
                 showProcessing: true
